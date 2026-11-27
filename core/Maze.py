@@ -52,8 +52,9 @@ Cell      Cell      get_cell()     get_neighbor()
 """
 
 
-from pathlib import Path
 from enum import IntEnum
+from pathlib import Path
+from typing import Iterator
 from dataclasses import dataclass
 from config import MazeConfig
 from themes import MazeTheme
@@ -246,7 +247,7 @@ class Maze:
                 values.append((x, y))
         return values
         """ 
-        for i in range(1, 4):
+        for i in range(1, 4):                                                                      
             values.append((middlex - i, middley))
             values.append((middlex + i, middley))
             values.append((middlex - 1, middley + i - 1))
@@ -425,7 +426,7 @@ class Maze:
             for row in self.grid
         ]
 
-    def write_hex_maze_on_file(self) -> None:
+    def build_output(self) -> str:
         """
         Write the maze to a file in hexadecimal format,
             along with entry and exit coordinates.
@@ -434,23 +435,34 @@ class Maze:
             a_maze_ing = Maze(maze_config)
             a_maze_ing.write_hex_maze_on_file()
 
-        • After an empty line, the following 3 elements are inserted
-        in the output file on 3 lines:
-            ◦ the entry coordinates,
-            ◦ the exit coordinates
-            ◦ the shortest valid path from entry to exit,
-                using the four letters N , E , S , W .
-        • All lines end with a \n .
+        Construye el contenido exacto del fichero de salida.
+            El formato es: una fila hexadecimal por cada fila del laberinto,
+            una línea vacía, la entrada, la salida y el camino más corto.
         """
-        with open(self._maze_config.output_file, "w") as file:
-            for row in self.to_hex_grid():
-                file.write(row + "\n")
-            file.write(self._maze_config.maze_entry)
-            file.write("\n")
-            file.write(self._maze_config.maze_exit)
-            file.write("\n")
-            # Escribimos the shortest valid path from entry to exit, using the four letters N , E , S , W .
-            file.write(self.shortest_path + "\n")
+        grid_rows = self.to_hex_grid()
+        entry_x, entry_y = self._maze_config.maze_entry
+        exit_x, exit_y = self._maze_config.maze_exit
+        lines = [
+            *grid_rows,
+            "",
+            f"{entry_x},{entry_y}",
+            f"{exit_x},{exit_y}",
+            self.shortest_path
+        ]
+        return "\n".join(lines) + "\n"
+
+    def write_maze(self) -> Path:
+        """Escribe el laberinto y devuelve la ruta final.
+
+        Crea el directorio padre si no existe y usa ``\n`` como fin de
+        línea en todas las plataformas.
+        """
+        path = Path(self._maze_config.output_file)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        content = self.build_output()
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
+            stream.write(content)
+        return path
 
     def display_maze(self) -> None:
         """Function that displays the maze based in self._maze_theme.renderer_type"""
