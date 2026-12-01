@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 """Punto de entrada de la aplicación A-Maze-ing."""
-
 from __future__ import annotations
-
 import sys
 from pathlib import Path
 from typing import Sequence
-
-from mazegen import MazeError
-
-from app.config import ConfigError, MazeConfig
+from core import MazeError, Maze
+from config import ConfigError, MazeConfig
 from app.controller import MazeController
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -30,7 +26,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(arguments) > 1:
         print(USAGE, file=sys.stderr)
         return 1
-
     config_path = _config_path(arguments)
     try:
         maze_config = MazeConfig.from_file(config_path)

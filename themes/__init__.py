@@ -1,21 +1,21 @@
 """Colour theme helpers kept for backward-compatible imports."""
 """Compatibility exports for the terminal colour themes."""
-from .Themes import (
-    ColorType, MazeThemeEnum,
-    MazeThemeRendererEnum, RESET,
+from .MazeTheme import (
+    MazeThemes, ColorType, MazeThemePalette,
+    MazeThemeRenderers, MazeTheme, RESET,
     DEFAULT_THEME, MAZE_THEMES,
     MAZE_RENDERERS, DEFAULT_RENDERER
 )
-from .MazeTheme import MazeTheme
 
 __all__ = [
+    "MazeThemes",
     "ColorType",
-    "MazeThemeEnum",
-    "MazeThemeRendererEnum",
+    "MazeThemePalette",
+    "MazeThemeRenderers",
+    "MazeTheme",
     "RESET",
     "DEFAULT_THEME",
     "MAZE_THEMES",
-    "MAZE_RENDERERS",
     "DEFAULT_RENDERER",
-    "MazeTheme"
+    "MAZE_RENDERERS",
 ]

@@ -1,63 +1,11 @@
-""" IV.4 Maze Requirements
-    •The maze must be randomly generated, but reproducibility via a seed is required.
-    •Each cell of the maze has between 0 and 4 walls, at each cardinal point (North, East, South, West).
-    •The maze must be valid, meaning:
-        ◦Entry and exit exist and are different, inside the maze bounds.
-        ◦The structure ensures full connectivity and no isolated cells (except the ’42’ pattern, see below).
-        ◦As entry and exit are specific cells, there must be walls at the external borders.
-        ◦Your generated data must be coherent: each neighbouring cell must have the
-            same wall if any. E.g., it is forbidden to have a first cell with a wall on the
-            east side, and the second cell behind that wall without a wall on the west side.
-    •The maze can’t have large open areas. Corridors can’t be wider than 2 cells.
-        For example, you can have 2x3 or 3x2 open area, but never a 3x3 open area.
-    •When visually represented (see below), the maze must contain
-        a visible “42” drawn by several fully closed cells.
-    •If the PERFECT flag is activated, the maze must contain exactly one path between
-        the entry and the exit (i.e., it must be a perfect maze: no loops at all).
-    •If the PERFECT flag is not activated (the default), the maze must instead be a board
-    directly usable by a Pac-Man-like game. Concretely:
-        ◦every corridor is reachable (full connectivity), so the whole board can be filled
-        with pac-gums and remains winnable;
-        ◦the four corners and the centre are open corridors (the ghosts and super-pac-
-        gums sit in the corners, the player starts in the centre);
-        ◦it offers at least two independent routes (loops), so that a chased player
-        always has an alternative (a perfect maze, or a perfect maze with merely one
-        wall removed (a single loop), is therefore not acceptable in this mode);
-        ◦dead-ends should stay rare (a couple are tolerated); a board with no dead-end
-        at all is the ideal and is rewarded as a bonus (see the Bonuses chapter)
-
-    INFO: The “42” pattern may be omitted in case the maze size does not allow
-        it (i.e. too small). Print an error message on the console in that case.
-
-The two generation modes on the same grid: PERFECT=True forces a single winding path (every other
-corridor is a dead-end), while the default PERFECT=False keeps at least two independent routes open so
-a chased player always has an alternative. The shortest path is highlighted in both.
-
-
-                    Maze
-                    │
-        ┌───────────┴───────────┐
-        │                       │
-       Grid                    API
-        │                       │
-    ┌────┴────┐          ┌───────┴────────┐
-    │         │          │                │
-Cell      Cell      get_cell()     get_neighbor()
-    │                    │                │
-    ├── walls            │          open_wall()
-    └── visited          │          close_wall()
-                        │          has_wall()
-                        │
-                    to_hex()
-"""
-
-
+from __future__ import annotations
 from enum import IntEnum
 from pathlib import Path
 from typing import Iterator
 from dataclasses import dataclass
+
 from config import MazeConfig
-from themes import MazeTheme
+from themes import MAZE_THEMES, MazeTheme
 
 
 class MazeError(Exception):
@@ -111,9 +59,20 @@ class MazeDirection(IntEnum):
         if self == MazeDirection.WEST:
             return MazeDirection.EAST
         raise MazeError(f"Dirección no válida: {self!r}")
-        return MazeDirection((self.value << 2) % 15 or 1)
 
 
+STEP: dict[str, tuple[int, int]] = {
+    "N": (0, -1),
+    "E": (1, 0),
+    "S": (0, 1),
+    "W": (-1, 0),
+}
+LETTER_DIRECTION: dict[str, MazeDirection] = {
+    "N": MazeDirection.NORTH,
+    "E": MazeDirection.EAST,
+    "S": MazeDirection.SOUTH,
+    "W": MazeDirection.WEST,
+}
 CARDINAL_DIRECTIONS: tuple[MazeDirection, ...] = (
     MazeDirection.NORTH,
     MazeDirection.EAST,
@@ -216,22 +175,33 @@ class Maze:
         Raises:
             INCORRECTO(NO DEBERIA LANZAR NINGUN ERROR, ES UN INIT) -> ValueError: If width or height is not positive.
         """
-        self.shortest_path: str = "NSEW"
         self._maze_config: MazeConfig = maze_conf
-        self._maze_theme: MazeTheme = MazeTheme(
-            self._maze_config.maze_renderer_type,
-            self._maze_config.maze_theme
-        )
+        self._theme: MazeTheme = MAZE_THEMES[self._maze_config.maze_theme]
+        self.shortest_path: str = "NSEW"
         self.grid: list[list[MazeCell]] = [
             [MazeCell() for _ in range(maze_conf.maze_width)]
             for _ in range(maze_conf.maze_height)
         ]
         self.logo(self._maze_config.maze_height, self._maze_config.maze_width)
 
+    def get_maze_config(self) -> MazeConfig:
+        return self._maze_config
+
+    def set_maze_config(self, maze_config: MazeConfig) -> None:
+        """"Se modificara el objeto correspondiente
+        en la MazeConfig(usando validate-assigment)y se envia aqui la nueva con
+        la modificacion validada."""
+        self._maze_config = maze_config
+
+    def get_maze_theme(self) -> MazeTheme:
+        return self._theme
+
+    def set_maze_theme(self, new_maze_theme: MazeTheme) -> None:
+        self._theme = new_maze_theme
 
     def get_logo(
         self, height: int, width: int
-    ) -> list[tuple[int, int]] | None:        
+    ) -> list[tuple[int, int]] | None:
         if (height < 7 or width < 9): return None
         middlex, middley = width // 2, height // 2
         values = []
@@ -246,33 +216,6 @@ class Maze:
             if (0 <= x < width and 0 <= y < height):
                 values.append((x, y))
         return values
-        """ 
-        for i in range(1, 4):                                                                      
-            values.append((middlex - i, middley))
-            values.append((middlex + i, middley))
-            values.append((middlex - 1, middley + i - 1))
-            values.append((middlex + 1, middley + i - 1))
-            values.append((middlex - 3, middley - i + 1))
-            values.append((middlex + 1 + i, middley + i - 1))
-            values.append((middlex + 3, middley - i + 1))
-            values.append((middlex + 1 + i, middley - 2))
-        return values
-        """
-
-    def get_maze_config(self) -> MazeConfig:
-        return self._maze_config
-
-    def set_maze_config(self, new_maze_config: MazeConfig) -> None:
-        """"Se modificara el objeto correspondiente
-        en la MazeConfig(usando validate-assigment)y se envia aqui la nueva con
-        la modificacion validada."""
-        self._maze_config = new_maze_config
-
-    def get_maze_theme(self) -> MazeTheme:
-        return self._maze_theme
-
-    def set_maze_theme(self, new_maze_theme: MazeTheme) -> None:
-        self._maze_theme = new_maze_theme
 
     def is_inside(self, x: int, y: int) -> bool:
         """Return whether coordinates are inside the maze."""
@@ -412,7 +355,7 @@ class Maze:
                 cell.visited = False
 
     def get_all_cells(self) -> list[tuple[int, int, MazeCell]]:
-        """Return all maze cells with their coordinates(x, y)."""
+        """Return all maze cells with their coordinates(x, y). CREO QUE ESTA FUNCION NO SE USA."""
         return [
             (x, y, self.grid[y][x])
             for y in range(self._maze_config.maze_height)
@@ -464,9 +407,28 @@ class Maze:
             stream.write(content)
         return path
 
+    def _is_open_block(self, left: int, top: int) -> bool:
+        for y in range(top, top + 3):
+            for x in range(left, left + 3):
+                cell = self.get_cell(x, y)
+                if x < left + 2 and cell.has_wall(MazeDirection.EAST):
+                    return False
+                if y < top + 2 and cell.has_wall(MazeDirection.SOUTH):
+                    return False
+        return  True
+
+    def has_open_3x3(self) -> bool:
+        """Return whether the maze contains a fully open ``3x3`` area."""
+        for top in range(self.height - 2):
+            for left in range(self.width - 2):
+                if self._is_open_block(left, top):
+                    return True
+        return False
+
     def display_maze(self) -> None:
-        """Function that displays the maze based in self._maze_theme.renderer_type"""
+        """Function that displays the maze based in self._theme.renderer_type"""
         pass
+
     def regenerate_maze(self) -> None:
         """Function that regenerates the maze based in self._maze_config.maze_algorithm"""
         pass
@@ -603,32 +565,3 @@ class Maze:
         return [
             cell for cell in self.dead_end_cells() if cell not in real
         ]
-
-    def has_open_3x3(self) -> bool:
-        """Return whether the maze contains a fully open ``3x3`` area."""
-        for top in range(self.height - 2):
-            for left in range(self.width - 2):
-                if self._is_open_block(left, top):
-                    return True
-        return False
-
-    def _is_open_block(self, left: int, top: int) -> bool:
-        for y in range(top, top + 3):
-            for x in range(left, left + 3):
-                cell = self.get_cell(x, y)
-                if x < left + 2 and cell.has_wall(MazeDirection.EAST):
-                    return False
-                if y < top + 2 and cell.has_wall(MazeDirection.SOUTH):
-                    return False
-        return  True
-
-    def to_hex_rows(self) -> list[str]:
-        """Return one hexadecimal string per maze row."""
-        return [
-            "".join(cell.to_hex() for cell in row)
-            for row in self.grid
-        ]
-
-    def to_hex_grid(self) -> list[str]:
-        """Alias for :meth:`to_hex_rows` kept for convenience."""
-        return self.to_hex_rows()

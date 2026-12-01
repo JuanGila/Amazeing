@@ -1,14 +1,15 @@
 """Legacy import path kept as a thin wrapper over :mod:`mazegen`."""
 
-from .Maze import Cell, Maze, MazeError
-from .MazeCell import MazeCell
-from .MazeDirections import Direction, MazeDirection
+from .Maze import (
+    MazeError, MazeDirection,
+    MazeCell, Maze,
+    CARDINAL_DIRECTIONS
+)
 
 __all__ = [
-    "Cell",
-    "Direction",
-    "Maze",
-    "MazeCell",
-    "MazeDirection",
     "MazeError",
+    "MazeDirection",
+    "MazeCell",
+    "Maze",
+    "CARDINAL_DIRECTIONS"
 ]

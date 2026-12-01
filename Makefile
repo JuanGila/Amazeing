@@ -17,11 +17,11 @@ CMD_MYPY			:= $(VENV_PYTHON_DIR) -m mypy .
 MYPY_FLAGS			:= --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 CMD_FLAKE8			:= $(VENV_PYTHON_DIR) -m flake8 .
 FLAKE8_FLAGS		:= --ignore=
-PYTEST_FLAGS		?= -q
-CMD_EXEC			:= -exec
 CMD_RM_FLAGS		:= rm -rf
+CMD_EXEC			:= -exec
 CMD_FIND			:= find .
 FIND_FLAGS			:= -type d -name
+PYTEST_FLAGS		?= -q
 # La solución que usaría es un stamp file basado en el hash del requirements.txt. Así:
 #	primera ejecución → crea .venv e instala;
 #	siguientes ejecuciones → no instala nada;
@@ -112,14 +112,6 @@ lint-strict: install
 	$(CMD_FLAKE8)
 	$(CMD_MYPY) --strict
 
-
-lint: install
-	$(VENV_PYTHON) -m flake8 .
-	$(VENV_PYTHON) -m mypy . $(MYPY_FLAGS)
-
-lint-strict: install
-	$(VENV_PYTHON) -m flake8 .
-	$(VENV_PYTHON) -m mypy . --strict
 # Un pequeño cambio respecto a mi propuesta anterior
 # Hay algo que prefiero corregir ahora: no pondría all: lint test como objetivo principal sin más.
 # Para un proyecto educativo como este, prefiero que make sea predecible y que cada acción importante tenga su target explícito.

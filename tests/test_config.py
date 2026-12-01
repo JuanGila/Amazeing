@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.config import ConfigError, MazeConfig
+from config import ConfigError, MazeConfig
 from tests.helpers import write_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

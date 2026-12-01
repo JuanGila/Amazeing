@@ -38,30 +38,42 @@ A default configuration file must be available in your Git repository.
 """
 
 """Carga y validación del fichero de configuración."""  
+from enum import StrEnum
 from pathlib import Path
-from __future__ import annotations
-from typing import Any, Final, Optional, override
 from pydantic import (
     BaseModel, Field, ConfigDict,
     model_validator, ValidationError
 )
+from typing import (
+    Any, Final, Optional, override
+)
+from __future__ import annotations
 from ..themes import (
-    MazeThemeEnum, MazeThemeRendererEnum,
-    MAZE_THEMES, DEFAULT_THEME,
-    MAZE_RENDERERS, DEFAULT_RENDERER
+    MazeThemes, MazeThemeRenderers,
+    MAZE_THEMES, DEFAULT_MAZE_THEME,
+    MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
 )
 
 
-ALGORITHMS: Final[tuple[str, ...]] = (
-    "recursive_backtracker", "hunt_and_kill",
-)
-DEFAULT_ALGORITHM: Final[str] = "recursive_backtracker"# establecer el correcto en caso de rechazar el backtracker.
+class MazeAlgorithmGen(StrEnum):
+    BFS_ALGORITHM = "bfs"
+    HUNT_AND_KILL = "hunt_and_kill"
+
+
+class MazeAlgorithmSolv(StrEnum):
+    A_STAR = "a_star"
+    HUNT_AND_KILL = "recursive_backtracker"
+
+
+DEFAULT_ALGORITHM_SOLV: Final[str] = MazeAlgorithmSolv.A_STAR
+DEFAULT_ALGORITHM_GEN: Final[str] = MazeAlgorithmGen.BFS_ALGORITHM
 MANDATORY_KEYS: Final[tuple[str, ...]] = (
     "WIDTH", "HEIGHT", "ENTRY", "EXIT",
     "OUTPUT_FILE", "PERFECT",
 )
 OPTIONAL_KEYS: Final[tuple[str, ...]] = (
-    "SEED", "ALGORITHM", "THEME", "RENDERER",
+    "SEED", "THEME", "RENDERER",
+    "ALGORITHM_GEN", "ALGORITHM_SOLV"
 )
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
@@ -78,6 +90,8 @@ class ConfigError(ValueError):
 
 
 class MazeConfigParser:
+    def __init__(self, text_to_parse: str):
+        self.text_to_parse: str = text_to_parse
 
     def _strip_comment(self, raw_line: str) -> str:
         """Elimina comentarios completos o al final de una línea."""
@@ -186,17 +200,15 @@ class MazeConfigParser:
                 )
             config_values[key] = value
         return config_values
-    
-    def build_config(self, text: str) -> MazeConfig:
+
+    def build_config(self) -> dict[str, Any]:
         """Construye la configuración tipada a partir de los valores."""
-        config_values: dict[str, Any] = self._parse_config_values(text)
+        config_values: dict[str, Any] = self._parse_config_values(self.text_to_parse)
         missing = [
-            key for key in MANDATORY_KEYS
-            if key not in config_values
+            key for key in MANDATORY_KEYS if key not in config_values
         ]
         if missing:
-            lista = ", ".join(missing)
-            raise ConfigError(f"Faltan claves obligatorias: {lista}.")
+            raise ConfigError(f"Faltan claves obligatorias: {", ".join(missing)}.")
         width = self._parse_positive_int("WIDTH", config_values["WIDTH"])
         height = self._parse_positive_int("HEIGHT", config_values["HEIGHT"])
         entry = self._parse_coordinates("ENTRY", config_values["ENTRY"])
@@ -211,42 +223,38 @@ class MazeConfigParser:
         if entry == exit_position:
             raise ConfigError("ENTRY y EXIT deben ocupar celdas distintas.")
         perfect = self._parse_bool("PERFECT", config_values["PERFECT"])
-        seed = (
-            self._parse_int("SEED", config_values["SEED"])
-            if "SEED" in config_values else None
+        maze_seed = self._parse_int(
+            "SEED", config_values["SEED"]
+            if "SEED" in config_values else 42
         )
-        algorithm = self._parse_choice(
-            "ALGORITHM",
-            config_values.get("ALGORITHM", DEFAULT_ALGORITHM),
-            ALGORITHMS,
+        algorithm_gen = self._parse_choice(
+            "ALGORITHM_GEN",
+            config_values.get("ALGORITHM_GEN", DEFAULT_ALGORITHM_GEN),
+            tuple(item.value for item in MazeAlgorithmGen),
+        )
+        algorithm_solv = self._parse_choice(
+            "ALGORITHM_GEN",
+            config_values.get("ALGORITHM_SOLV", DEFAULT_ALGORITHM_SOLV),
+            tuple(item.value for item in MazeAlgorithmSolv)
         )
         theme = self._parse_choice(
             "THEME",
-            config_values.get("THEME", DEFAULT_THEME),
+            config_values.get("THEME", DEFAULT_MAZE_THEME),
             MAZE_THEMES.keys(),
         )
         renderer = self._parse_choice(
             "RENDERER",
-            config_values.get("RENDERER", DEFAULT_RENDERER),
+            config_values.get("RENDERER", DEFAULT_MAZE_RENDERER),
             MAZE_RENDERERS,
         )
         config_data = {
             "maze_width": width, "maze_height": height, "maze_entry": entry,
             "maze_exit": exit_position, "output_file": config_values["OUTPUT_FILE"],
-            "perfect": perfect, "maze_algorithm": algorithm,
+            "perfect": perfect, "maze_algorithm_gen": algorithm_gen,
+            "maze_seed": maze_seed, "maze_algorithm_solv": algorithm_solv,
             "maze_theme": theme, "maze_renderer_type": renderer,
         }
-        if "SEED" in config_values:
-            config_data["maze_seed"] = self._parse_int(
-                "SEED", config_values["SEED"]
-            )
         return config_data
-        try:
-            return MazeConfig(**config_data)
-        except ValidationError as error:
-            raise ConfigError(
-                f"Invalid configuration: {error}"
-            ) from error
 
 
 class MazeConfig(BaseModel):
@@ -261,16 +269,16 @@ class MazeConfig(BaseModel):
         output_file (str): Output filename for the maze.
         perfect (bool): Indicates if the maze is perfect (no loops).
         maze_seed (Optional[int]): Seed for maze generation.
-        maze_algorithm (Optional[str]): Algorithm used for maze generation.
-        maze_theme (Optional[str]): Theme used for maze rendering.
-        maze_renderer_type (Optional[str]): Renderer used for maze rendering.
+        maze_algorithm_gen (Optional[MazeAlgorithmGen]): Algorithm used for maze generation.
+        maze_theme (Optional[MazeThemes]): Theme used for maze rendering.
+        maze_renderer_type (Optional[MazeThemeRenderer]): Renderer used for maze rendering.
     Raises:
         ValueError: If the maze entry or exit points are out of bounds or if they are the same.
         ValueError: If the maze width or height are not positive integers.
         ValueError: If the maze seed is not an integer.
         ValueError: If the maze algorithm is not a valid algorithm.
-        ValueError: If the maze theme is not a valid theme.
-        ValueError: If the maze renderer is not a valid renderer.
+        ValueError: If the maze theme is not a valid theme name.
+        ValueError: If the maze renderer is not a valid renderer type.
     """
     model_config = ConfigDict(validate_assignment=True)
     maze_width: int = Field(gt=0, description="Width of the maze")
@@ -292,16 +300,20 @@ class MazeConfig(BaseModel):
     maze_seed: Optional[int] = Field(
         default=42, description="Seed for maze generation."
     )
-    maze_algorithm: Optional[str] = Field(
-        default="recursive_backtracker",
+    maze_algorithm_gen: Optional[MazeAlgorithmGen] = Field(
+        default=DEFAULT_ALGORITHM_GEN,
         description="Algorithm used for maze generation."
     )
-    maze_theme: Optional[MazeThemeEnum] = Field(
-        default=DEFAULT_THEME,
+    maze_algorithm_solv: Optional[MazeAlgorithmSolv] = Field(
+        default=DEFAULT_ALGORITHM_SOLV,
+        description="Algorithm used for maze solving."
+    )
+    maze_theme: Optional[MazeThemes] = Field(
+        default=DEFAULT_MAZE_THEME,
         description="Theme used for maze rendering."
     )
-    maze_renderer_type: Optional[MazeThemeRendererEnum] = Field(
-        default=DEFAULT_RENDERER,
+    maze_renderer_type: Optional[MazeThemeRenderers] = Field(
+        default=DEFAULT_MAZE_RENDERER,
         description="Renderer used for maze rendering."
     )
 
@@ -362,12 +374,11 @@ class MazeConfig(BaseModel):
                 f"{config_path}: {error}"
             ) from error
         try:
-            return cls(**MazeConfigParser().build_config(text))
+            return cls(**MazeConfigParser(text).build_config())
         except (ConfigError, ValidationError) as error:
             raise ConfigError(
                 f"Error en el fichero de configuración {config_path}: {error}"
             ) from error
-
 
     def __str__(self):
         return (
