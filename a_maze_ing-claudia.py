@@ -15,9 +15,7 @@ USAGE = "Uso: python3 a_maze_ing.py [config.txt]"
 
 def _config_path(arguments: Sequence[str]) -> Path:
     """Resuelve la ruta de configuración indicada por el usuario."""
-    if not arguments:
-        return DEFAULT_CONFIG
-    return Path(arguments[0])
+    return DEFAULT_CONFIG if not arguments else Path(arguments[0])
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -28,10 +26,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     config_path = _config_path(arguments)
     try:
+        # Comprobamos el fichero de configuracion para obtener la configuracion.
+        print(f"Loading configuration from {config_path}")
         maze_config = MazeConfig.from_file(config_path)
+        # Creamos el laberinto con la configuracion obtenida.
         amazeing_maze = Maze(maze_config)
-        controller = MazeController(maze_config)
+        # AQUI EMPIEZA CLAUDIA
+        controller = MazeController(amazeing_maze)
         controller.run()
+        # 4. Create MazeGenerator(BFS)
+        # 5. Find solution(HUNT-KILL)
+        # 6. Write output
+        # 7. Display maze -> esto se hara practicamente igual que en el menu.
+        # 8. Show menu and repeat
+        maze_menu = MazeMenu(amazeing_maze)
+        maze_menu.run()
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1
@@ -42,7 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error de entrada/salida: {error}", file=sys.stderr)
         return 1
     except ValueError as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(f"Error de valor: {error}", file=sys.stderr)
         return 1
     except Exception as error:
         print(f"Error inesperado: {error}", file=sys.stderr)
@@ -54,7 +63,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 1
     except BaseException as error:
-        print(f"Error crítico: {error}", file=sys.stderr)
+        print(f"Error crítico no controlado: {error}", file=sys.stderr)
         return 1
     return 0
 

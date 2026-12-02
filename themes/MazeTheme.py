@@ -5,7 +5,7 @@ from types import MappingProxyType
 from dataclasses import dataclass
 
 
-class MazeThemes(StrEnum):
+class MazeThemeEnum(StrEnum):
     """List of available maze themes."""
     MIDNIGHT_CYBER = "midnight"
     OBSIDIAN_NEON = "obsidian"
@@ -15,7 +15,7 @@ class MazeThemes(StrEnum):
     SYNTHWAVE_42 = "synthwave"
 
 
-class MazeThemeRenderers(StrEnum):
+class MazeRendererEnum(StrEnum):
     """List of available maze renderers."""
     TERMINAL = "terminal"
     MINILIBX = "minilibx"
@@ -60,21 +60,21 @@ class MazeThemePalette:
 class MazeTheme:
     """
     Usage:
-        theme = MAZE_THEMES[MazeThemes.MIDNIGHT_CYBER]
-        palette = theme.get_palette(MazeThemeRenderers.MINILIBX)
+        theme = MAZE_THEMES[MazeTheme.MIDNIGHT_CYBER]
+        palette = theme.get_palette(MazeRendererEnum.MINILIBX)
         wall_color = palette.get(ColorType.WALL)
     """
-    name: MazeThemes
-    palettes: Mapping[MazeThemeRenderers, MazeThemePalette]# este mapping puede fallar en el menu a la hora de modificarlo
+    name: MazeThemeEnum
+    palettes: Mapping[MazeRendererEnum, MazeThemePalette]# este mapping puede fallar en el menu a la hora de modificarlo
 
-    def get_palette(self, renderer: MazeThemeRenderers) -> MazeThemePalette:
+    def get_palette(self, renderer: MazeRendererEnum) -> MazeThemePalette:
         return self.palettes[renderer]
 
 
 MIDNIGHT_CYBER_MINILIBX_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.MIDNIGHT_CYBER,
+    name=MazeThemeEnum.MIDNIGHT_CYBER,
     background="#0B1020",
     outer="#151B2E",
     floor="#111827",
@@ -87,7 +87,7 @@ MIDNIGHT_CYBER_MINILIBX_PALETTE: Final[
 MIDNIGHT_CYBER_TERMINAL_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.MIDNIGHT_CYBER,
+    name=MazeThemeEnum.MIDNIGHT_CYBER,
     background=51,
     outer=46,
     floor=226,
@@ -98,16 +98,16 @@ MIDNIGHT_CYBER_TERMINAL_PALETTE: Final[
     path=141,
 )
 MIDNIGHT_CYBER_THEME: Final[MazeTheme] = MazeTheme(
-    name=MazeThemes.MIDNIGHT_CYBER,
+    name=MazeThemeEnum.MIDNIGHT_CYBER,
     palettes=MappingProxyType({
-        MazeThemeRenderers.MINILIBX: MIDNIGHT_CYBER_MINILIBX,
-        MazeThemeRenderers.TERMINAL: MIDNIGHT_CYBER_TERMINAL,
+        MazeRendererEnum.MINILIBX: MIDNIGHT_CYBER_MINILIBX_PALETTE,
+        MazeRendererEnum.TERMINAL: MIDNIGHT_CYBER_TERMINAL_PALETTE,
     })
 )
 OBSIDIAN_NEON_MINILIBX_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.OBSIDIAN_NEON,
+    name=MazeThemeEnum.OBSIDIAN_NEON,
     background="#09090B",
     outer="#18181B",
     wall="#22C55E",
@@ -120,7 +120,7 @@ OBSIDIAN_NEON_MINILIBX_PALETTE: Final[
 OBSIDIAN_NEON_TERMINAL_PALETTE: Final[
     MazeThemePalette
 ]= MazeThemePalette(
-    name=MazeThemes.OBSIDIAN_NEON,
+    name=MazeThemeEnum.OBSIDIAN_NEON,
     background=46,
     outer=51,
     floor=196,
@@ -131,16 +131,16 @@ OBSIDIAN_NEON_TERMINAL_PALETTE: Final[
     path=0
 )
 OBSIDIAN_NEON_THEME: Final[MazeTheme] = MazeTheme(
-    name=MazeThemes.OBSIDIAN_NEON,
+    name=MazeThemeEnum.OBSIDIAN_NEON,
     palettes=MappingProxyType({
-        MazeThemeRenderers.MINILIBX: OBSIDIAN_NEON_MINILIBX,
-        MazeThemeRenderers.TERMINAL: OBSIDIAN_NEON_TERMINAL,
+        MazeRendererEnum.MINILIBX: OBSIDIAN_NEON_MINILIBX_PALETTE,
+        MazeRendererEnum.TERMINAL: OBSIDIAN_NEON_TERMINAL_PALETTE,
     })
 )
 ARCTIC_42_MINILIBX_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.ARCTIC_42,
+    name=MazeThemeEnum.ARCTIC_42,
     background="#F8FAFC",
     outer="#E2E8F0",
     floor="#FFFFFF",
@@ -153,7 +153,7 @@ ARCTIC_42_MINILIBX_PALETTE: Final[
 ARCTIC_42_TERMINAL_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.ARCTIC_42,
+    name=MazeThemeEnum.ARCTIC_42,
     background=33,
     outer=34,
     floor=160,
@@ -164,16 +164,16 @@ ARCTIC_42_TERMINAL_PALETTE: Final[
     path=0
 )
 ARCTIC_42_THEME: Final[MazeTheme] = MazeTheme(
-    name=MazeThemes.ARCTIC_42,
+    name=MazeThemeEnum.ARCTIC_42,
     palettes=MappingProxyType({
-        MazeThemeRenderers.MINILIBX: ARCTIC_42_MINILIBX,
-        MazeThemeRenderers.TERMINAL: ARCTIC_42_TERMINAL,
+        MazeRendererEnum.MINILIBX: ARCTIC_42_MINILIBX_PALETTE,
+        MazeRendererEnum.TERMINAL: ARCTIC_42_TERMINAL_PALETTE,
     })
 )
 SOLAR_POP_MINILIBX_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.SOLAR_POP,
+    name=MazeThemeEnum.SOLAR_POP,
     background="#FFF7ED",
     outer="#FED7AA",
     floor="#FFFBEB",
@@ -186,7 +186,7 @@ SOLAR_POP_MINILIBX_PALETTE: Final[
 SOLAR_POP_TERMINAL_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.SOLAR_POP,
+    name=MazeThemeEnum.SOLAR_POP,
     background=208,
     outer=34,
     floor=160,
@@ -197,16 +197,16 @@ SOLAR_POP_TERMINAL_PALETTE: Final[
     path=0
 )
 SOLAR_POP_THEME: Final[MazeTheme] = MazeTheme(
-    name=MazeThemes.SOLAR_POP,
+    name=MazeThemeEnum.SOLAR_POP,
     palettes=MappingProxyType({
-        MazeThemeRenderers.MINILIBX: SOLAR_POP_MINILIBX,
-        MazeThemeRenderers.TERMINAL: SOLAR_POP_TERMINAL,
+        MazeRendererEnum.MINILIBX: SOLAR_POP_MINILIBX_PALETTE,
+        MazeRendererEnum.TERMINAL: SOLAR_POP_TERMINAL_PALETTE,
     })
 )
 OCEAN_42_MINILIBX_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.OCEAN_42,
+    name=MazeThemeEnum.OCEAN_42,
     background="#071E26",
     outer="#0B3C49",
     floor="#0F172A",
@@ -219,7 +219,7 @@ OCEAN_42_MINILIBX_PALETTE: Final[
 OCEAN_42_TERMINAL_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.OCEAN_42,
+    name=MazeThemeEnum.OCEAN_42,
     background=45,
     outer=49,
     floor=203,
@@ -230,16 +230,16 @@ OCEAN_42_TERMINAL_PALETTE: Final[
     path=0
 )
 OCEAN_42_THEME: Final[MazeTheme] = MazeTheme(
-    name=MazeThemes.OCEAN_42,
+    name=MazeThemeEnum.OCEAN_42,
     palettes=MappingProxyType({
-        MazeThemeRenderers.MINILIBX: OCEAN_42_MINILIBX,
-        MazeThemeRenderers.TERMINAL: OCEAN_42_TERMINAL,
+        MazeRendererEnum.MINILIBX: OCEAN_42_MINILIBX_PALETTE,
+        MazeRendererEnum.TERMINAL: OCEAN_42_TERMINAL_PALETTE,
     })
 )
 SYNTHWAVE_42_MINILIBX_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.SYNTHWAVE_42,
+    name=MazeThemeEnum.SYNTHWAVE_42,
     background="#120A1F",
     outer="#2A1638",
     floor="#1B1030",
@@ -252,7 +252,7 @@ SYNTHWAVE_42_MINILIBX_PALETTE: Final[
 SYNTHWAVE_42_TERMINAL_PALETTE: Final[
     MazeThemePalette
 ] = MazeThemePalette(
-    name=MazeThemes.SYNTHWAVE_42,
+    name=MazeThemeEnum.SYNTHWAVE_42,
     background=200,
     outer=51,
     floor=208,
@@ -263,81 +263,22 @@ SYNTHWAVE_42_TERMINAL_PALETTE: Final[
     path=0
 )
 SYNTHWAVE_42_THEME: Final[MazeTheme] = MazeTheme(
-    name=MazeThemes.SYNTHWAVE_42,
+    name=MazeThemeEnum.SYNTHWAVE_42,
     palettes=MappingProxyType({
-        MazeThemeRenderers.MINILIBX: SYNTHWAVE_42_MINILIBX_PALETTE,
-        MazeThemeRenderers.TERMINAL: SYNTHWAVE_42_TERMINAL_PALETTE,
+        MazeRendererEnum.MINILIBX: SYNTHWAVE_42_MINILIBX_PALETTE,
+        MazeRendererEnum.TERMINAL: SYNTHWAVE_42_TERMINAL_PALETTE,
     })
 )
-MAZE_THEMES: Final[dict[MazeThemes, MazeTheme]] = {
+MAZE_THEMES: Final[dict[MazeTheme, MazeTheme]] = {
     theme.name: theme
     for theme in (
         MIDNIGHT_CYBER_THEME, OBSIDIAN_NEON_THEME, ARCTIC_42_THEME,
         SOLAR_POP_THEME, OCEAN_42_THEME, SYNTHWAVE_42_THEME
     )
 }
-DEFAULT_MAZE_THEME: Final[MazeThemes] = MazeThemes.MIDNIGHT_CYBER
-MAZE_RENDERERS: Final[tuple[MazeThemeRenderers, ...]] = (
-    tuple(item.value for item in MazeThemeRenderers)
+DEFAULT_MAZE_THEME: Final[MazeThemeEnum] = MazeThemeEnum.MIDNIGHT_CYBER
+MAZE_RENDERERS: Final[tuple[MazeRendererEnum, ...]] = (
+    tuple(item.value for item in MazeRendererEnum)
 )
-DEFAULT_MAZE_RENDERER: Final[MazeThemeRenderers] = MazeThemeRenderers.TERMINAL
-RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer del maze, no del menu
-
-
-class MazeTheme():
-    """Identifiers for the available maze themes."""
-    def __init__(
-        self, maze_theme: MazeThemes = DEFAULT_MAZE_THEME,
-        renderer_type: MazeThemeRenderers = DEFAULT_MAZE_RENDERER
-    ):
-        self._theme_name = maze_theme
-        self._theme_renderer_type = renderer_type
-
-    def get_maze_theme(self, theme_name: str) -> MazeThemePalette:
-        """Return a palette by its identifier."""
-        try:
-            selected_maze_theme: dict[
-                str, MazeThemePalette
-            ] = MAZE_THEMES.get(theme_name.lower())
-            return selected_maze_theme.get(self._theme_renderer_type)
-        except Exception:
-            raise ValueError(
-                f"Unknown palette '{theme_name}'. "
-                f"Available maze themes: {", ".join(MAZE_THEMES)}"
-            )
-
-    @property
-    def theme_name(self) -> MazeThemes:
-        """Return the name of the current maze theme."""
-        return self._theme_name
-
-    def set_theme_name(self, new_theme_name: MazeThemes) -> None:
-        """Set a new maze theme name."""
-        self._theme_name = new_theme_name
-
-    @property
-    def theme_renderer(self) -> MazeThemeRenderers:
-        """Return the renderer type of the current maze theme."""
-        return self._theme_renderer_type
-
-    def set_theme_renderer(self, renderer_type: MazeThemeRenderers) -> None:
-        """Set a new renderer type for the maze theme."""
-        self._theme_renderer_type = renderer_type
-
-    def next_theme(self, name: str) -> str:
-        """Devuelve el siguiente tema de la lista, de forma circular.
-        CUANDO USARLO: EL THEME PUEDE ESTAR EN MODO MANUAL,
-        DONDE SOLOCAMBIA CUANDO SE INDICA EN EL MENU,
-        O AUTOMATICO, DONDE CADA VISUALIZACION SE USA ESTA FUNCION PARA OBTENER EL SIGUIENTE Y USARLO.
-        """
-        try:
-            index = MAZE_THEMES.keys().index(name.lower())
-        except ValueError:
-            index = -1
-        return MAZE_THEMES.keys()[(index + 1) % len(MAZE_THEMES)]
-
-    def paint_ansi(self, text: str, color: int, enabled: bool) -> str:
-        """Aplica un color ANSI al texto si los colores están activos."""
-        if not enabled:
-            return text
-        return f"\x1b[38;5;{color}m{text}{RESET}"
+DEFAULT_MAZE_RENDERER: Final[MazeRendererEnum] = MazeRendererEnum.TERMINAL
+RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer

@@ -11,14 +11,12 @@ license = "MIT"
 license-files = ["LICENSE.md"]
 authors = [
     { name = "jgilaber" },
-    { name = "p-vivas" },
+    { name = "pvivas-f" },
 ]
 keywords = ["maze", "generator", "42", "pacman"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
 ]
 dependencies = []
@@ -29,7 +27,7 @@ dev = [
     "flake8>=7.1,<8",
     "mypy>=1.13,<2",
     "pytest>=8.3,<9",
-    "wheel>=0.44,<1",
+    "Flake8-pyproject>=1.2,<2",
 ]
 
 [tool.setuptools]
@@ -37,7 +35,10 @@ packages = ["mazegen"]
 package-dir = { "mazegen" = "mazegen" }
 
 [tool.setuptools.package-data]
-mazegen = ["py.typed"]
+mazegen = [
+    "py.typed",
+    "config/*.txt",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -45,7 +46,7 @@ addopts = "-q"
 python_files = ["test_*.py"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 warn_return_any = true
 warn_unused_ignores = true
 check_untyped_defs = true
@@ -55,3 +56,13 @@ exclude = ["^docs/", "^\\.venv/", "^build/", "^dist/"]
 
 [tool.flake8]
 max-line-length = 79
+extend-exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "docs",
+    ".opencode",
+    "__pycache__",
+    ".mypy_cache",
+    ".pytest_cache",
+]

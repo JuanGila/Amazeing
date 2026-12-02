@@ -49,7 +49,7 @@ from typing import (
 )
 from __future__ import annotations
 from ..themes import (
-    MazeThemes, MazeThemeRenderers,
+    MazeThemeEnum, MazeRendererEnum,
     MAZE_THEMES, DEFAULT_MAZE_THEME,
     MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
 )
@@ -65,8 +65,6 @@ class MazeAlgorithmSolv(StrEnum):
     HUNT_AND_KILL = "recursive_backtracker"
 
 
-DEFAULT_ALGORITHM_SOLV: Final[str] = MazeAlgorithmSolv.A_STAR
-DEFAULT_ALGORITHM_GEN: Final[str] = MazeAlgorithmGen.BFS_ALGORITHM
 MANDATORY_KEYS: Final[tuple[str, ...]] = (
     "WIDTH", "HEIGHT", "ENTRY", "EXIT",
     "OUTPUT_FILE", "PERFECT",
@@ -78,6 +76,8 @@ OPTIONAL_KEYS: Final[tuple[str, ...]] = (
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
 )
+DEFAULT_ALGORITHM_SOLV: Final[str] = MazeAlgorithmSolv.A_STAR
+DEFAULT_ALGORITHM_GEN: Final[str] = MazeAlgorithmGen.BFS_ALGORITHM
 
 
 class ConfigError(ValueError):
@@ -269,9 +269,10 @@ class MazeConfig(BaseModel):
         output_file (str): Output filename for the maze.
         perfect (bool): Indicates if the maze is perfect (no loops).
         maze_seed (Optional[int]): Seed for maze generation.
+        maze_algorithm_solv (Optional[MazeAlgorithmSolv]): Algorithm used for maze solving.
         maze_algorithm_gen (Optional[MazeAlgorithmGen]): Algorithm used for maze generation.
-        maze_theme (Optional[MazeThemes]): Theme used for maze rendering.
-        maze_renderer_type (Optional[MazeThemeRenderer]): Renderer used for maze rendering.
+        maze_theme (Optional[MazeThemeEnum]): Theme used for maze rendering.
+        maze_renderer_type (Optional[MazeRendererEnum]): Renderer used for maze rendering.
     Raises:
         ValueError: If the maze entry or exit points are out of bounds or if they are the same.
         ValueError: If the maze width or height are not positive integers.
@@ -308,11 +309,11 @@ class MazeConfig(BaseModel):
         default=DEFAULT_ALGORITHM_SOLV,
         description="Algorithm used for maze solving."
     )
-    maze_theme: Optional[MazeThemes] = Field(
+    maze_theme: Optional[MazeThemeEnum] = Field(
         default=DEFAULT_MAZE_THEME,
         description="Theme used for maze rendering."
     )
-    maze_renderer_type: Optional[MazeThemeRenderers] = Field(
+    maze_renderer_type: Optional[MazeRendererEnum] = Field(
         default=DEFAULT_MAZE_RENDERER,
         description="Renderer used for maze rendering."
     )

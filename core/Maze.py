@@ -67,6 +67,7 @@ STEP: dict[str, tuple[int, int]] = {
     "S": (0, 1),
     "W": (-1, 0),
 }
+# IGUAL ES MEJOR PONERLO AL REVES -> dict[MazeDirection, str]
 LETTER_DIRECTION: dict[str, MazeDirection] = {
     "N": MazeDirection.NORTH,
     "E": MazeDirection.EAST,
@@ -188,16 +189,14 @@ class Maze:
         return self._maze_config
 
     def set_maze_config(self, maze_config: MazeConfig) -> None:
-        """"Se modificara el objeto correspondiente
-        en la MazeConfig(usando validate-assigment)y se envia aqui la nueva con
-        la modificacion validada."""
         self._maze_config = maze_config
 
-    def get_maze_theme(self) -> MazeTheme:
-        return self._theme
+    def get_maze_theme(self) -> str:
+        return self._maze_config.maze_theme
 
-    def set_maze_theme(self, new_maze_theme: MazeTheme) -> None:
-        self._theme = new_maze_theme
+    def set_maze_theme(self, maze_theme: str) -> None:
+        self._maze_config.maze_theme = maze_theme
+        self._theme = MAZE_THEMES[self._maze_config.maze_theme]
 
     def get_logo(
         self, height: int, width: int
