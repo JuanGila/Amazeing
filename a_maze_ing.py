@@ -26,11 +26,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     config_path = _config_path(arguments)
     try:
-        # Comprobamos el fichero de configuracion para obtener la configuracion.
-        print(f"Loading configuration from {config_path}")
-        maze_config = MazeConfig.from_file(config_path)
-        app_controller = AppController(maze_config)
-        app_controller.run_app()
+        AppController(
+            MazeConfig.from_file(config_path)
+        ).run_app()
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1

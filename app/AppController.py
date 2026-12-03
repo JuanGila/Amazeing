@@ -15,13 +15,7 @@ class AppController:
         # Controladores
         self._maze_controller = MazeController(maze=self.maze)
         self._menu_controller = MenuController(menu_actions=self)
-        # REVISAR DESDE AQUI EN ADELANTE
-        self._maze_renderer: MazeRenderer = MazeRenderer(app_config.maze_renderer_type)
-        self._menu_renderer: MenuRenderer = MenuRenderer(app_config.maze_renderer_type)
-        self._app_renderer: AppRenderer = AppRenderer(
-            menu_renderer=MenuRenderer(),
-            maze_renderer=MazeRenderer()
-        )
+        self._app_renderer: AppRenderer = AppRenderer()
 
     def run_app(self) -> None:
         """Inicia la aplicación."""
@@ -29,6 +23,8 @@ class AppController:
         # self._maze_controller.generate_maze_solution()
         # 2 -> Renderizas el maze y despues el menu
         # self._app_renderer.render_app(self._app_config)
+
+    # FUNCIONES RELATIVAS A APP-CONTROLLER
 
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
     def display_maze(self) -> None:

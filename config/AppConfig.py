@@ -1,4 +1,4 @@
-"""Carga y validación del fichero de configuración."""  
+"""Carga y validación del fichero de configuración."""
 from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
@@ -18,27 +18,46 @@ from ..themes import (
 
 class MazeAlgorithmGen(StrEnum):
     BFS_ALGORITHM = "bfs"
-    HUNT_AND_KILL = "hunt_and_kill"
+    HUNT_AND_KILL_ALGORITHM = "hunt_and_kill"
 
 
 class MazeAlgorithmSolv(StrEnum):
-    A_STAR = "a_star"
-    HUNT_AND_KILL = "recursive_backtracker"
+    A_STAR_ALGORITHM = "a_star"
+    RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+
+
+class MazeMandatoryKeys(StrEnum):
+    WIDTH = "WIDTH"
+    HEIGHT = "HEIGHT"
+    ENTRY = "ENTRY"
+    EXIT = "EXIT"
+    OUTPUT_FILE = "OUTPUT_FILE"
+    PERFECT = "PERFECT"
+
+
+class MazeOptionalKeys(StrEnum):
+    SEED = "SEED"
+    THEME = "THEME"
+    RENDERER = "RENDERER"
+    ALGORITHM_GEN = "ALGORITHM_GEN"
+    ALGORITHM_SOLV = "ALGORITHM_SOLV"
 
 
 MANDATORY_KEYS: Final[tuple[str, ...]] = (
-    "WIDTH", "HEIGHT", "ENTRY", "EXIT",
-    "OUTPUT_FILE", "PERFECT",
+    tuple(key.value for key in MazeMandatoryKeys)
 )
 OPTIONAL_KEYS: Final[tuple[str, ...]] = (
-    "SEED", "THEME", "RENDERER",
-    "ALGORITHM_GEN", "ALGORITHM_SOLV"
+    tuple(key.value for key in MazeOptionalKeys)
 )
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
 )
-DEFAULT_ALGORITHM_SOLV: Final[str] = MazeAlgorithmSolv.A_STAR
-DEFAULT_ALGORITHM_GEN: Final[str] = MazeAlgorithmGen.BFS_ALGORITHM
+DEFAULT_ALGORITHM_GEN: Final[
+    MazeAlgorithmGen
+] = MazeAlgorithmGen.BFS_ALGORITHM
+DEFAULT_ALGORITHM_SOLV: Final[
+    MazeAlgorithmSolv
+] = MazeAlgorithmSolv.A_STAR_ALGORITHM
 
 
 class ConfigError(ValueError):
@@ -110,7 +129,9 @@ class AppConfigParser:
             ) from error
         return x, y
 
-    def _parse_choice(self, name: str, raw: str, allowed: tuple[str, ...]) -> str:
+    def _parse_choice(
+        self, name: str, raw: str, allowed: tuple[str, ...]
+    ) -> str:
         """Normaliza y valida un valor de una lista cerrada."""
         value = raw.strip().lower()
         if value not in allowed:
@@ -164,12 +185,16 @@ class AppConfigParser:
 
     def build_config(self) -> dict[str, Any]:
         """Construye la configuración tipada a partir de los valores."""
-        config_values: dict[str, Any] = self._parse_config_values(self.text_to_parse)
+        config_values: dict[
+            str, Any
+        ] = self._parse_config_values(self.text_to_parse)
         missing = [
             key for key in MANDATORY_KEYS if key not in config_values
         ]
         if missing:
-            raise ConfigError(f"Faltan claves obligatorias: {", ".join(missing)}.")
+            raise ConfigError(
+                f"Faltan claves obligatorias: {", ".join(missing)}."
+            )
         width = self._parse_positive_int("WIDTH", config_values["WIDTH"])
         height = self._parse_positive_int("HEIGHT", config_values["HEIGHT"])
         entry = self._parse_coordinates("ENTRY", config_values["ENTRY"])
@@ -209,8 +234,9 @@ class AppConfigParser:
             MAZE_RENDERERS,
         )
         config_data = {
-            "maze_width": width, "maze_height": height, "maze_entry": entry,
-            "maze_exit": exit_position, "output_file": config_values["OUTPUT_FILE"],
+            "maze_width": width, "maze_height": height,
+            "maze_entry": entry, "maze_exit": exit_position,
+            "output_file": config_values["OUTPUT_FILE"],
             "perfect": perfect, "maze_algorithm_gen": algorithm_gen,
             "maze_seed": maze_seed, "maze_algorithm_solv": algorithm_solv,
             "maze_theme": theme, "maze_renderer_type": renderer,
@@ -225,17 +251,23 @@ class AppConfig(BaseModel):
     Attributes:
         maze_width (int): Width of the maze.
         maze_height (int): Height of the maze.
-        maze_entry (tuple[int, int]): Coordinates of the maze entry point (x, y).
-        maze_exit (tuple[int, int]): Coordinates of the maze exit point (x, y).
+        maze_entry (tuple[int, int]):
+            Coordinates of the maze entry point (x, y).
+        maze_exit (tuple[int, int]):
+            Coordinates of the maze exit point (x, y).
         output_file (str): Output filename for the maze.
         perfect (bool): Indicates if the maze is perfect (no loops).
         maze_seed (Optional[int]): Seed for maze generation.
-        maze_algorithm_solv (Optional[MazeAlgorithmSolv]): Algorithm used for maze solving.
-        maze_algorithm_gen (Optional[MazeAlgorithmGen]): Algorithm used for maze generation.
+        maze_algorithm_solv (Optional[MazeAlgorithmSolv]):
+            Algorithm used for maze solving.
+        maze_algorithm_gen (Optional[MazeAlgorithmGen]):
+            Algorithm used for maze generation.
         maze_theme (Optional[MazeThemeEnum]): Theme used for maze rendering.
-        maze_renderer_type (Optional[MazeRendererEnum]): Renderer used for maze rendering.
+        maze_renderer_type (Optional[MazeRendererEnum]):
+            Renderer used for maze rendering.
     Raises:
-        ValueError: If the maze entry or exit points are out of bounds or if they are the same.
+        ValueError: If the maze entry or exit points
+            are out of bounds or if they are the same.
         ValueError: If the maze width or height are not positive integers.
         ValueError: If the maze seed is not an integer.
         ValueError: If the maze algorithm is not a valid algorithm.
@@ -356,44 +388,3 @@ class AppConfig(BaseModel):
             f"Theme: {self.maze_theme}\n"
             f"Renderer: {self.maze_renderer_type}"
         )
-
-
-
-"""
-posibles errores en config.txt,
-HEIGH -> La clave no existe, le falta la T del final(esta mal escrita).
-_HEIGHT -> DEBERIA SER INCORRECTO YA QUE LA CLAVE _HEIGHT NO EXISTE TAL CUAL(con la barra-baja)
-HEIGHT -> La clave esta incompleta al no tener el valor asignado, le falta el = y el valor.
-HEIGHT= -> La clave esta incompleta al no tener el valor asignado, le falta el valor.
-HEIGHT15 -> La clave tiene mal formato, no es KEY=VALUE, le falta el = entre la clave y el valor.
-HEIGHTHEIGHT=15 -> La clave tiene mal formato, no es KEY=VALUE, tiene dos veces la clave y un solo valor.
-HEIGHT==15 -> La clave tiene mal formato, no es KEY=VALUE, tiene dos veces el = en la linea.
-HEIGHT=           15 -> El valor de la clave ha deser aceptado!
-HEIGHT           =15 -> ¿La clave ha deser aceptada?
-"""
-
-"""
-IV.3 Configuration file format
-    The configuration file must contain one ‘KEY=VALUE‘ pair per line.
-    Lines starting with # are comments and must be ignored.
-    The following keys are mandatory:
-        Key         Description                     Example
-        WIDTH       Maze width (number of cells)    WIDTH=20
-        HEIGHT      Maze height                     HEIGHT=15
-        ENTRY       Entry coordinates (x,y)         ENTRY=0,0
-        EXIT        Exit coordinates (x,y)          EXIT=19,14
-        PERFECT     Is the maze perfect?            PERFECT=True
-        OUTPUT_FILE Output filename                 OUTPUT_FILE=maze.txt
-
-    You may add additional keys (e.g., seed, algorithm, display mode) if useful.
-    A default configuration file must be available in your Git repository
-
-
-1.- Se comprueba que el fichero de configuracion exista(file not found).
-2.- Se comprueba que el fichero de configuracion tenga la sintaxis correcta(bad syntax).
-3.- Una vez se ha comprbado que la sintaxis es correcta, verificamos si los parametros indicados por KEY=VALUE son posibles o no(impossible maze parameters)
-4.- Una vez se ha comprbado que los parametros son posibles, verificamos si la configuracion es valida o no(invalid configuration).
-
-You may add additional keys (e.g., seed, algorithm, display mode) if useful.
-A default configuration file must be available in your Git repository.
-"""
