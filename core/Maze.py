@@ -178,7 +178,6 @@ class Maze:
         """
         self._maze_config: MazeConfig = maze_conf
         self._theme: MazeTheme = MAZE_THEMES[self._maze_config.maze_theme]
-        self.shortest_path: str = "NSEW"
         self.grid: list[list[MazeCell]] = [
             [MazeCell() for _ in range(maze_conf.maze_width)]
             for _ in range(maze_conf.maze_height)

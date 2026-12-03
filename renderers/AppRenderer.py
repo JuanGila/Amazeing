@@ -109,6 +109,7 @@ La diferencia fundamental con curses es que MLX funciona mediante un bucle de ev
 """
 
 from abc import ABC, abstractmethod
+import curses
 
 
 class MenuRenderer(ABC):
@@ -136,7 +137,90 @@ class MenuRenderer(ABC):
 class MenuMinilibxRenderer(MenuRenderer):
     ...
 class MenuTerminalRenderer(MenuRenderer):
-    ...
+    def run(self) -> None:
+        """Start the interactive terminal menu."""
+        curses.wrapper(self._run_menu)
+
+    def _run_menu(self, stdscr: curses.window) -> None:
+        """Handle keyboard navigation and menu rendering."""
+        curses.curs_set(0)
+        stdscr.keypad(True)
+        options = list(self.maze_menu_options.values())
+        selected = 0
+        while True:
+            stdscr.clear()
+            height, width = stdscr.getmaxyx()
+            title = "A-MAZE-ING"
+            stdscr.addstr(1, max(0, (width - len(title)) // 2), title)
+            for index, (label, _) in enumerate(options):
+                y = 3 + index
+                if y >= height - 2:
+                    break
+                x = 4
+                text = f"> {label}" if index == selected else f"  {label}"
+                if index == selected:
+                    stdscr.attron(curses.A_REVERSE)
+                stdscr.addstr(y, x, text[:max(0, width - x - 1)])
+                if index == selected:
+                    stdscr.attroff(curses.A_REVERSE)
+            footer = "UP/DOWN: Navigate | ENTER: Select | ESC: Exit"
+            stdscr.addstr(
+                height - 1,
+                0,
+                footer[:max(0, width - 1)]
+            )
+            stdscr.refresh()
+            key = stdscr.getch()
+            if key == curses.KEY_UP:
+                selected = (selected - 1) % len(options)
+            elif key == curses.KEY_DOWN:
+                selected = (selected + 1) % len(options)
+            elif key in (curses.KEY_ENTER, 10, 13):
+                # Temporarily leave curses before running normal input/print methods.
+                curses.endwin()
+                options[selected][1]()
+                stdscr.clear()
+                #stdscr.refresh() - vibecoding
+            elif key == 27:
+                break
+
+    def prompt(
+        self, theme_name: str,
+        algorithm: str, show_path: bool
+    ) -> int | None:
+        """Pide una opción válida.
+
+        Returns:
+            El número de opción elegido, o ``None`` si la entrada se
+            ha cerrado inesperadamente.
+        """
+        while True:
+            self.output_stream.write(
+                self.render_menu(theme_name, algorithm, show_path) + "\n"
+            )
+            self.output_stream.write("> ")
+            self.output_stream.flush()
+            raw_line = self.input_stream.readline()
+            if raw_line == "":
+                self.output_stream.write("\n")
+                return None
+            text = raw_line.strip()
+            try:
+                choice = int(text)
+            except ValueError:
+                self._show_invalid()
+                continue
+            if choice < 1 or choice > EXIT_OPTION:
+                self._show_invalid()
+                continue
+            return choice
+
+    def _show_invalid(self) -> None:
+        """Informa de una opción no válida sin terminar el programa."""
+        self.output_stream.write(
+            "Opción no válida. Introduce un número del 1 al "
+            f"{EXIT_OPTION}.\n"
+        )
 
 
 class MazeRenderer(ABC):

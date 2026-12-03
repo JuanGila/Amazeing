@@ -4,9 +4,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from typing import Sequence
-from core import MazeError, Maze
+from core import MazeError
+from app import AppController
 from config import ConfigError, MazeConfig
-from app.controller import MazeController
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.txt"
@@ -29,18 +29,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         # Comprobamos el fichero de configuracion para obtener la configuracion.
         print(f"Loading configuration from {config_path}")
         maze_config = MazeConfig.from_file(config_path)
-        # Creamos el laberinto con la configuracion obtenida.
-        amazeing_maze = Maze(maze_config)
-        # AQUI EMPIEZA CLAUDIA
-        controller = MazeController(amazeing_maze)
-        controller.run()
-        # 4. Create MazeGenerator(BFS)
-        # 5. Find solution(HUNT-KILL)
-        # 6. Write output
-        # 7. Display maze -> esto se hara practicamente igual que en el menu.
-        # 8. Show menu and repeat
-        maze_menu = MazeMenu(amazeing_maze)
-        maze_menu.run()
+        app_controller = AppController(maze_config)
+        app_controller.run_app()
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
         return 1

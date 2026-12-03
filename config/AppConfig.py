@@ -1,53 +1,14 @@
-"""
-posibles errores en config.txt,
-HEIGH -> La clave no existe, le falta la T del final(esta mal escrita).
-_HEIGHT -> DEBERIA SER INCORRECTO YA QUE LA CLAVE _HEIGHT NO EXISTE TAL CUAL(con la barra-baja)
-HEIGHT -> La clave esta incompleta al no tener el valor asignado, le falta el = y el valor.
-HEIGHT= -> La clave esta incompleta al no tener el valor asignado, le falta el valor.
-HEIGHT15 -> La clave tiene mal formato, no es KEY=VALUE, le falta el = entre la clave y el valor.
-HEIGHTHEIGHT=15 -> La clave tiene mal formato, no es KEY=VALUE, tiene dos veces la clave y un solo valor.
-HEIGHT==15 -> La clave tiene mal formato, no es KEY=VALUE, tiene dos veces el = en la linea.
-HEIGHT=           15 -> El valor de la clave ha deser aceptado!
-HEIGHT           =15 -> ¿La clave ha deser aceptada?
-"""
-
-"""
-IV.3 Configuration file format
-    The configuration file must contain one ‘KEY=VALUE‘ pair per line.
-    Lines starting with # are comments and must be ignored.
-    The following keys are mandatory:
-        Key         Description                     Example
-        WIDTH       Maze width (number of cells)    WIDTH=20
-        HEIGHT      Maze height                     HEIGHT=15
-        ENTRY       Entry coordinates (x,y)         ENTRY=0,0
-        EXIT        Exit coordinates (x,y)          EXIT=19,14
-        PERFECT     Is the maze perfect?            PERFECT=True
-        OUTPUT_FILE Output filename                 OUTPUT_FILE=maze.txt
-
-    You may add additional keys (e.g., seed, algorithm, display mode) if useful.
-    A default configuration file must be available in your Git repository
-
-
-1.- Se comprueba que el fichero de configuracion exista(file not found).
-2.- Se comprueba que el fichero de configuracion tenga la sintaxis correcta(bad syntax).
-3.- Una vez se ha comprbado que la sintaxis es correcta, verificamos si los parametros indicados por KEY=VALUE son posibles o no(impossible maze parameters)
-4.- Una vez se ha comprbado que los parametros son posibles, verificamos si la configuracion es valida o no(invalid configuration).
-
-You may add additional keys (e.g., seed, algorithm, display mode) if useful.
-A default configuration file must be available in your Git repository.
-"""
-
 """Carga y validación del fichero de configuración."""  
+from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
+from typing import (
+    Any, Final, Optional, override
+)
 from pydantic import (
     BaseModel, Field, ConfigDict,
     model_validator, ValidationError
 )
-from typing import (
-    Any, Final, Optional, override
-)
-from __future__ import annotations
 from ..themes import (
     MazeThemeEnum, MazeRendererEnum,
     MAZE_THEMES, DEFAULT_MAZE_THEME,
@@ -81,7 +42,7 @@ DEFAULT_ALGORITHM_GEN: Final[str] = MazeAlgorithmGen.BFS_ALGORITHM
 
 
 class ConfigError(ValueError):
-    """Config error con un mensaje comprensible."""
+    """Config error con un mensaje comprensible. PONER ESTE METODO TAMBIEN EN MazeError, falta."""
     @override
     def __str__(self) -> str:
         if not self.args:
@@ -89,7 +50,7 @@ class ConfigError(ValueError):
         return f"Config error {self.__class__.__name__}: {self.args[0]}"
 
 
-class MazeConfigParser:
+class AppConfigParser:
     def __init__(self, text_to_parse: str):
         self.text_to_parse: str = text_to_parse
 
@@ -257,7 +218,7 @@ class MazeConfigParser:
         return config_data
 
 
-class MazeConfig(BaseModel):
+class AppConfig(BaseModel):
     """
     Config class for maze generation and rendering.
     This class uses Pydantic for data validation and type checking.
@@ -338,7 +299,7 @@ class MazeConfig(BaseModel):
         return self
 
     @classmethod
-    def from_file(cls, path: str | Path) -> "MazeConfig":
+    def from_file(cls, path: str | Path) -> "AppConfig":
         """Carga y valida un fichero de configuración.
         Function that reads valid configuration and
         return a dictionary of configuration config_values for pydantic model.
@@ -351,7 +312,7 @@ class MazeConfig(BaseModel):
             ConfigError: Si el fichero no existe, no se puede leer o
                 contiene algún valor inválido.
         Usage:
-            maze_config = MazeConfig.from_file("config.txt")
+            maze_config = AppConfig.from_file("config.txt")
         """
         config_path = Path(path)
         try:
@@ -375,7 +336,7 @@ class MazeConfig(BaseModel):
                 f"{config_path}: {error}"
             ) from error
         try:
-            return cls(**MazeConfigParser(text).build_config())
+            return cls(**AppConfigParser(text).build_config())
         except (ConfigError, ValidationError) as error:
             raise ConfigError(
                 f"Error en el fichero de configuración {config_path}: {error}"
@@ -390,7 +351,49 @@ class MazeConfig(BaseModel):
             f"Perfect: {self.perfect}\n"
             f"Output File: {self.maze_output_file}\n"
             f"Seed: {self.maze_seed}\n"
-            f"Algorithm: {self.maze_algorithm}\n"
+            f"Maze Algorithm Gen: {self.maze_algorithm_gen}\n"
+            f"Maze Algorithm Solv: {self.maze_algorithm_solv}\n"
             f"Theme: {self.maze_theme}\n"
             f"Renderer: {self.maze_renderer_type}"
         )
+
+
+
+"""
+posibles errores en config.txt,
+HEIGH -> La clave no existe, le falta la T del final(esta mal escrita).
+_HEIGHT -> DEBERIA SER INCORRECTO YA QUE LA CLAVE _HEIGHT NO EXISTE TAL CUAL(con la barra-baja)
+HEIGHT -> La clave esta incompleta al no tener el valor asignado, le falta el = y el valor.
+HEIGHT= -> La clave esta incompleta al no tener el valor asignado, le falta el valor.
+HEIGHT15 -> La clave tiene mal formato, no es KEY=VALUE, le falta el = entre la clave y el valor.
+HEIGHTHEIGHT=15 -> La clave tiene mal formato, no es KEY=VALUE, tiene dos veces la clave y un solo valor.
+HEIGHT==15 -> La clave tiene mal formato, no es KEY=VALUE, tiene dos veces el = en la linea.
+HEIGHT=           15 -> El valor de la clave ha deser aceptado!
+HEIGHT           =15 -> ¿La clave ha deser aceptada?
+"""
+
+"""
+IV.3 Configuration file format
+    The configuration file must contain one ‘KEY=VALUE‘ pair per line.
+    Lines starting with # are comments and must be ignored.
+    The following keys are mandatory:
+        Key         Description                     Example
+        WIDTH       Maze width (number of cells)    WIDTH=20
+        HEIGHT      Maze height                     HEIGHT=15
+        ENTRY       Entry coordinates (x,y)         ENTRY=0,0
+        EXIT        Exit coordinates (x,y)          EXIT=19,14
+        PERFECT     Is the maze perfect?            PERFECT=True
+        OUTPUT_FILE Output filename                 OUTPUT_FILE=maze.txt
+
+    You may add additional keys (e.g., seed, algorithm, display mode) if useful.
+    A default configuration file must be available in your Git repository
+
+
+1.- Se comprueba que el fichero de configuracion exista(file not found).
+2.- Se comprueba que el fichero de configuracion tenga la sintaxis correcta(bad syntax).
+3.- Una vez se ha comprbado que la sintaxis es correcta, verificamos si los parametros indicados por KEY=VALUE son posibles o no(impossible maze parameters)
+4.- Una vez se ha comprbado que los parametros son posibles, verificamos si la configuracion es valida o no(invalid configuration).
+
+You may add additional keys (e.g., seed, algorithm, display mode) if useful.
+A default configuration file must be available in your Git repository.
+"""
