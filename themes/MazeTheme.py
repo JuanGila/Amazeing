@@ -3,6 +3,14 @@ from enum import StrEnum
 from typing import Final, Mapping
 from types import MappingProxyType
 from dataclasses import dataclass
+try:
+    from enum import StrEnum  # Python 3.11+
+except ImportError:  # Python 3.10
+    class StrEnum(str, Enum):  # type: ignore[no-redef]
+        """Equivalente mínimo de StrEnum para Python 3.10."""
+
+        def __str__(self) -> str:
+            return str(self.value)
 
 
 class MazeThemeEnum(StrEnum):

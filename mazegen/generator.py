@@ -4,33 +4,13 @@ from __future__ import annotations
 
 import random
 
-from .algorithms import (
-    SUPPORTED_ALGORITHMS,
-    braid,
-    carve_spanning_tree,
-)
-from .model import Maze, MazeError
-from .pattern42 import place_pattern42
-from .solver import shortest_path
+from .algorithms import AlgorithmFactory, SUPPORTED_ALGORITHMS, BFS
+from core import Maze, MazeError
+from .pattern42 import Pattern42Placer
 
 
 class MazeGenerator:
-    """Generate perfect mazes and playable Pac-Man style boards.
-
-    Args:
-        width: Number of cells in the horizontal axis.
-        height: Number of cells in the vertical axis.
-        entry: Entry coordinates as ``(x, y)``.
-        exit: Exit coordinates as ``(x, y)``.
-        perfect: Whether to build a perfect maze.
-        seed: Seed used for reproducibility; a random one is chosen if
-            omitted.
-        algorithm: ``"recursive_backtracker"`` or ``"hunt_and_kill"``.
-        pattern42: Whether to try drawing the ``42`` pattern.
-
-    Raises:
-        MazeError: If any argument is invalid.
-    """
+    """Generate perfect mazes and playable Pac-Man style boards."""
 
     def __init__(
         self,
@@ -40,9 +20,10 @@ class MazeGenerator:
         exit: tuple[int, int],
         perfect: bool = False,
         seed: int | None = None,
-        algorithm: str = "recursive_backtracker",
+        algorithm: str = "dfs",
         pattern42: bool = True,
     ) -> None:
+        #No creo que haga falta un pydantic y a chuparla
         self._validate_arguments(
             width,
             height,
@@ -67,6 +48,7 @@ class MazeGenerator:
         )
         self._maze: Maze | None = None
 
+#tmpc se ssi hace falta, python o pydantic lo pueden cubrir ya
     @staticmethod
     def _validate_position(
         name: str,
@@ -86,6 +68,7 @@ class MazeGenerator:
                 f"Las coordenadas de la {name} deben ser enteros."
             )
 
+#creo que no es util, ya lo cubre el parse
     def _validate_arguments(
         self,
         width: int,
@@ -135,18 +118,16 @@ class MazeGenerator:
         return self._seed
 
     def generate(self) -> Maze:
-        """Generate a maze and return it.
-
-        Calling this method repeatedly with the same seed and parameters
-        produces exactly the same grid.
-        """
-        placement = place_pattern42(
+        """Generate a maze and return it."""
+        placement = Pattern42Placer.place(
             self.width,
             self.height,
             self.entry,
             self.exit,
             self._pattern42_enabled,
         )
+        #No le veo mucho uso warings solo tendra algo si se omite 
+        #el patron por falta de espacio pero no se usa mas
         warnings: list[str] = []
         if placement.warning is not None:
             warnings.append(placement.warning)
@@ -166,28 +147,64 @@ class MazeGenerator:
             self.exit,
             placement.cells,
         )
+        #ns si hay q iniciarla o simplemente pasar self._seed
         rng = random.Random(self._seed)
-        carve_spanning_tree(maze, self.algorithm, rng, self.entry)
+        algo = AlgorithmFactory.get_algorithm(maze, self.algorithm, rng, self.entry)
+        algo.generate()
         if not self.perfect:
-            warnings.extend(braid(maze, rng))
+            if not algo.braid():
+                warnings.append(
+                    "No se pudieron crear dos rutas independientes entre "
+                    "la entrada y la salida."
+                )
+        #ns si se usa siquiera
         maze.reset_visited()
-        self._validate_maze(maze)
+        #inutil?
+        #self._validate_maze(maze)
 
         self._maze = maze
+        #ns q cojones es lo de placement.present
         self.pattern42_present = placement.present
+        #nns si es buena la vdd
         self.last_warning = " | ".join(warnings) if warnings else None
+        #Imprimir aqui o mas arriba
         return maze
 
+    def get_maze(self) -> Maze:
+        """Return the generated maze."""
+        if self._maze is None:
+            raise MazeError(
+                "No maze created yet."
+            )
+        return self._maze
+
+    def solve(self) -> str:
+        """Return the shortest path from entry to exit."""
+        if self._maze is None:
+            raise MazeError(
+                "No maze created yet."
+            )
+        #probar si se podria hacer base algorithm y usar el .solve y ya
+        # aunq si metemos el A* siq rentaria tener una clase de resolutores.
+        solver = BFS(self._maze, random.Random(self._seed), start=self.entry, finish=self.exit)
+        return (solver.solve())
+
+
+"""
+    #esta entera creo q se puede ir
     def _validate_maze(self, maze: Maze) -> None:
+        #imposibe que salte
         if not maze.is_fully_connected():
             raise MazeError(
                 "La generación produjo celdas no conectadas fuera del "
                 "patrón 42."
             )
+        #ya se protege creo
         if maze.has_open_3x3():
             raise MazeError(
                 "La generación produjo una zona abierta de 3x3."
             )
+        #imposible tambien
         for position in maze.pattern42_cells:
             if not maze.get_cell(*position).is_fully_closed():
                 raise MazeError(
@@ -198,28 +215,4 @@ class MazeGenerator:
             raise MazeError(
                 "El laberinto perfecto contiene ciclos no permitidos."
             )
-
-    def get_maze(self) -> Maze:
-        """Return the generated maze.
-
-        Raises:
-            MazeError: If :meth:`generate` has not been called yet.
-        """
-        if self._maze is None:
-            raise MazeError(
-                "Todavía no se ha generado ningún laberinto."
-            )
-        return self._maze
-
-    def solve(self) -> str:
-        """Return the shortest path from entry to exit.
-
-        Raises:
-            MazeError: If :meth:`generate` has not been called yet or no
-                path exists.
-        """
-        if self._maze is None:
-            raise MazeError(
-                "Todavía no se ha generado ningún laberinto."
-            )
-        return shortest_path(self._maze)
+"""

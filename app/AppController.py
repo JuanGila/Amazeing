@@ -1,22 +1,20 @@
 from config import AppConfig
-from renderers import (
-    MazeRenderer, MenuRenderer, AppRenderer
-)
+from renderers import AppRenderer
 from themes import (
     MAZE_THEMES, MAZE_RENDERERS,
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
 )
-from controllers import MazeController, MenuController
+from controllers import MenuController
 
 
 class AppController:
     def __init__(self, app_config: AppConfig):
         self._app_config: AppConfig = app_config
-        # Controladores
+        self._app_renderer: AppRenderer = AppRenderer()
         self._maze_controller = MazeController(maze=self.maze)
         self._menu_controller = MenuController(menu_actions=self)
-        self._app_renderer: AppRenderer = AppRenderer()
 
+    # FUNCIONES RELATIVAS A APP-CONTROLLER
     def run_app(self) -> None:
         """Inicia la aplicación."""
         # 1 -> Generas la solucion del maze
@@ -24,19 +22,17 @@ class AppController:
         # 2 -> Renderizas el maze y despues el menu
         # self._app_renderer.render_app(self._app_config)
 
-    # FUNCIONES RELATIVAS A APP-CONTROLLER
-
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
     def display_maze(self) -> None:
         # MazeRenderer
         print("Displaying the maze...")
-        # self._maze_renderer.render_maze(self.maze)
+        #self._maze_renderer.render_maze(self.maze)
 
     def regenerate_maze(self) -> None:
         # MazeController
         print("Regenerating a new maze ...")
         # SE UTILIZARA CUANDO SE CAMBIE UN THEME POR EJEMPLO Y HAYA QUE MOSTRAR EL MAZE CON EL NUEVO THEME
-        # self._maze_controller.regenerate_maze()
+        self._maze_controller.regenerate_maze()
 
     def select_maze_wall_color(self) -> None:
         # MazeController
@@ -53,7 +49,9 @@ class AppController:
         return choice.isdigit() and 0 <= int(choice) < len(options)
     
     def select_app_theme(self) -> None:
-        # OK-VALIDAR
+        """ OK-VALIDAR 
+        CUIDADO, CADA VEZ QUE SE CAMBIA EL THEME HAY QUE EJECUTAR display_maze() con el nuevo tema y visualizarlo creo(con la opcion display-maze).
+        """
         print("Selecting the theme ...")
         maze_themes: list[str] = MAZE_THEMES.keys()
         print(f"Selected theme: {self._app_config.maze_theme}")
@@ -66,10 +64,9 @@ class AppController:
             choice = input("Select a theme: ").strip()
         self._app_config.maze_theme = maze_themes[int(choice)]
         print(f"Selected theme: {self._app_config.maze_theme}")
-        # CUIDADO, CADA VEZ QUE SE CAMBIA EL THEME HAY QUE EJECUTAR display_maze() con el nuevo tema y visualizarlo creo(con la opcion display-maze).
 
     def select_app_renderer(self) -> None:
-        # OK-VALIDAR
+        """ OK-VALIDAR """
         print("Selecting the maze renderer ...")
         maze_renderers: list[str] = MAZE_RENDERERS.keys()
         print(f"Selected renderer: {self._app_config.maze_renderer_type}")
@@ -84,7 +81,7 @@ class AppController:
         print(f"Selected renderer: {self._app_config.maze_renderer_type}")
 
     def select_maze_gen_algorithm(self) -> None:
-        # OK-VALIDAR
+        """ OK-VALIDAR """
         print("Selecting maze generation algorithm...")
         maze_gen_algorithms: list[str] = MAZE_GEN_ALGORITHMS.keys()
         print(f"Selected algorithm: {self._app_config.maze_algorithm_gen}")
@@ -99,7 +96,7 @@ class AppController:
         print(f"Selected algorithm: {self._app_config.maze_algorithm_gen}")
 
     def select_maze_solv_algorithm(self) -> None:
-        # OK-VALIDAR
+        """ OK-VALIDAR """
         print("Selecting maze solving algorithm...")
         maze_solv_algorithms: list[str] = MAZE_SOLV_ALGORITHMS.keys()
         print(f"Selected algorithm: {self._app_config.maze_algorithm_solv}")
@@ -114,7 +111,7 @@ class AppController:
         print(f"Selected algorithm: {self._app_config.maze_algorithm_solv}")
 
     def set_entry_point(self) -> None:
-        # OK-VALIDAR
+        """ OK-VALIDAR """
         print("Setting entry point...")
         x, y = input(
             "Set the coordinates for the entry point(x,y): "
@@ -133,7 +130,7 @@ class AppController:
         """
 
     def set_exit_point(self) -> None:
-        # OK-VALIDAR
+        """ OK-VALIDAR """
         print("Setting exit point...")
         x, y = input(
             "Set the coordinates for the exit point(x,y): "

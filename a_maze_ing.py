@@ -24,10 +24,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(arguments) > 1:
         print(USAGE, file=sys.stderr)
         return 1
-    config_path = _config_path(arguments)
     try:
         AppController(
-            MazeConfig.from_file(config_path)
+            MazeConfig.from_file(_config_path(arguments))
         ).run_app()
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)

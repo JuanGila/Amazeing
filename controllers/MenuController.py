@@ -117,8 +117,6 @@ EXIT_PROGRAM_MENU_OPTION = MenuOption(
 
 class MenuController:
     def __init__(self, menu_actions: MenuActions):
-        self.input_stream: TextIO | Any = sys.stdin
-        self.output_stream: TextIO | Any = sys.stdout
         self._menu_actions = menu_actions
         self._menu_options: MappProxyType[str, MenuOption] = MappProxyType({
             menu_option.key: menu_option for menu_option in (
@@ -180,6 +178,12 @@ class MenuController:
 
 
 """ ESTO PUEDE SER UTIL EN EL RENDERER DEL MENU EN TERMINAL CREO
+
+self.input_stream: TextIO | Any = sys.stdin
+self.output_stream: TextIO | Any = sys.stdout
+
+
+
 Una consideración importante: tus métodos actuales utilizan print() e input().
 curses controla la terminal y puede interferir con esas operaciones.
 

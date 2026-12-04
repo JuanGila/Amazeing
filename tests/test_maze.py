@@ -182,7 +182,7 @@ test_maze.py
 │   └── PERFECT=False
 """
 import pytest
-from core.Maze import Maze
+from personal.Amazeing.core.MazeOLD import Maze
 from core.MazeCell import Cell
 from core.MazeDirections import MazeDirection
 
