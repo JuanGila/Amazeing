@@ -8,14 +8,11 @@ Reúne en un solo fichero:
 
 El módulo se puede importar sin ``config`` ni ``themes``: solo se importan
 (de forma perezosa) cuando se usa una ``MazeConfig`` o se cambia el tema.
-Así el núcleo sigue siendo reutilizable como paquete independiente.
 """
-
 from __future__ import annotations
-
-from dataclasses import dataclass
 from enum import IntFlag
 from pathlib import Path
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Iterable, Iterator
 
 if TYPE_CHECKING:
@@ -25,16 +22,10 @@ if TYPE_CHECKING:
 ALL_WALLS: int = 0xF
 
 
-# ---------------------------------------------------------------------------
-# Errores
-# ---------------------------------------------------------------------------
 class MazeError(Exception):
     """Raised when a maze cannot be built, generated or solved."""
 
 
-# ---------------------------------------------------------------------------
-# Direcciones
-# ---------------------------------------------------------------------------
 class Direction(IntFlag):
     """Cardinal directions and their wall bits.
 
@@ -98,17 +89,13 @@ LETTER_DIRECTION: dict[str, Direction] = {
     "S": Direction.SOUTH,
     "W": Direction.WEST,
 }
-# Versión inversa (la que sugerías en tu comentario).
 DIRECTION_LETTER: dict[Direction, str] = {
     direction: letter for letter, direction in LETTER_DIRECTION.items()
 }
 
 
-# ---------------------------------------------------------------------------
-# Celda
-# ---------------------------------------------------------------------------
 @dataclass
-class Cell:
+class MazeCell:
     """A single maze cell.
 
     Attributes:
@@ -117,7 +104,6 @@ class Cell:
         cell_type: Tipo de celda para colorear (pendiente de estudiar).
             TODO: usar ColorType.BACKGROUND cuando exista.
     """
-
     walls: int = ALL_WALLS
     visited: bool = False
     cell_type: str = ""
@@ -153,13 +139,6 @@ class Cell:
         return format(self.walls, "X")
 
 
-# Alias para el nombre que usaba la versión de la app.
-MazeCell = Cell
-
-
-# ---------------------------------------------------------------------------
-# Laberinto
-# ---------------------------------------------------------------------------
 class Maze:
     """Rectangular maze grid with coherent walls on both sides.
 
@@ -173,51 +152,32 @@ class Maze:
         maze_config: Configuración de la app (opcional).
         output_file: Ruta del fichero de salida. Si es ``None`` se usa la
             de ``maze_config``.
-
     Raises:
         MazeError: If the dimensions, entry, exit or pattern are invalid.
-
     Attributes:
         shortest_path: Camino más corto en formato ``N/E/S/W``. Lo rellena
             quien resuelve el laberinto antes de llamar a ``build_output``.
     """
 
     def __init__(
-        self,
-        width: int,
-        height: int,
-        entry: tuple[int, int] | None = None,
-        exit: tuple[int, int] | None = None,
+        self, maze_width: int, maze_height: int,
+        maze_exit: tuple[int, int] | None = None,
+        maze_entry: tuple[int, int] | None = None,
         pattern42_cells: Iterable[tuple[int, int]] | None = None,
-        maze_config: MazeConfig | None = None,
-        output_file: str | Path | None = None,
     ) -> None:
-        """if width <= 0 or height <= 0:
-            raise MazeError(
-                "Las dimensiones del laberinto deben ser positivas."
-            )"""
-        self.width: int = width
-        self.height: int = height
-        self.entry: tuple[int, int] = (
-            entry if entry is not None else (0, 0)
-        )
-        self.exit: tuple[int, int] = (
-            exit if exit is not None else (width - 1, height - 1)
-        )
+        self.width: int = maze_width
+        self.height: int = maze_height
+        self.exit: tuple[int, int] = maze_exit
+        self.entry: tuple[int, int] = maze_entry
         self.pattern42_cells: set[tuple[int, int]] = set(
             pattern42_cells or ()
         )
-        self.grid: list[list[Cell]] = [
-            [Cell() for _ in range(width)] for _ in range(height)
+        self.grid: list[list[MazeCell]] = [
+            [MazeCell() for _ in range(self.width)]
+            for _ in range(self.height)
         ]
         self.shortest_path: str = ""
-        self.output_file: str | Path | None = output_file
-        #self._maze_config: MazeConfig | None = maze_config
         self._theme: MazeTheme | None = None
-        if maze_config is not None:
-            if self.output_file is None:
-                self.output_file = maze_config.output_file
-            self._load_theme()
 
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()

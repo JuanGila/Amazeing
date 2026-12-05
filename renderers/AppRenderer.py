@@ -129,6 +129,7 @@ class AppRenderer:
         """Renderiza la aplicacion."""
         print("Rendering the application...")
 
-    def render_message(self, message: str) -> None:
-        """Renderiza un mensaje en la interfaz."""
+    def render_message(self, message_to_render: str) -> None:
+        """Renderiza un mensaje en la interfaz.
+        SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en app_config)"""
         pass

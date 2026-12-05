@@ -219,7 +219,7 @@ class AppConfigParser:
             tuple(item.value for item in MazeAlgorithmGen),
         )
         algorithm_solv = self._parse_choice(
-            "ALGORITHM_GEN",
+            "ALGORITHM_SOLV",
             config_values.get("ALGORITHM_SOLV", DEFAULT_ALGORITHM_SOLV),
             tuple(item.value for item in MazeAlgorithmSolv)
         )
@@ -239,7 +239,7 @@ class AppConfigParser:
             "output_file": config_values["OUTPUT_FILE"],
             "perfect": perfect, "maze_algorithm_gen": algorithm_gen,
             "maze_seed": maze_seed, "maze_algorithm_solv": algorithm_solv,
-            "maze_theme": theme, "maze_renderer_type": renderer,
+            "maze_theme": theme, "app_renderer": renderer,
         }
         return config_data
 
@@ -257,13 +257,13 @@ class AppConfig(BaseModel):
             Coordinates of the maze exit point (x, y).
         output_file (str): Output filename for the maze.
         perfect (bool): Indicates if the maze is perfect (no loops).
-        maze_seed (Optional[int]): Seed for maze generation.
-        maze_algorithm_solv (Optional[MazeAlgorithmSolv]):
+        maze_seed (int]): Seed for maze gneration.
+        maze_algorithm_solv (MazeAlgorihmSolv]):
             Algorithm used for maze solving.
-        maze_algorithm_gen (Optional[MazeAlgorithmGen]):
+        maze_algorithm_gen (MazeAlgorthmGen]):
             Algorithm used for maze generation.
-        maze_theme (Optional[MazeThemeEnum]): Theme used for maze rendering.
-        maze_renderer_type (Optional[MazeRendererEnum]):
+        maze_theme (MazeThemeEnum]): Theme used for maze endering.
+        app_renderer (MazeRendeerEnum]):
             Renderer used for maze rendering.
     Raises:
         ValueError: If the maze entry or exit points
@@ -274,15 +274,18 @@ class AppConfig(BaseModel):
         ValueError: If the maze theme is not a valid theme name.
         ValueError: If the maze renderer is not a valid renderer type.
     """
-    model_config = ConfigDict(validate_assignment=True)
+    model_config = ConfigDict(
+        extra="forbid",
+        validate_assignment=True,
+        validate_default=True,
+        str_strip_whitespace=True,
+    )
     maze_width: int = Field(gt=0, description="Width of the maze")
     maze_height: int = Field(gt=0, description="Height of the maze")
     maze_entry: tuple[int, int] = Field(
-        min_length=2, max_length=2,
         description="Coordinates of the maze entry point(x,y)"
     )
     maze_exit: tuple[int, int] = Field(
-        min_length=2, max_length=2,
         description="Coordinates of the maze exit point(x,y)"
     )
     output_file: str = Field(
@@ -291,22 +294,22 @@ class AppConfig(BaseModel):
     perfect: bool = Field(
         default=False, description="Indicates if the maze is perfect"
     )
-    maze_seed: Optional[int] = Field(
+    maze_seed: int = Field(
         default=42, description="Seed for maze generation."
     )
-    maze_algorithm_gen: Optional[MazeAlgorithmGen] = Field(
+    maze_algorithm_gen: MazeAlgorithmGen = Field(
         default=DEFAULT_ALGORITHM_GEN,
         description="Algorithm used for maze generation."
     )
-    maze_algorithm_solv: Optional[MazeAlgorithmSolv] = Field(
+    maze_algorithm_solv: MazeAlgorithmSolv = Field(
         default=DEFAULT_ALGORITHM_SOLV,
         description="Algorithm used for maze solving."
     )
-    maze_theme: Optional[MazeThemeEnum] = Field(
+    maze_theme: MazeThemeEnum = Field(
         default=DEFAULT_MAZE_THEME,
         description="Theme used for maze rendering."
     )
-    maze_renderer_type: Optional[MazeRendererEnum] = Field(
+    app_renderer: MazeRendererEnum = Field(
         default=DEFAULT_MAZE_RENDERER,
         description="Renderer used for maze rendering."
     )
@@ -369,7 +372,7 @@ class AppConfig(BaseModel):
             ) from error
         try:
             return cls(**AppConfigParser(text).build_config())
-        except (ConfigError, ValidationError) as error:
+        except Exception as error:
             raise ConfigError(
                 f"Error en el fichero de configuración {config_path}: {error}"
             ) from error
@@ -381,10 +384,10 @@ class AppConfig(BaseModel):
             f"Maze Entry: {self.maze_entry}\n"
             f"Maze Exit: {self.maze_exit}\n"
             f"Perfect: {self.perfect}\n"
-            f"Output File: {self.maze_output_file}\n"
+            f"Output File: {self.output_file}\n"
             f"Seed: {self.maze_seed}\n"
             f"Maze Algorithm Gen: {self.maze_algorithm_gen}\n"
             f"Maze Algorithm Solv: {self.maze_algorithm_solv}\n"
             f"Theme: {self.maze_theme}\n"
-            f"Renderer: {self.maze_renderer_type}"
+            f"Renderer: {self.app_renderer}\n"
         )
