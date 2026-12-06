@@ -11,9 +11,9 @@ from controllers import MenuController, MazeController
 class AppController:
     def __init__(self, app_config: AppConfig):
         self._app_config: AppConfig = app_config
-        self._app_renderer: AppRenderer = AppRenderer()
         self._menu_controller: MenuController = MenuController(self)
         self._maze_controller: MazeController = MazeController(app_config)
+        self._app_renderer: AppRenderer = AppRenderer(self._app_config)
 
     # FUNCIONES RELATIVAS A APP-CONTROLLER
     def run_app(self) -> None:
@@ -36,9 +36,11 @@ class AppController:
         # self._maze_controller.generate_maze_solution()
 
     def select_maze_wall_color(self) -> None:
+        # Implement the logic to select maze wall color.
         # MazeController
         self._app_renderer.render_message("Selecting maze wall color...")
-        # Implement the logic to select maze wall color.
+        # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU COLOR
+        self._app_renderer.on_config_changed()
 
     def select_42_pattern_colour(self) -> None:
         # MazeController
@@ -48,7 +50,7 @@ class AppController:
     def _check_valid_option(self, choice: str, options: list[str]) -> bool:
         """Check if the user's choice is a valid option."""
         return choice.isdigit() and 0 <= int(choice) < len(options)
-    
+
     def select_app_theme(self) -> None:
         """ OK-VALIDAR 
         CUIDADO, CADA VEZ QUE SE CAMBIA EL THEME HAY QUE EJECUTAR display_maze() con el nuevo tema y visualizarlo creo(con la opcion display-maze).
@@ -69,6 +71,8 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected theme: {self._app_config.maze_theme}"
         )
+        # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU THEME.
+        self._app_renderer.on_config_changed()
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
@@ -90,6 +94,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected renderer: {self._app_config.maze_renderer_type}"
         )
+        self._app_renderer.on_config_changed()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
 
     def select_maze_gen_algorithm(self) -> None:
         """ OK-VALIDAR """
@@ -111,6 +116,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_gen}"
         )
+        self._app_renderer.on_config_changed()# ERROR, 	No hacer nada hasta regenerar.
 
     def select_maze_solv_algorithm(self) -> None:
         """ OK-VALIDAR """
@@ -132,6 +138,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_solv}"
         )
+        self._app_renderer.on_config_changed()# ERROR, 	No hacer nada hasta regenerar.
 
     def set_entry_point(self) -> None:
         """ OK-VALIDAR """
@@ -149,6 +156,7 @@ class AppController:
                 "Set the coordinates for the entry point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_entry = (x, y)
+        self._app_renderer.on_config_changed()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE ENTRADA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE SALIDA) -> HACER EN model_validator de pydantic
@@ -170,6 +178,7 @@ class AppController:
                 "Set the coordinates for the exit point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_exit = (x, y)
+        self._app_renderer.on_config_changed()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE SALIDA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE ENTRADA) -> HACER EN model_validator de pydantic
@@ -192,3 +201,23 @@ class AppController:
         exit()
 
     # FUNCIONES RELATIVAS A MAZE-CONTROLLER
+    # -- Themes REVISAR -----------------------------------------------
+    def get_maze_theme(self) -> str:
+        """Return the theme name stored in the configuration."""
+        return self._require_config().maze_theme
+
+    def set_maze_theme(self, maze_theme: str) -> None:
+        """Change the theme name in the config and reload the theme."""
+        self._require_config().maze_theme = maze_theme
+        self._load_theme()
+
+    @property
+    def theme(self) -> MazeTheme | None:
+        """Current theme object (``None`` without a configuration)."""
+        return self._theme
+
+    def _load_theme(self) -> None:
+        # Import perezoso: mantiene el núcleo independiente de la app.
+        from themes import MAZE_THEMES
+
+        self._theme = MAZE_THEMES[self._require_config().maze_theme]

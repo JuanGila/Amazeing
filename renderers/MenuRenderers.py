@@ -18,6 +18,9 @@ class MenuRenderer(ABC):
     @abstractmethod
     def initialize(self) -> None:
         pass
+    @abstractmethod
+    def close(self) -> None:
+        pass
 
     @abstractmethod
     def render(self, state) -> None:
@@ -31,9 +34,6 @@ class MenuRenderer(ABC):
     def show_message(self, message: str) -> None:
         pass
 
-    @abstractmethod
-    def close(self) -> None:
-        pass
 
 class MenuMinilibxRenderer(MenuRenderer):
     ...

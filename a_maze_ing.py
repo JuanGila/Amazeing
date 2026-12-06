@@ -23,37 +23,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     if len(arguments) > 1:
         print(USAGE, file=sys.stderr)
-        return 1
     try:
         AppController(
             MazeConfig.from_file(_config_path(arguments))
         ).run_app()
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
-        return 1
     except MazeError as error:
         print(f"Error del laberinto: {error}", file=sys.stderr)
-        return 1
     except OSError as error:
         print(f"Error de entrada/salida: {error}", file=sys.stderr)
-        return 1
     except ValueError as error:
         print(f"Error de valor: {error}", file=sys.stderr)
-        return 1
     except Exception as error:
         print(f"Error inesperado: {error}", file=sys.stderr)
-        return 1
     except KeyboardInterrupt:
         print(
-            "\nEjecución interrumpida por el usuario.",
-            file=sys.stderr,
+            "\nEjecución interrumpida por el usuario ...", file=sys.stderr,
         )
-        return 1
     except BaseException as error:
         print(f"Error crítico no controlado: {error}", file=sys.stderr)
-        return 1
-    return 0
-
+    else:
+        return 0
+    return 1
 
 if __name__ == "__main__":
     sys.exit(main())

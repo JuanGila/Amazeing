@@ -117,19 +117,30 @@ from typing import (
 
 # Esto se conecta con AppController.
 class AppRendererActions(Protocol):
-    def a():
+    def ejemplo():
         ...
 
 class AppRenderer:
-    def __init__(self):
+    def __init__(self, app_config: AppConfig):
+        self._app_config: AppConfig = app_config
         self._maze_renderer: MazeRenderer = MazeRenderer(app_config.maze_renderer_type)
         self._menu_renderer: MenuRenderer = MenuRenderer(app_config.maze_renderer_type)
 
-    def render_app(self, app_config: AppConfig) -> None:
+    # FUNCIONES RELATIVAS AL APP-RENDERER
+    def render_app(self) -> None:
         """Renderiza la aplicacion."""
         print("Rendering the application...")
-
+    def on_config_changed() -> None:
+        # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
+        # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
+        pass
     def render_message(self, message_to_render: str) -> None:
         """Renderiza un mensaje en la interfaz.
         SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en app_config)"""
         pass
+
+    # FUNCIONES RELATIVAS AL MENU
+    def render_menu():pass
+
+    # FUNCIONES RELATIVAS AL MAZE
+    def render_maze():pass

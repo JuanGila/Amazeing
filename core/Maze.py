@@ -148,7 +148,7 @@ class Maze:
         entry: Entry coordinates as ``(x, y)``. Por defecto ``(0, 0)``.
         exit: Exit coordinates as ``(x, y)``. Por defecto la esquina
             opuesta.
-        pattern42_cells: Coordinates that must remain fully closed.
+        pattern_cells: Coordinates that must remain fully closed.
         maze_config: Configuración de la app (opcional).
         output_file: Ruta del fichero de salida. Si es ``None`` se usa la
             de ``maze_config``.
@@ -163,100 +163,31 @@ class Maze:
         self, maze_width: int, maze_height: int,
         maze_exit: tuple[int, int] | None = None,
         maze_entry: tuple[int, int] | None = None,
-        pattern42_cells: Iterable[tuple[int, int]] | None = None,
+        pattern_cells: Iterable[tuple[int, int]] | None = None,
     ) -> None:
         self.width: int = maze_width
         self.height: int = maze_height
         self.exit: tuple[int, int] = maze_exit
         self.entry: tuple[int, int] = maze_entry
-        self.pattern42_cells: set[tuple[int, int]] = set(
-            pattern42_cells or ()
+        self._pattern_cells: set[tuple[int, int]] = set(
+            pattern_cells or ()
         )
         self.grid: list[list[MazeCell]] = [
             [MazeCell() for _ in range(self.width)]
             for _ in range(self.height)
         ]
         self.shortest_path: str = ""
-        self._theme: MazeTheme | None = None
-
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()
-        for position in self.pattern42_cells:
+        for position in self._pattern_cells:
             self.get_cell(*position).walls = ALL_WALLS
 
-    # -- Construcción -------------------------------------------------------
-    @classmethod
-    def from_config(cls, maze_conf: MazeConfig) -> Maze:
-        """Construye el laberinto a partir de una ``MazeConfig``.
 
-        El patrón 42 se calcula con :meth:`get_logo`. Si el logo pisa la
-        entrada o la salida, el constructor lanza ``MazeError``.
-        """
-        logo = cls.get_logo(maze_conf.maze_height, maze_conf.maze_width)
-        return cls(
-            width=maze_conf.maze_width,
-            height=maze_conf.maze_height,
-            entry=maze_conf.maze_entry,
-            exit=maze_conf.maze_exit,
-            pattern42_cells=logo or (),
-            maze_config=maze_conf,
-        )
-
-    @staticmethod
-    def get_logo(height: int, width: int) -> list[tuple[int, int]] | None:
-        """Return the cells that draw the ``42`` logo, or ``None``.
-
-        Devuelve ``None`` si el laberinto es demasiado pequeño
-        (alto < 7 o ancho < 9). Ojo: el orden de argumentos es
-        ``(height, width)``.
-        """
-        if height < 7 or width < 9:
-            return None
-        middlex, middley = width // 2, height // 2
-        values: list[tuple[int, int]] = []
-        logo_positions = [
-            (-1, 0), (-2, 0), (-3, 0), (-3, -1), (-3, -2), (-1, 1), (-1, 2),
-            (1, 0), (2, 0), (3, 0), (3, -1), (3, -2), (2, -2), (1, -2),
-            (1, 1), (1, 2), (2, 2), (3, 2),
-        ]
-        for dx, dy in logo_positions:
-            x = middlex + dx
-            y = middley + dy
-            if 0 <= x < width and 0 <= y < height:
-                values.append((x, y))
-        return values
-
-    def _require_config(self) -> MazeConfig:
-        if self._maze_config is None:
-            raise MazeError("Este laberinto no tiene configuración.")
-        return self._maze_config
-
-    # -- Themes REVISAR -----------------------------------------------
-    def get_maze_theme(self) -> str:
-        """Return the theme name stored in the configuration."""
-        return self._require_config().maze_theme
-
-    def set_maze_theme(self, maze_theme: str) -> None:
-        """Change the theme name in the config and reload the theme."""
-        self._require_config().maze_theme = maze_theme
-        self._load_theme()
-
+    # -- Validación y patrón 42 OK-VALIDAR ---------------------------------------------
     @property
-    def theme(self) -> MazeTheme | None:
-        """Current theme object (``None`` without a configuration)."""
-        return self._theme
-
-    def _load_theme(self) -> None:
-        # Import perezoso: mantiene el núcleo independiente de la app.
-        from themes import MAZE_THEMES
-
-        self._theme = MAZE_THEMES[self._require_config().maze_theme]
-
-    # -- Validación y patrón 42 ---------------------------------------------
-    @property
-    def pattern42(self) -> set[tuple[int, int]]:
-        """Alias for :attr:`pattern42_cells`."""
-        return self.pattern42_cells
+    def maze_pattern(self) -> set[tuple[int, int]]:
+        """Alias for :attr:`pattern_cells`."""
+        return self._pattern_cells
 
     def _validate_layout(self) -> None:
         for name, position in (
@@ -272,7 +203,7 @@ class Maze:
             raise MazeError(
                 "La entrada y la salida deben ocupar celdas distintas."
             )
-        for position in self.pattern42_cells:
+        for position in self._pattern_cells:
             x, y = position
             if not self.is_inside(x, y):
                 raise MazeError(
@@ -289,7 +220,7 @@ class Maze:
         """Return whether the coordinates are inside the maze."""
         return 0 <= x < self.width and 0 <= y < self.height
 
-    def get_cell(self, x: int, y: int) -> Cell:
+    def get_cell(self, x: int, y: int) -> MazeCell:
         """Return the cell at ``(x, y)``.
 
         Raises:
@@ -325,7 +256,7 @@ class Maze:
             for x in range(self.width):
                 yield x, y
 
-    def get_all_cells(self) -> list[tuple[int, int, Cell]]:# ESTA FUNCION NO SE UTILIZA EN TODOO ESTE FICHERO. REVISAR PROCEDENCIA Y SI TIENE UTILIDAD
+    def get_all_cells(self) -> list[tuple[int, int, MazeCell]]:# ESTA FUNCION NO SE UTILIZA EN TODOO ESTE FICHERO. REVISAR PROCEDENCIA Y SI TIENE UTILIDAD
         """Return all maze cells with their coordinates ``(x, y, cell)``.
 
         TODO: comprobar si se usa; si no, eliminar (``cells()`` cubre
@@ -338,7 +269,7 @@ class Maze:
         return [
             (x, y)
             for x, y in self.cells()
-            if (x, y) not in self.pattern42_cells
+            if (x, y) not in self._pattern_cells
         ]
 
     # -- Paredes OK-VALIDAR -------------------------------------------------------------
@@ -362,10 +293,10 @@ class Maze:
         Raises:
             IndexError: If the source coordinates are outside the maze.
         """
-        if (x, y) in self.pattern42_cells:
+        if (x, y) in self._pattern_cells:
             return False
         neighbor = self.get_neighbor(x, y, direction)
-        if neighbor is None or neighbor in self.pattern42_cells:
+        if neighbor is None or neighbor in self._pattern_cells:
             return False
         self.get_cell(x, y).remove_wall(direction)
         neighbor_x, neighbor_y = neighbor
@@ -476,12 +407,12 @@ class Maze:
 
     def open_neighbors(self, x: int, y: int) -> list[tuple[int, int]]:
         """Return neighbours reachable through open passages."""
-        if (x, y) in self.pattern42_cells:
+        if (x, y) in self._pattern_cells:
             return []
         result: list[tuple[int, int]] = []
         for direction in CARDINAL_DIRECTIONS:
             neighbor = self.get_neighbor(x, y, direction)
-            if neighbor is None or neighbor in self.pattern42_cells:
+            if neighbor is None or neighbor in self._pattern_cells:
                 continue
             neighbor_x, neighbor_y = neighbor
             if self.has_wall(x, y, direction):
@@ -520,7 +451,7 @@ class Maze:
         for x, y in self.non_pattern_cells():
             for direction in (Direction.EAST, Direction.SOUTH):
                 neighbor = self.get_neighbor(x, y, direction)
-                if neighbor is None or neighbor in self.pattern42_cells:
+                if neighbor is None or neighbor in self._pattern_cells:
                     continue
                 neighbor_x, neighbor_y = neighbor
                 if self.has_wall(x, y, direction):
@@ -562,7 +493,7 @@ class Maze:
     def _has_openable_wall(self, x: int, y: int) -> bool:
         for direction in CARDINAL_DIRECTIONS:
             neighbor = self.get_neighbor(x, y, direction)
-            if neighbor is None or neighbor in self.pattern42_cells:
+            if neighbor is None or neighbor in self._pattern_cells:
                 continue
             if self.has_wall(x, y, direction):
                 return True

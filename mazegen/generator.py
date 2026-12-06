@@ -48,69 +48,29 @@ class MazeGenerator:
         )
         self._maze: Maze | None = None
 
-#tmpc se ssi hace falta, python o pydantic lo pueden cubrir ya
     @staticmethod
-    def _validate_position(
-        name: str,
-        value: tuple[int, int],
-    ) -> None:
-        if len(value) != 2:
-            raise MazeError(
-                f"La {name} debe ser una tupla (x, y)."
-            )
-        x, y = value
-        if not isinstance(x, int) or not isinstance(y, int):
-            raise MazeError(
-                f"Las coordenadas de la {name} deben ser enteros."
-            )
-        if isinstance(x, bool) or isinstance(y, bool):
-            raise MazeError(
-                f"Las coordenadas de la {name} deben ser enteros."
-            )
+    def get_logo(height: int, width: int) -> list[tuple[int, int]] | None:
+        """Return the cells that draw the ``42`` logo, or ``None``.
 
-#creo que no es util, ya lo cubre el parse
-    def _validate_arguments(
-        self,
-        width: int,
-        height: int,
-        entry: tuple[int, int],
-        exit: tuple[int, int],
-        seed: int | None,
-        algorithm: str,
-    ) -> None:
-        if not isinstance(width, int) or isinstance(width, bool):
-            raise MazeError("WIDTH debe ser un número entero.")
-        if not isinstance(height, int) or isinstance(height, bool):
-            raise MazeError("HEIGHT debe ser un número entero.")
-        if width <= 0 or height <= 0:
-            raise MazeError(
-                "WIDTH y HEIGHT deben ser mayores que cero."
-            )
-        if seed is not None and (
-            not isinstance(seed, int) or isinstance(seed, bool)
-        ):
-            raise MazeError("La seed debe ser un número entero o None.")
-        if algorithm not in SUPPORTED_ALGORITHMS:
-            supported = ", ".join(SUPPORTED_ALGORITHMS)
-            raise MazeError(
-                f"Algoritmo desconocido: {algorithm!r}. "
-                f"Use uno de: {supported}."
-            )
-        self._validate_position("entrada", entry)
-        self._validate_position("salida", exit)
-        for name, position in (
-            ("entrada", entry),
-            ("salida", exit),
-        ):
-            x, y = position
-            if not (0 <= x < width and 0 <= y < height):
-                raise MazeError(
-                    f"La {name} {position} está fuera del laberinto."
-                )
-        if entry == exit:
-            raise MazeError(
-                "La entrada y la salida deben ocupar celdas distintas."
-            )
+        Devuelve ``None`` si el laberinto es demasiado pequeño
+        (alto < 7 o ancho < 9). Ojo: el orden de argumentos es
+        ``(height, width)``.
+        """
+        if height < 7 or width < 9:
+            return None
+        middlex, middley = width // 2, height // 2
+        values: list[tuple[int, int]] = []
+        logo_positions = [
+            (-1, 0), (-2, 0), (-3, 0), (-3, -1), (-3, -2), (-1, 1), (-1, 2),
+            (1, 0), (2, 0), (3, 0), (3, -1), (3, -2), (2, -2), (1, -2),
+            (1, 1), (1, 2), (2, 2), (3, 2),
+        ]
+        for dx, dy in logo_positions:
+            x = middlex + dx
+            y = middley + dy
+            if 0 <= x < width and 0 <= y < height:
+                values.append((x, y))
+        return values
 
     @property
     def seed(self) -> int:
