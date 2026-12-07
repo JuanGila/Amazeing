@@ -256,7 +256,7 @@ class Maze:
             for x in range(self.width):
                 yield x, y
 
-    def get_all_cells(self) -> list[tuple[int, int, MazeCell]]:# ESTA FUNCION NO SE UTILIZA EN TODOO ESTE FICHERO. REVISAR PROCEDENCIA Y SI TIENE UTILIDAD
+    def get_all_cells(self) -> list[tuple[int, int, MazeCell]]:# ESTA FUNCION NO SE UTILIZA EN TODOO ESTE FICHERO. REVISAR PROCEDENCIA Y SI TIENE UTILIDAD EN LA APP
         """Return all maze cells with their coordinates ``(x, y, cell)``.
 
         TODO: comprobar si se usa; si no, eliminar (``cells()`` cubre

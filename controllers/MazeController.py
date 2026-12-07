@@ -103,6 +103,11 @@ class MazeController:
         return ["".join(c.to_hex() for c in row) for row in self._model.grid]
 
     def _build_output(self) -> str:
+        """Build the exact content of the output file.
+
+        Formato: una fila hexadecimal por cada fila del laberinto, una
+        línea vacía, la entrada, la salida y el camino más corto.
+        """
         ex, ey = self._model.entry
         xx, xy = self._model.exit
         lines = [

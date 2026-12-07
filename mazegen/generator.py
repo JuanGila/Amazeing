@@ -23,15 +23,6 @@ class MazeGenerator:
         algorithm: str = "dfs",
         pattern42: bool = True,
     ) -> None:
-        #No creo que haga falta un pydantic y a chuparla
-        self._validate_arguments(
-            width,
-            height,
-            entry,
-            exit,
-            seed,
-            algorithm,
-        )
         self.width: int = width
         self.height: int = height
         self.entry: tuple[int, int] = entry
