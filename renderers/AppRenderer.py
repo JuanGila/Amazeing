@@ -116,7 +116,7 @@ from typing import (
 )
 
 # Esto se conecta con AppController.
-class AppRendererActions(Protocol):
+class _AppRendererActions(Protocol):
     def ejemplo():
         ...
 

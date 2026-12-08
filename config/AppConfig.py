@@ -26,7 +26,7 @@ class MazeAlgorithmSolv(StrEnum):
     RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
 
 
-class MazeMandatoryKeys(StrEnum):
+class AppMandatoryKeys(StrEnum):
     WIDTH = "WIDTH"
     HEIGHT = "HEIGHT"
     ENTRY = "ENTRY"
@@ -35,7 +35,7 @@ class MazeMandatoryKeys(StrEnum):
     PERFECT = "PERFECT"
 
 
-class MazeOptionalKeys(StrEnum):
+class AppOptionalKeys(StrEnum):
     SEED = "SEED"
     THEME = "THEME"
     RENDERER = "RENDERER"
@@ -44,10 +44,10 @@ class MazeOptionalKeys(StrEnum):
 
 
 MANDATORY_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in MazeMandatoryKeys)
+    tuple(key.value for key in AppMandatoryKeys)
 )
 OPTIONAL_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in MazeOptionalKeys)
+    tuple(key.value for key in AppOptionalKeys)
 )
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
@@ -244,6 +244,22 @@ class AppConfigParser:
         return config_data
 
 
+class MazeConfig(BaseModel):
+    maze_width: int
+    maze_height: int
+    maze_entry: tuple[int, int]
+    maze_exit: tuple[int, int]
+    perfect: bool
+    maze_seed: int
+    maze_algorithm_gen: MazeAlgorithmGen
+    maze_algorithm_solv: MazeAlgorithmSolv
+
+
+class RendererConfig(BaseModel):
+    maze_theme: MazeThemeEnum
+    app_renderer: MazeRendererEnum
+
+
 class AppConfig(BaseModel):
     """
     Config class for maze generation and rendering.
@@ -334,7 +350,7 @@ class AppConfig(BaseModel):
         return self
 
     @classmethod
-    def from_file(cls, path: str | Path) -> "AppConfig":
+    def from_file(cls, path: str | Path) -> AppConfig:
         """Carga y valida un fichero de configuración.
         Function that reads valid configuration and
         return a dictionary of configuration config_values for pydantic model.
@@ -377,17 +393,33 @@ class AppConfig(BaseModel):
                 f"Error en el fichero de configuración {config_path}: {error}"
             ) from error
 
+    def get_maze_config(self) -> MazeConfig:
+        return MazeConfig(
+            **self.model_dump(include=set(MazeConfig.model_fields))
+        )
+
+    def get_renderer_config(self) -> RendererConfig:
+        return RendererConfig(
+            **self.model_dump(include=set(RendererConfig.model_fields))
+        )
+    """ USAGE ->
+        maze_config = app_config.get_maze_config()
+        renderer_config = app_config.get_renderer_config()
+
+        maze_controller = MazeController(maze_config)
+        app_renderer = AppRenderer(renderer_config)
+    """
     def __str__(self):
         return (
-            f"Width: {self.maze_width}\n"
-            f"Height: {self.maze_height}\n"
+            f"Maze Width: {self.maze_width}\n"
+            f"Maze Height: {self.maze_height}\n"
             f"Maze Entry: {self.maze_entry}\n"
             f"Maze Exit: {self.maze_exit}\n"
             f"Perfect: {self.perfect}\n"
             f"Output File: {self.output_file}\n"
-            f"Seed: {self.maze_seed}\n"
+            f"Maze Seed: {self.maze_seed}\n"
             f"Maze Algorithm Gen: {self.maze_algorithm_gen}\n"
             f"Maze Algorithm Solv: {self.maze_algorithm_solv}\n"
-            f"Theme: {self.maze_theme}\n"
-            f"Renderer: {self.app_renderer}\n"
+            f"Maze Theme: {self.maze_theme}\n"
+            f"App Renderer: {self.app_renderer}\n"
         )

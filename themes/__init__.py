@@ -1,5 +1,7 @@
-"""Colour theme helpers kept for backward-compatible imports."""
-"""Compatibility exports for the terminal colour themes."""
+"""
+Colour theme helpers kept for backward-compatible imports.
+Compatibility exports for the terminal colour themes.
+"""
 from .MazeTheme import (
     MazeThemes, ColorType, MazeThemePalette,
     MazeThemeRenderers, MazeTheme, RESET,
@@ -19,3 +21,4 @@ __all__ = [
     "DEFAULT_RENDERER",
     "MAZE_RENDERERS",
 ]
+__version__ = "1.0.0"

@@ -1,12 +1,10 @@
-"""Public maze generator façade."""
-
 from __future__ import annotations
-
 import random
-
-from .algorithms import AlgorithmFactory, SUPPORTED_ALGORITHMS, BFS
 from core import Maze, MazeError
-from .pattern42 import Pattern42Placer
+from ..mazegen.pattern42 import Pattern42Placer
+from ..algorithms.algorithms import (
+    AlgorithmFactory, SUPPORTED_ALGORITHMS, BFS
+)
 
 
 class MazeGenerator:

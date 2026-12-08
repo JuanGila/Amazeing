@@ -8,7 +8,7 @@ from typing import (
 )
 
 
-class MenuAction(Enum):
+class _MenuAction(Enum):
     """Enum representing the possible actions in a menu."""
     DISPLAY_MAZE_MENU_OPTION = auto()
     REGENERATE_MAZE_MENU_OPTION = auto()
@@ -25,7 +25,7 @@ class MenuAction(Enum):
     EXIT_PROGRAM_MENU_OPTION = auto()
 
 
-class MenuActions(Protocol):
+class _MenuActions(Protocol):
     def display_menu(self) -> None:
         ...
     def regenerate_maze(self) -> None:
@@ -55,76 +55,76 @@ class MenuActions(Protocol):
 
 
 @dataclass(frozen=True)
-class MenuOption:
+class _MenuOption:
     """Represents an option in the menu."""
     key: str
     label: str
-    action: MenuAction
+    action: _MenuAction
 
     @classmethod
     def build_option(
-        cls, key: str, label: str, action: MenuAction
-    ) -> MenuOption:
+        cls, key: str, label: str, action: _MenuAction
+    ) -> _MenuOption:
         return cls(key, label, action)
 
 
-DISPLAY_MAZE_MENU_OPTION = MenuOption.build_option(
+DISPLAY_MAZE_MENU_OPTION = _MenuOption.build_option(
     key="1", label="Display Maze",
-    action=MenuAction.DISPLAY_MAZE_MENU_OPTION
+    action=_MenuAction.DISPLAY_MAZE_MENU_OPTION
 )
-REGENERATE_MAZE_MENU_OPTION = MenuOption.build_option(
+REGENERATE_MAZE_MENU_OPTION = _MenuOption.build_option(
     key="2", label="Re-generate a new maze",
-    action=MenuAction.REGENERATE_MAZE_MENU_OPTION
+    action=_MenuAction.REGENERATE_MAZE_MENU_OPTION
 )
-SELECT_MAZE_WALL_COLOR_MENU_OPTION = MenuOption.build_option(
+SELECT_MAZE_WALL_COLOR_MENU_OPTION = _MenuOption.build_option(
     key="3", label="Select Maze Wall Color",
-    action=MenuAction.SELECT_MAZE_WALL_COLOR_MENU_OPTION
+    action=_MenuAction.SELECT_MAZE_WALL_COLOR_MENU_OPTION
 )
-SELECT_APP_THEME_MENU_OPTION = MenuOption.build_option(
+SELECT_APP_THEME_MENU_OPTION = _MenuOption.build_option(
     key="4", label="Select Maze Theme",
-    action=MenuAction.SELECT_MAZE_THEME_MENU_OPTION
+    action=_MenuAction.SELECT_MAZE_THEME_MENU_OPTION
 )
-SELECT_APP_RENDERER_MENU_OPTION = MenuOption.build_option(
+SELECT_APP_RENDERER_MENU_OPTION = _MenuOption.build_option(
     key="5", label="Select Maze Renderer",
-    action=MenuAction.SELECT_MAZE_RENDERER_MENU_OPTION
+    action=_MenuAction.SELECT_MAZE_RENDERER_MENU_OPTION
 )
-SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = MenuOption.build_option(
+SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = _MenuOption.build_option(
     key="6", label="Select Maze Generation Algorithm",
-    action=MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION
+    action=_MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION
 )
-SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = MenuOption.build_option(
+SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = _MenuOption.build_option(
     key="7", label="Select Maze Solution Algorithm",
-    action=MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION
+    action=_MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION
 )
-SET_ENTRY_POINT_MENU_OPTION = MenuOption.build_option(
+SET_ENTRY_POINT_MENU_OPTION = _MenuOption.build_option(
     key="8", label="Set Entry Point",
-    action=MenuAction.SET_ENTRY_POINT_MENU_OPTION
+    action=_MenuAction.SET_ENTRY_POINT_MENU_OPTION
 )
-SET_EXIT_POINT_MENU_OPTION = MenuOption.build_option(
+SET_EXIT_POINT_MENU_OPTION = _MenuOption.build_option(
     key="9", label="Set Exit Point",
-    action=MenuAction.SET_EXIT_POINT_MENU_OPTION
+    action=_MenuAction.SET_EXIT_POINT_MENU_OPTION
 )
-SELECT_42_PATTERN_COLOR_MENU_OPTION = MenuOption.build_option(
+SELECT_42_PATTERN_COLOR_MENU_OPTION = _MenuOption.build_option(
     key="10", label="Select 42 Pattern Color",
-    action=MenuAction.SELECT_42_PATTERN_COLOR_MENU_OPTION
+    action=_MenuAction.SELECT_42_PATTERN_COLOR_MENU_OPTION
 )
-SHOW_SHORTEST_PATH_MENU_OPTION = MenuOption.build_option(
+SHOW_SHORTEST_PATH_MENU_OPTION = _MenuOption.build_option(
     key="11", label="Show Shortest Path",
-    action=MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION
+    action=_MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION
 )
-HIDE_SHORTEST_PATH_MENU_OPTION = MenuOption.build_option(
+HIDE_SHORTEST_PATH_MENU_OPTION = _MenuOption.build_option(
     key="12", label="Hide Shortest Path",
-    action=MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION
+    action=_MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION
 )
-EXIT_PROGRAM_MENU_OPTION = MenuOption.build_option(
+EXIT_PROGRAM_MENU_OPTION = _MenuOption.build_option(
     key="13", label="Exit Program",
-    action=MenuAction.EXIT_PROGRAM_MENU_OPTION
+    action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
 
 class MenuController:
-    def __init__(self, menu_actions: MenuActions):
+    def __init__(self, menu_actions: _MenuActions):
         self._menu_actions = menu_actions
-        self._menu_options: MappProxyType[str, MenuOption] = MappProxyType({
+        self._menu_options: MappProxyType[str, _MenuOption] = MappProxyType({
             menu_option.key: menu_option for menu_option in (
                 DISPLAY_MAZE_MENU_OPTION, REGENERATE_MAZE_MENU_OPTION,
                 SELECT_MAZE_WALL_COLOR_MENU_OPTION,
@@ -138,44 +138,44 @@ class MenuController:
                 HIDE_SHORTEST_PATH_MENU_OPTION, EXIT_PROGRAM_MENU_OPTION
             )
         })
-        self._menu_action_handlers: dict[MenuAction, Callable[[], None]] = {
-            MenuAction.DISPLAY_MAZE_MENU_OPTION:
+        self._menu_action_handlers: dict[_MenuAction, Callable[[], None]] = {
+            _MenuAction.DISPLAY_MAZE_MENU_OPTION:
                 self._menu_actions.display_maze,
-            MenuAction.REGENERATE_MAZE_MENU_OPTION:
+            _MenuAction.REGENERATE_MAZE_MENU_OPTION:
                 self._menu_actions.regenerate_maze,
-            MenuAction.SELECT_MAZE_WALL_COLOR_MENU_OPTION:
+            _MenuAction.SELECT_MAZE_WALL_COLOR_MENU_OPTION:
                 self._menu_actions.select_maze_wall_color,
-            MenuAction.SELECT_APP_THEME_MENU_OPTION:
+            _MenuAction.SELECT_APP_THEME_MENU_OPTION:
                 self._menu_actions.select_app_theme,
-            MenuAction.SELECT_APP_RENDERER_MENU_OPTION:
+            _MenuAction.SELECT_APP_RENDERER_MENU_OPTION:
                 self._menu_actions.select_app_renderer,
-            MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION:
+            _MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION:
                 self._menu_actions.select_maze_gen_algorithm,
-            MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION:
+            _MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION:
                 self._menu_actions.select_maze_solv_algorithm,
-            MenuAction.SET_ENTRY_POINT_MENU_OPTION:
+            _MenuAction.SET_ENTRY_POINT_MENU_OPTION:
                 self._menu_actions.set_entry_point,
-            MenuAction.SET_EXIT_POINT_MENU_OPTION:
+            _MenuAction.SET_EXIT_POINT_MENU_OPTION:
                 self._menu_actions.set_exit_point,
-            MenuAction.SELECT_42_PATTERN_COLOR_MENU_OPTION:
+            _MenuAction.SELECT_42_PATTERN_COLOR_MENU_OPTION:
                 self._menu_actions.select_42_pattern_color,
-            MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION:
+            _MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION:
                 self._menu_actions.show_shortest_path,
-            MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION:
+            _MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION:
                 self._menu_actions.hide_shortest_path,
-            MenuAction.EXIT_PROGRAM_MENU_OPTION:
+            _MenuAction.EXIT_PROGRAM_MENU_OPTION:
                 self._menu_actions.exit_program
         }
 
-    def _execute_action(self, action: MenuAction) -> None:
+    def _execute_action(self, action: _MenuAction) -> None:
         handler: Callable[[], None] = self._menu_action_handlers.get(action)
         raise ValueError(
             f"Unsupported menu action: {action}"
         ) if handler is None else handler()
 
     def handle_choice(self, user_choice: str) -> None:
-        option: MenuOption = self._menu_options.get(user_choice)
-        return output_stream.write(#PUEDE SER NECESARIO INCLUIR AQUI LA FUNCION DE MenuActions QUE ORDENA AL RENDERER ESCRIBIR MENSAJES A TRAVES DE AppController
+        option: _MenuOption = self._menu_options.get(user_choice)
+        return output_stream.write(#PUEDE SER NECESARIO INCLUIR AQUI LA FUNCION DE _MenuActions QUE ORDENA AL RENDERER ESCRIBIR MENSAJES A TRAVES DE AppController
             f"Invalid choice: {user_choice}\n"
         ) if option is None else self._execute_action(option.action)
 

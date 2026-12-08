@@ -1,7 +1,8 @@
 """Configuration helpers kept for backward-compatible imports."""
 
-from .MazeConfig import (
-    ConfigError, MazeConfigParser, MazeConfig
+from .AppConfig import (
+    ConfigError, AppConfigParser, AppConfig
 )
 
-__all__ = ["ConfigError", "MazeConfig", "MazeConfigParser"]
+__all__ = ["ConfigError", "AppConfig", "AppConfigParser"]
+__version__ = "1.0.0"

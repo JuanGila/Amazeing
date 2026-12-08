@@ -8,12 +8,12 @@ from typing import (
 
 
 # Esto se conecta con AppRenderer.
-class MenuRendererActions(Protocol):
+class _MenuRendererActions(Protocol):
     def a():
         ...
 
 
-class MenuRenderer(ABC):
+class _MenuRenderer(ABC):
 
     @abstractmethod
     def initialize(self) -> None:
@@ -35,10 +35,10 @@ class MenuRenderer(ABC):
         pass
 
 
-class MenuMinilibxRenderer(MenuRenderer):
+class MenuMinilibxRenderer(_MenuRenderer):
     ...
 
-class MenuTerminalRenderer(MenuRenderer):
+class MenuTerminalRenderer(_MenuRenderer):
     def run(self) -> None:
         """Start the interactive terminal menu."""
         curses.wrapper(self._run_menu)
