@@ -12,8 +12,12 @@ class AppController:
     def __init__(self, app_config: AppConfig):
         self._app_config: AppConfig = app_config
         self._menu_controller: MenuController = MenuController(self)
-        self._maze_controller: MazeController = MazeController(app_config)
-        self._app_renderer: AppRenderer = AppRenderer(self._app_config)
+        self._maze_controller: MazeController = MazeController(
+            self._app_config.get_maze_config()
+        )
+        self._app_renderer: AppRenderer = AppRenderer(
+            self._app_config.get_renderer_config()
+        )
 
     # FUNCIONES RELATIVAS A APP-CONTROLLER
     def run_app(self) -> None:
@@ -22,6 +26,14 @@ class AppController:
         # self._maze_controller.generate_maze_solution()
         # 2 -> Renderizas el maze y despues el menu
         # self._app_renderer.render_app(self._app_config)
+
+    def _notify_app_config_change(self) -> None:
+        self._app_renderer.on_config_changed(
+            self._app_config.get_renderer_config()
+        )
+        self._maze_controller.on_config_changed(
+            self._app_config.get_maze_config()
+        )
 
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
     def display_maze(self) -> None:
@@ -40,7 +52,7 @@ class AppController:
         # MazeController
         self._app_renderer.render_message("Selecting maze wall color...")
         # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU COLOR
-        self._app_renderer.on_config_changed()
+        self._notify_app_config_change()
 
     def select_42_pattern_colour(self) -> None:
         # MazeController

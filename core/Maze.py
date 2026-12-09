@@ -76,7 +76,6 @@ CARDINAL_DIRECTIONS: tuple[Direction, ...] = (
     Direction.SOUTH,
     Direction.WEST,
 )
-
 STEP: dict[str, tuple[int, int]] = {
     "N": (0, -1),
     "E": (1, 0),
@@ -176,7 +175,6 @@ class Maze:
             [MazeCell() for _ in range(self.width)]
             for _ in range(self.height)
         ]
-        self.shortest_path: str = ""
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()
         for position in self._pattern_cells:
@@ -339,51 +337,12 @@ class Maze:
             for cell in row:
                 cell.visited = False
 
-    # -- Salida a fichero OK-AJUSTAR/VALIDAR----------------------------------------------------
+    # -- Salida a fichero ----------------------------------------------------
     def to_hex_grid(self) -> list[str]:
         """Return the maze using one hexadecimal digit per cell."""
         return [
             "".join(cell.to_hex() for cell in row) for row in self.grid
         ]
-
-    def build_output(self) -> str:
-        """Build the exact content of the output file.
-
-        Formato: una fila hexadecimal por cada fila del laberinto, una
-        línea vacía, la entrada, la salida y el camino más corto.
-        """
-        entry_x, entry_y = self.entry
-        exit_x, exit_y = self.exit
-        lines = [
-            *self.to_hex_grid(),
-            "",
-            f"{entry_x},{entry_y}",
-            f"{exit_x},{exit_y}",
-            self.shortest_path,
-        ]
-        return "\n".join(lines) + "\n"
-
-    def write_maze(self, path: str | Path | None = None) -> Path:
-        """ Write the maze to disk and return the final path.
-
-        Crea el directorio padre si no existe y usa ``\\n`` como fin de
-        línea en todas las plataformas.
-
-        Args:
-            path: Ruta de destino. Por defecto ``self.output_file``.
-        Raises:
-            MazeError: Si no hay ninguna ruta disponible.
-        """
-        target = path if path is not None else self.output_file
-        if target is None:
-            raise MazeError("No hay ruta de salida configurada.")# INNECESARIO, SIEMPRE DEBERIA HABER EN CONFIG UNA RUTA DE SALIDA POR DEFECTO
-        output = Path(target)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        content = self.build_output()
-        with output.open("w", encoding="utf-8", newline="\n") as stream:
-            stream.write(content)
-        return output
-
 
     # -- Análisis OK-VALIDAR ------------------------------------------------------------
     def _is_open_block(self, left: int, top: int) -> bool:

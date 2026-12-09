@@ -17,13 +17,15 @@ from ..themes import (
 
 
 class MazeAlgorithmGen(StrEnum):
-    BFS_ALGORITHM = "bfs"
+    DFS_ALGORITHM = "dfs"
     HUNT_AND_KILL_ALGORITHM = "hunt_and_kill"
+    #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
 
 
 class MazeAlgorithmSolv(StrEnum):
     A_STAR_ALGORITHM = "a_star"
-    RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+    BFS_ALGORITHM = "bfs"
+    #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
 
 
 class AppMandatoryKeys(StrEnum):
@@ -250,6 +252,7 @@ class MazeConfig(BaseModel):
     maze_entry: tuple[int, int]
     maze_exit: tuple[int, int]
     perfect: bool
+    output_file: str
     maze_seed: int
     maze_algorithm_gen: MazeAlgorithmGen
     maze_algorithm_solv: MazeAlgorithmSolv
@@ -402,7 +405,7 @@ class AppConfig(BaseModel):
         return RendererConfig(
             **self.model_dump(include=set(RendererConfig.model_fields))
         )
-    """ USAGE ->
+    """ USAGE (level: AppController)->
         maze_config = app_config.get_maze_config()
         renderer_config = app_config.get_renderer_config()
 

@@ -121,23 +121,28 @@ class _AppRendererActions(Protocol):
         ...
 
 class AppRenderer:
-    def __init__(self, app_config: AppConfig):
-        self._app_config: AppConfig = app_config
-        self._maze_renderer: MazeRenderer = MazeRenderer(app_config.maze_renderer_type)
-        self._menu_renderer: MenuRenderer = MenuRenderer(app_config.maze_renderer_type)
+    def __init__(
+        self, render_config: RendererConfig,
+        render_actions: _AppRendererActions
+    ):
+        #self._maze_theme:MazeTheme =# UTILIZAR AQUI LA FUNCION PARA EXTRAER EL Theme DE MAZE_THEMES ubicado en MazeThemes.py
+        self._render_config: RendererConfig = render_config
+        self._render_actions: _AppRendererActions = render_actions
+        self._maze_renderer: MazeRenderer = MazeRenderer(render_config.maze_renderer_type)
+        self._menu_renderer: MenuRenderer = MenuRenderer(render_config.maze_renderer_type)
 
     # FUNCIONES RELATIVAS AL APP-RENDERER
     def render_app(self) -> None:
         """Renderiza la aplicacion."""
         print("Rendering the application...")
-    def on_config_changed() -> None:
-        # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
-        # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
-        pass
     def render_message(self, message_to_render: str) -> None:
         """Renderiza un mensaje en la interfaz.
-        SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en app_config)"""
+        SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en render_config)"""
         pass
+    def on_config_changed(self, new_render_config: RendererConfig) -> None:
+        # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
+        # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
+        self._render_config = new_render_config
 
     # FUNCIONES RELATIVAS AL MENU
     def render_menu():pass

@@ -1,11 +1,8 @@
 from __future__ import annotations
 from enum import Enum, auto
 from dataclasses import dataclass
+from typing import Callable, Protocol
 from types import MappingProxyType as MappProxyType
-from typing import (
-    Any, Callable,
-    TextIO, Protocol
-)
 
 
 class _MenuAction(Enum):

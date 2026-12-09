@@ -1,6 +1,5 @@
 from __future__ import annotations
 from pathlib import Path
-
 from mazegen import MazeGenerator
 from core import Maze as MazeModel, MazeError  # por si lo capturas fuera
 from config import MazeConfig #volver a normal
@@ -8,17 +7,7 @@ from typing import Protocol, Any
 
 
 class MazeActions(Protocol):
-    def regenerate_maze(self) -> None:
-        ...
-    def write_maze(self) -> Path:
-        ...
-    def on_config_changed(self, **changes: Any) -> None:
-        ...
-    def get_model(self) -> MazeModel:
-        ...
-    def get_shortest_path(self) -> str:
-        ...
-    def get_warnings(self) -> str | None:
+    def a(self) -> None:
         ...
 
 
@@ -102,7 +91,7 @@ class MazeController:
     def _to_hex_grid(self) -> list[str]:
         return ["".join(c.to_hex() for c in row) for row in self._model.grid]
 
-    def _build_output(self) -> str:
+    def _build_output(self) -> str:#OK
         """Build the exact content of the output file.
 
         Formato: una fila hexadecimal por cada fila del laberinto, una
@@ -116,26 +105,24 @@ class MazeController:
         ]
         return "\n".join(lines) + "\n"
 
-    def write_maze(self) -> Path:
+    def write_maze(self) -> Path:#OK
+        """ Write the maze to disk and return the final path.
+        
+        Crea el directorio padre si no existe y usa ``\\n`` como fin de
+        línea en todas las plataformas.
+
+        Args:
+            path: Ruta de destino. Por defecto ``self.output_file``.
+        Raises:
+            MazeError: Si no hay ninguna ruta disponible.
+        """
         path = Path(self._maze_config.output_file)
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", encoding="utf-8", newline="\n") as f:
             f.write(self._build_output())
         return path
 
-    def on_config_changed(self, **changes: Any) -> None:
-        """Recieves any type of change and implements it into a dictionary,
-        then searching for its values in _maze_config in order to change them,
-        in error cases it raises a MazeError or ValueError
-        """
-        cfg = self._maze_config
-        previous = {name: getattr(cfg, name) for name in changes}
-        try:
-            for name, value in changes.items():
-                setattr(cfg, name, value)
-            self._generate()
-        except (MazeError, ValueError):
-            for name, value in previous.items():
-                setattr(cfg, name, value)
-            raise
+    def on_config_changed(self, maze_config: MazeConfig) -> None:
+        self._maze_config = maze_config
+        self._generate()
         self.write_maze()
