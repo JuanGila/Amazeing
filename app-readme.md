@@ -33,8 +33,6 @@ a_maze_ing/
 ├── core/
 │   ├── __init__.py
 │   ├── Maze.py
-│   ├── Cell.py
-│   └── Direction.py
 │
 └── ui/
     ├── __init__.py

@@ -61,7 +61,6 @@ extend-exclude = [
     "build",
     "dist",
     "docs",
-    ".opencode",
     "__pycache__",
     ".mypy_cache",
     ".pytest_cache",

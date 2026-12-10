@@ -1,8 +1,8 @@
-"""Configuration helpers kept for backward-compatible imports."""
+from .AppConfig import AppConfig, ConfigError
 
-from .AppConfig import (
-    ConfigError, AppConfigParser, AppConfig
-)
-
-__all__ = ["ConfigError", "AppConfig", "AppConfigParser"]
+__all__ = ["AppConfig", "ConfigError"]
 __version__ = "1.0.0"
+__author__ = ("jgilaber", "pvivas-f")
+__license__ = "MIT"
+__doc__ = "ANOTAR/REVISAR"
+__title__ = "config"

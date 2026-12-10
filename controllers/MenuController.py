@@ -2,6 +2,7 @@ from __future__ import annotations
 from enum import Enum, auto
 from dataclasses import dataclass
 from typing import Callable, Protocol
+from typing import Final, Mapping, TypedDict
 from types import MappingProxyType as MappProxyType
 
 
@@ -117,24 +118,16 @@ EXIT_PROGRAM_MENU_OPTION = _MenuOption.build_option(
     key="13", label="Exit Program",
     action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
+MENU_OPTIONS: Final[Mapping[str, _MenuOption]] = MappProxyType({
+    option.key: option
+    for name, option in globals().items()
+    if name.endswith("_MENU_OPTION")
+    and isinstance(option, _MenuOption)
+})
 
 class MenuController:
     def __init__(self, menu_actions: _MenuActions):
         self._menu_actions = menu_actions
-        self._menu_options: MappProxyType[str, _MenuOption] = MappProxyType({
-            menu_option.key: menu_option for menu_option in (
-                DISPLAY_MAZE_MENU_OPTION, REGENERATE_MAZE_MENU_OPTION,
-                SELECT_MAZE_WALL_COLOR_MENU_OPTION,
-                SELECT_APP_THEME_MENU_OPTION,
-                SELECT_APP_RENDERER_MENU_OPTION,
-                SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION,
-                SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION,
-                SET_ENTRY_POINT_MENU_OPTION, SET_EXIT_POINT_MENU_OPTION,
-                SELECT_42_PATTERN_COLOR_MENU_OPTION,
-                SHOW_SHORTEST_PATH_MENU_OPTION,
-                HIDE_SHORTEST_PATH_MENU_OPTION, EXIT_PROGRAM_MENU_OPTION
-            )
-        })
         self._menu_action_handlers: dict[_MenuAction, Callable[[], None]] = {
             _MenuAction.DISPLAY_MAZE_MENU_OPTION:
                 self._menu_actions.display_maze,
@@ -171,8 +164,8 @@ class MenuController:
         ) if handler is None else handler()
 
     def handle_choice(self, user_choice: str) -> None:
-        option: _MenuOption = self._menu_options.get(user_choice)
-        return output_stream.write(#PUEDE SER NECESARIO INCLUIR AQUI LA FUNCION DE _MenuActions QUE ORDENA AL RENDERER ESCRIBIR MENSAJES A TRAVES DE AppController
+        option: _MenuOption = MENU_OPTIONS.get(user_choice)
+        raise ValueError(
             f"Invalid choice: {user_choice}\n"
         ) if option is None else self._execute_action(option.action)
 

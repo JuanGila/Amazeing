@@ -19,13 +19,10 @@ EJEMPLO:
     include README.md
     include LICENSE
     include pyproject.toml
-
     recursive-include src/my_project *.json
     recursive-include src/my_project *.yaml
     recursive-include src/my_project *.toml
-
     recursive-include docs *.md
-
     recursive-exclude tests *
 
 Veamos qué significa cada instrucción:
@@ -60,7 +57,7 @@ Archivo	Función
 
 El MANIFEST.in interviene directamente en el primero.
 
-El .whl se construye a partir de los paquetes Python, los módulos y los archivos de datos que setuptools tiene configurados para incluir.
+El .whl se construye a partir de los paquetes Python, los módulos y los archivos de datos que setuptools tiene configurados para incluir(en [tool.setuptools.package-data] creo).
 
 
 

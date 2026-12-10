@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Sequence
 from core import MazeError
 from app import AppController
-from config import ConfigError, MazeConfig
+from config import AppConfig, ConfigError
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.txt"
@@ -25,7 +25,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(USAGE, file=sys.stderr)
     try:
         AppController(
-            MazeConfig.from_file(_config_path(arguments))
+            AppConfig.from_file(_config_path(arguments))
         ).run_app()
     except ConfigError as error:
         print(f"Error de configuración: {error}", file=sys.stderr)
@@ -39,10 +39,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error inesperado: {error}", file=sys.stderr)
     except KeyboardInterrupt:
         print(
-            "\nEjecución interrumpida por el usuario ...", file=sys.stderr,
+            "\nEjecución interrumpida por el usuario. Saliendo ...", file=sys.stderr,
         )
-    except BaseException as error:
-        print(f"Error crítico no controlado: {error}", file=sys.stderr)
     else:
         return 0
     return 1

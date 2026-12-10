@@ -115,21 +115,40 @@ from typing import (
     TextIO, Protocol
 )
 
+from config import RendererConfig
+from themes import MazeTheme, MAZE_THEMES
+
 # Esto se conecta con AppController.
 class _AppRendererActions(Protocol):
     def ejemplo():
         ...
 
+
 class AppRenderer:
     def __init__(
         self, render_config: RendererConfig,
-        render_actions: _AppRendererActions
+        render_actions: _AppRendererActions,
     ):
-        #self._maze_theme:MazeTheme =# UTILIZAR AQUI LA FUNCION PARA EXTRAER EL Theme DE MAZE_THEMES ubicado en MazeThemes.py
         self._render_config: RendererConfig = render_config
         self._render_actions: _AppRendererActions = render_actions
-        self._maze_renderer: MazeRenderer = MazeRenderer(render_config.maze_renderer_type)
-        self._menu_renderer: MenuRenderer = MenuRenderer(render_config.maze_renderer_type)
+        self._maze_renderer: MazeRenderer = MazeRenderer(
+            render_config.maze_renderer_type
+        )
+        self._menu_renderer: MenuRenderer = MenuRenderer(
+            render_config.maze_renderer_type
+        )
+        self.set_maze_theme()
+
+    def set_maze_theme(self) -> None:
+        self._maze_theme: MazeTheme = MAZE_THEMES.get(
+            self._render_config.maze_theme
+        )
+    def on_config_changed(self, new_render_config: RendererConfig) -> None:
+        # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
+        # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
+        self._render_config = new_render_config
+        self.set_maze_theme()
+        # revisar que hacer despues, ya que el maze y menu renderer tendran que ser notificados del cambio tambien(creo).
 
     # FUNCIONES RELATIVAS AL APP-RENDERER
     def render_app(self) -> None:
@@ -139,10 +158,6 @@ class AppRenderer:
         """Renderiza un mensaje en la interfaz.
         SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en render_config)"""
         pass
-    def on_config_changed(self, new_render_config: RendererConfig) -> None:
-        # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
-        # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
-        self._render_config = new_render_config
 
     # FUNCIONES RELATIVAS AL MENU
     def render_menu():pass

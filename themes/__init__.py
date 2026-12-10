@@ -3,17 +3,17 @@ Colour theme helpers kept for backward-compatible imports.
 Compatibility exports for the terminal colour themes.
 """
 from .MazeTheme import (
-    MazeThemes, ColorType, MazeThemePalette,
-    MazeThemeRenderers, MazeTheme, RESET,
+    MazeThemeEnum, MazeRendererEnum, ColorType,
+    MazeThemePalette, MazeTheme, RESET,
     DEFAULT_THEME, MAZE_THEMES,
     MAZE_RENDERERS, DEFAULT_RENDERER
 )
 
 __all__ = [
-    "MazeThemes",
+    "MazeThemeEnum",
+    "MazeRendererEnum",
     "ColorType",
     "MazeThemePalette",
-    "MazeThemeRenderers",
     "MazeTheme",
     "RESET",
     "DEFAULT_THEME",
@@ -22,3 +22,7 @@ __all__ = [
     "MAZE_RENDERERS",
 ]
 __version__ = "1.0.0"
+__author__ = ("jgilaber", "pvivas-f")
+__license__ = "MIT"
+__doc__ = "ANOTAR/REVISAR"
+__title__ = "themes"

@@ -3,13 +3,13 @@ from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
 from typing import (
-    Any, Final, Optional, override
+    Any, Final, override
 )
 from pydantic import (
     BaseModel, Field, ConfigDict,
     model_validator, ValidationError
 )
-from ..themes import (
+from themes import (
     MazeThemeEnum, MazeRendererEnum,
     MAZE_THEMES, DEFAULT_MAZE_THEME,
     MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
@@ -28,7 +28,7 @@ class MazeAlgorithmSolv(StrEnum):
     #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
 
 
-class AppMandatoryKeys(StrEnum):
+class AppMandatoryConfigKeys(StrEnum):
     WIDTH = "WIDTH"
     HEIGHT = "HEIGHT"
     ENTRY = "ENTRY"
@@ -37,7 +37,7 @@ class AppMandatoryKeys(StrEnum):
     PERFECT = "PERFECT"
 
 
-class AppOptionalKeys(StrEnum):
+class AppOptionalConfigKeys(StrEnum):
     SEED = "SEED"
     THEME = "THEME"
     RENDERER = "RENDERER"
@@ -46,10 +46,10 @@ class AppOptionalKeys(StrEnum):
 
 
 MANDATORY_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in AppMandatoryKeys)
+    tuple(key.value for key in AppMandatoryConfigKeys)
 )
 OPTIONAL_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in AppOptionalKeys)
+    tuple(key.value for key in AppOptionalConfigKeys)
 )
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
@@ -63,15 +63,15 @@ DEFAULT_ALGORITHM_SOLV: Final[
 
 
 class ConfigError(ValueError):
-    """Config error con un mensaje comprensible. PONER ESTE METODO TAMBIEN EN MazeError, falta."""
+    """Config error con un mensaje comprensible."""
     @override
     def __str__(self) -> str:
         if not self.args:
-            return f"Config error desconocido: {self.__class__.__name__}"
-        return f"Config error {self.__class__.__name__}: {self.args[0]}"
+            return f"Unknown Config Error: {self.__class__.__name__}"
+        return f"Config Error {self.__class__.__name__}: {self.args[0]}"
 
 
-class AppConfigParser:
+class _AppConfigParser:
     def __init__(self, text_to_parse: str):
         self.text_to_parse: str = text_to_parse
 
@@ -264,9 +264,9 @@ class RendererConfig(BaseModel):
 
 
 class AppConfig(BaseModel):
-    """
-    Config class for maze generation and rendering.
+    """ Config class for maze generation and rendering.
     This class uses Pydantic for data validation and type checking.
+    
     Attributes:
         maze_width (int): Width of the maze.
         maze_height (int): Height of the maze.
@@ -285,13 +285,13 @@ class AppConfig(BaseModel):
         app_renderer (MazeRendeerEnum]):
             Renderer used for maze rendering.
     Raises:
-        ValueError: If the maze entry or exit points
+        ValidationError: If the maze entry or exit points
             are out of bounds or if they are the same.
-        ValueError: If the maze width or height are not positive integers.
-        ValueError: If the maze seed is not an integer.
-        ValueError: If the maze algorithm is not a valid algorithm.
-        ValueError: If the maze theme is not a valid theme name.
-        ValueError: If the maze renderer is not a valid renderer type.
+        ValidationError: If the maze width or height arent positive integers.
+        ValidationError: If the maze seed is not an integer.
+        ValidationError: If the maze algorithm is not a valid algorithm.
+        ValidationError: If the maze theme is not a valid theme name.
+        ValidationError: If the maze renderer is not a valid renderer type.
     """
     model_config = ConfigDict(
         extra="forbid",
@@ -337,26 +337,26 @@ class AppConfig(BaseModel):
     def validate_coordinates(self):
         x, y = self.maze_entry
         if not (0 <= x < self.maze_width and 0 <= y < self.maze_height):
-            raise ValueError(
+            raise ValidationError(
                 "Invalid configuration: Maze entry is out of bounds."
             )
         x, y = self.maze_exit
         if not (0 <= x < self.maze_width and 0 <= y < self.maze_height):
-            raise ValueError(
+            raise ValidationError(
                 "Invalid configuration: Maze exit is out of bounds."
             )
         if self.maze_entry == self.maze_exit:
-            raise ValueError(
+            raise ValidationError(
                 "Invalid configuration: Maze exit can't be the same as entry."
             )
-        # Comprobar que tampoco pertenecen a las celdas del patron 42(seed-logo)
+        # Comprobar que tampoco pertenecen a las celdas del patron 42(seed/logo)
         return self
 
     @classmethod
     def from_file(cls, path: str | Path) -> AppConfig:
         """Carga y valida un fichero de configuración.
-        Function that reads valid configuration and
-        return a dictionary of configuration config_values for pydantic model.
+        Function that reads configuration and
+        return a dictionary of valid configuration config_values for pydantic model.
 
         Args:
             path: Ruta del fichero ``KEY=VALUE``.
@@ -365,8 +365,6 @@ class AppConfig(BaseModel):
         Raises:
             ConfigError: Si el fichero no existe, no se puede leer o
                 contiene algún valor inválido.
-        Usage:
-            maze_config = AppConfig.from_file("config.txt")
         """
         config_path = Path(path)
         try:
@@ -390,7 +388,7 @@ class AppConfig(BaseModel):
                 f"{config_path}: {error}"
             ) from error
         try:
-            return cls(**AppConfigParser(text).build_config())
+            return cls(**_AppConfigParser(text).build_config())
         except Exception as error:
             raise ConfigError(
                 f"Error en el fichero de configuración {config_path}: {error}"
@@ -405,13 +403,7 @@ class AppConfig(BaseModel):
         return RendererConfig(
             **self.model_dump(include=set(RendererConfig.model_fields))
         )
-    """ USAGE (level: AppController)->
-        maze_config = app_config.get_maze_config()
-        renderer_config = app_config.get_renderer_config()
 
-        maze_controller = MazeController(maze_config)
-        app_renderer = AppRenderer(renderer_config)
-    """
     def __str__(self):
         return (
             f"Maze Width: {self.maze_width}\n"

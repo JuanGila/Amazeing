@@ -59,7 +59,7 @@ class MazeThemePalette:
         return getattr(self, color_type.value)
 
 
-class MiniLibXPaletteData(TypedDict):
+class _MiniLibXPaletteData(TypedDict):
     background: str
     outer: str
     floor: str
@@ -70,7 +70,7 @@ class MiniLibXPaletteData(TypedDict):
     path: str
 
 
-class TerminalPaletteData(TypedDict):
+class _TerminalPaletteData(TypedDict):
     background: int
     outer: int
     floor: int
@@ -98,8 +98,8 @@ class MazeTheme:
     @classmethod
     def build_theme(
         cls, name: MazeThemeEnum,
-        minilibx: MiniLibXPaletteData,
-        terminal: TerminalPaletteData,
+        minilibx: _MiniLibXPaletteData,
+        terminal: _TerminalPaletteData,
     ) -> MazeTheme:
         """Crea un tema a partir de sus dos paletas."""
         return cls(
@@ -189,10 +189,9 @@ SYNTHWAVE_42_THEME: Final[MazeTheme] = MazeTheme.build_theme(
 )
 MAZE_THEMES: Final[dict[MazeThemeEnum, MazeTheme]] = MappingProxyType({
     theme.name: theme
-    for theme in (
-        MIDNIGHT_CYBER_THEME, OBSIDIAN_NEON_THEME, ARCTIC_42_THEME,
-        SOLAR_POP_THEME, OCEAN_42_THEME, SYNTHWAVE_42_THEME
-    )
+    for name, theme in globals().items()
+    if name.endswith("_THEME")
+    and isinstance(theme, MazeTheme)
 })
 DEFAULT_MAZE_THEME: Final[MazeThemeEnum] = MazeThemeEnum.MIDNIGHT_CYBER
 MAZE_RENDERERS: Final[tuple[MazeRendererEnum, ...]] = tuple(MazeRendererEnum)

@@ -13,7 +13,10 @@ from __future__ import annotations
 from enum import IntFlag
 from pathlib import Path
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Iterable, Iterator
+from typing import (
+    Iterable, Iterator,
+    override, TYPE_CHECKING
+)
 
 if TYPE_CHECKING:
     from config import MazeConfig
@@ -24,6 +27,11 @@ ALL_WALLS: int = 0xF
 
 class MazeError(Exception):
     """Raised when a maze cannot be built, generated or solved."""
+    @override
+    def __str__(self) -> str:
+        if not self.args:
+            return f"Unknown Maze Error: {self.__class__.__name__}"
+        return f"Maze Error {self.__class__.__name__}: {self.args[0]}"
 
 
 class Direction(IntFlag):
