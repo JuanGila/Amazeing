@@ -13,7 +13,7 @@ class _MenuRendererActions(Protocol):
         ...
 
 
-class _MenuRenderer(ABC):
+class MenuRenderer(ABC):
 
     @abstractmethod
     def initialize(self) -> None:
@@ -35,10 +35,10 @@ class _MenuRenderer(ABC):
         pass
 
 
-class MenuMinilibxRenderer(_MenuRenderer):
+class MenuMinilibxRenderer(MenuRenderer):
     ...
 
-class MenuTerminalRenderer(_MenuRenderer):
+class MenuTerminalRenderer(MenuRenderer):
     def run(self) -> None:
         """Start the interactive terminal menu."""
         curses.wrapper(self._run_menu)

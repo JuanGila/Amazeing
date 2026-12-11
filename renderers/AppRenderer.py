@@ -114,9 +114,9 @@ from typing import (
     Any, Callable,
     TextIO, Protocol
 )
-
 from config import RendererConfig
 from themes import MazeTheme, MAZE_THEMES
+from . import MazeRenderer, MenuRenderer
 
 # Esto se conecta con AppController.
 class _AppRendererActions(Protocol):
@@ -125,6 +125,7 @@ class _AppRendererActions(Protocol):
 
 
 class AppRenderer:
+    """Renderer of the Applicacion."""
     def __init__(
         self, render_config: RendererConfig,
         render_actions: _AppRendererActions,
@@ -153,14 +154,19 @@ class AppRenderer:
     # FUNCIONES RELATIVAS AL APP-RENDERER
     def render_app(self) -> None:
         """Renderiza la aplicacion."""
-        print("Rendering the application...")
+        print("Rendering the application ...")
+        self.render_maze()
+        self.render_menu()
+
     def render_message(self, message_to_render: str) -> None:
         """Renderiza un mensaje en la interfaz.
-        SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en render_config)"""
-        pass
+        SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en render_config) -> ESTO SE HACE COMPRUEBA A LA HORA DE INICIALIZAR ESTA CLASE"""
+        self._menu_renderer.render_message(message_to_render)
 
     # FUNCIONES RELATIVAS AL MENU
-    def render_menu():pass
+    def render_menu(self):
+        self._menu_renderer.render_menu()
 
     # FUNCIONES RELATIVAS AL MAZE
-    def render_maze():pass
+    def render_maze(self):
+        self._maze_renderer.render_maze()

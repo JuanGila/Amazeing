@@ -1,16 +1,7 @@
 1. Makefile -> LISTO
 2. pyproject.toml -> Se supone que esta listo. Realizar una ultima revision al final del proyecto.
-3. requirements.txt -> Revisar si se han incluido todas aquellas dependencias que no vienen con python por defecto al final del proyecto.
+3. requirements.txt -> Revisar si se han incluido todas aquellas dependencias que no vienen con python3.14 por defecto al final del proyecto.
 4. gitignore -> LISTO. Realizar una ultima revision al final del proyecto.
-5. config parser -> LISTO
-6. representación Cell/Maze -> LISTO
-7. MazeGenerator(BFS)
-8. PERFECT=True
-9. solución A*
-10. output hexadecimal
-11. validación(SUPONGO QUE DEL OUPUT HEXADECIMAL)
-12. PERFECT=False
-13. "42" -> ERROR. ESTO SE HACE LO PRIMERO EN EL BFS
 14. renderer ASCII
 15. tests
 16. packaging mazegen

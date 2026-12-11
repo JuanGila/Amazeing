@@ -8,7 +8,7 @@ from typing import (
 
 
 # Esto se conecta con AppRenderer.
-class MazeRendererActions(Protocol):
+class _MazeRendererActions(Protocol):
     def a():
         ...
 

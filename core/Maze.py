@@ -49,34 +49,32 @@ class Direction(IntFlag):
     @property
     def delta(self) -> tuple[int, int]:
         """Return the ``(dx, dy)`` offset for this direction."""
-        if self == MazeDirection.NORTH:
+        if self == Direction.NORTH:
             return (0, -1)
-        if self == MazeDirection.EAST:
+        if self == Direction.EAST:
             return (1, 0)
-        if self == MazeDirection.SOUTH:
+        if self == Direction.SOUTH:
             return (0, 1)
-        if self == MazeDirection.WEST:
+        if self == Direction.WEST:
             return (-1, 0)
         raise MazeError(f"Dirección no válida: {self!r}")
 
     @property
-    def opposite(self) -> MazeDirection:
+    def opposite(self) -> Direction:
         """Return the opposite direction.
         Return the direction seen from the neighbouring cell.
         """
-        if self == MazeDirection.NORTH:
-            return MazeDirection.SOUTH
-        if self == MazeDirection.EAST:
-            return MazeDirection.WEST
-        if self == MazeDirection.SOUTH:
-            return MazeDirection.NORTH
-        if self == MazeDirection.WEST:
-            return MazeDirection.EAST
+        if self == Direction.NORTH:
+            return Direction.SOUTH
+        if self == Direction.EAST:
+            return Direction.WEST
+        if self == Direction.SOUTH:
+            return Direction.NORTH
+        if self == Direction.WEST:
+            return Direction.EAST
         raise MazeError(f"Dirección no válida: {self!r}")
 
 
-# Alias para el nombre que usaba la versión de la app.
-MazeDirection = Direction
 
 CARDINAL_DIRECTIONS: tuple[Direction, ...] = (
     Direction.NORTH,
@@ -221,7 +219,7 @@ class Maze:
                     "patrón 42."
                 )
 
-    # -- Acceso a celdas REVISAR LAS 3 ULTIMAS FUNCIONES-----------------------------------------------------
+    # -- Acceso a celdas OK-VALIDAR -----------------------------------------------------
     def is_inside(self, x: int, y: int) -> bool:
         """Return whether the coordinates are inside the maze."""
         return 0 <= x < self.width and 0 <= y < self.height
@@ -246,7 +244,7 @@ class Maze:
         Args:
             x: Horizontal coordinate.
             y: Vertical coordinate.
-            direction: MazeDirection in which to look.
+            direction: Direction in which to look.
         Returns:
             Neighbor coordinates, or None if there is no neighbour.
         """
@@ -255,28 +253,6 @@ class Maze:
         neighbor_y = y + dy
         is_inside = self.is_inside(neighbor_x, neighbor_y)
         return neighbor_x, neighbor_y if is_inside else None
-
-    def cells(self) -> Iterator[tuple[int, int]]:
-        """Yield every cell coordinate in row-major order."""
-        for y in range(self.height):
-            for x in range(self.width):
-                yield x, y
-
-    def get_all_cells(self) -> list[tuple[int, int, MazeCell]]:# ESTA FUNCION NO SE UTILIZA EN TODOO ESTE FICHERO. REVISAR PROCEDENCIA Y SI TIENE UTILIDAD EN LA APP
-        """Return all maze cells with their coordinates ``(x, y, cell)``.
-
-        TODO: comprobar si se usa; si no, eliminar (``cells()`` cubre
-        el recorrido).
-        """
-        return [(x, y, self.grid[y][x]) for x, y in self.cells()]
-
-    def non_pattern_cells(self) -> list[tuple[int, int]]:
-        """Return every walkable coordinate, excluding the ``42`` cells."""
-        return [
-            (x, y)
-            for x, y in self.cells()
-            if (x, y) not in self._pattern_cells
-        ]
 
     # -- Paredes OK-VALIDAR -------------------------------------------------------------
     def open_wall(
@@ -350,133 +326,4 @@ class Maze:
         """Return the maze using one hexadecimal digit per cell."""
         return [
             "".join(cell.to_hex() for cell in row) for row in self.grid
-        ]
-
-    # -- Análisis OK-VALIDAR ------------------------------------------------------------
-    def _is_open_block(self, left: int, top: int) -> bool:
-        """Return whether the 3x3 block at ``(left, top)`` is fully open."""
-        for y in range(top, top + 3):
-            for x in range(left, left + 3):
-                cell = self.get_cell(x, y)
-                if x < left + 2 and cell.has_wall(Direction.EAST):
-                    return False
-                if y < top + 2 and cell.has_wall(Direction.SOUTH):
-                    return False
-        return True
-
-    def has_open_3x3(self) -> bool:
-        """Return whether the maze contains a fully open ``3x3`` area."""
-        for top in range(self.height - 2):
-            for left in range(self.width - 2):
-                if self._is_open_block(left, top):
-                    return True
-        return False
-
-    def open_neighbors(self, x: int, y: int) -> list[tuple[int, int]]:
-        """Return neighbours reachable through open passages."""
-        if (x, y) in self._pattern_cells:
-            return []
-        result: list[tuple[int, int]] = []
-        for direction in CARDINAL_DIRECTIONS:
-            neighbor = self.get_neighbor(x, y, direction)
-            if neighbor is None or neighbor in self._pattern_cells:
-                continue
-            neighbor_x, neighbor_y = neighbor
-            if self.has_wall(x, y, direction):
-                continue
-            if self.has_wall(neighbor_x, neighbor_y, direction.opposite):
-                continue
-            result.append(neighbor)
-        return result
-
-    def region(
-        self, start: tuple[int, int] | None = None
-    ) -> set[tuple[int, int]]:
-        """Return every cell connected to ``start`` through passages."""
-        origin = self.entry if start is None else start
-        self.get_cell(*origin)
-        seen: set[tuple[int, int]] = {origin}
-        pending: list[tuple[int, int]] = [origin]
-        while pending:
-            current = pending.pop()
-            for neighbor in self.open_neighbors(*current):
-                if neighbor not in seen:
-                    seen.add(neighbor)
-                    pending.append(neighbor)
-        return seen
-
-    def is_fully_connected(self) -> bool:
-        """Return whether every non-``42`` cell belongs to one region."""
-        target = set(self.non_pattern_cells())
-        if not target:
-            return True
-        return self.region(self.entry) == target
-
-    def count_passages(self) -> int:
-        """Return the number of open passages between adjacent cells."""
-        total = 0
-        for x, y in self.non_pattern_cells():
-            for direction in (Direction.EAST, Direction.SOUTH):
-                neighbor = self.get_neighbor(x, y, direction)
-                if neighbor is None or neighbor in self._pattern_cells:
-                    continue
-                neighbor_x, neighbor_y = neighbor
-                if self.has_wall(x, y, direction):
-                    continue
-                if self.has_wall(
-                    neighbor_x, neighbor_y, direction.opposite
-                ):
-                    continue
-                total += 1
-        return total
-
-    def count_loops(self) -> int:
-        """Return the number of independent cycles in the walkable graph."""
-        cells = self.non_pattern_cells()
-        if not cells:
-            return 0
-        remaining = set(cells)
-        components = 0
-        while remaining:
-            start = remaining.pop()
-            component = self.region(start)
-            remaining.difference_update(component)
-            components += 1
-        return self.count_passages() - len(cells) + components
-
-    def dead_end_cells(self) -> list[tuple[int, int]]:
-        """Return walkable cells with exactly one open passage.
-
-        This includes cells enclosed by the ``42`` pattern. Use
-        :meth:`real_dead_end_cells` to count only the ones that could
-        still be connected to another normal cell.
-        """
-        return [
-            (x, y)
-            for x, y in self.non_pattern_cells()
-            if len(self.open_neighbors(x, y)) == 1
-        ]
-
-    def _has_openable_wall(self, x: int, y: int) -> bool:
-        for direction in CARDINAL_DIRECTIONS:
-            neighbor = self.get_neighbor(x, y, direction)
-            if neighbor is None or neighbor in self._pattern_cells:
-                continue
-            if self.has_wall(x, y, direction):
-                return True
-        return False
-
-    def real_dead_end_cells(self) -> list[tuple[int, int]]:
-        """Return dead ends with at least one wall openable to a cell."""
-        return [
-            (x, y)
-            for x, y in self.dead_end_cells()
-            if self._has_openable_wall(x, y)
-        ]
-
-    def enclosed_dead_end_cells(self) -> list[tuple[int, int]]:
-        """Return dead ends surrounded only by the border or ``42`` cells."""
-        real = set(self.real_dead_end_cells())
-        return [
-            cell for cell in self.dead_end_cells() if cell not in real
         ]

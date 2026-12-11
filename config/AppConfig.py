@@ -23,12 +23,12 @@ class MazeAlgorithmGen(StrEnum):
 
 
 class MazeAlgorithmSolv(StrEnum):
-    A_STAR_ALGORITHM = "a_star"
     BFS_ALGORITHM = "bfs"
+    A_STAR_ALGORITHM = "a_star"
     #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
 
 
-class AppMandatoryConfigKeys(StrEnum):
+class _AppMandatoryConfigKeys(StrEnum):
     WIDTH = "WIDTH"
     HEIGHT = "HEIGHT"
     ENTRY = "ENTRY"
@@ -37,7 +37,7 @@ class AppMandatoryConfigKeys(StrEnum):
     PERFECT = "PERFECT"
 
 
-class AppOptionalConfigKeys(StrEnum):
+class _AppOptionalConfigKeys(StrEnum):
     SEED = "SEED"
     THEME = "THEME"
     RENDERER = "RENDERER"
@@ -46,10 +46,10 @@ class AppOptionalConfigKeys(StrEnum):
 
 
 MANDATORY_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in AppMandatoryConfigKeys)
+    tuple(key.value for key in _AppMandatoryConfigKeys)
 )
 OPTIONAL_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in AppOptionalConfigKeys)
+    tuple(key.value for key in _AppOptionalConfigKeys)
 )
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
@@ -63,7 +63,7 @@ DEFAULT_ALGORITHM_SOLV: Final[
 
 
 class ConfigError(ValueError):
-    """Config error con un mensaje comprensible."""
+    """Raisen when the app-config can´t be created by AppconfigParser"""
     @override
     def __str__(self) -> str:
         if not self.args:

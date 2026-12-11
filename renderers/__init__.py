@@ -1,15 +1,21 @@
 from .AppRenderer import AppRenderer
 from .MazeRenderers import (
-    MazeTerminalRenderer, MazeMinilibxRenderer
+    MazeRenderer,
+    MazeTerminalRenderer,
+    MazeMinilibxRenderer
 )
 from .MenuRenderers import (
-    MenuTerminalRenderer, MenuMinilibxRenderer
+    MenuRenderer,
+    MenuTerminalRenderer,
+    MenuMinilibxRenderer
 )
 
 __all__ = [
     "AppRenderer",
+    "MazeRenderer",
     "MazeTerminalRenderer",
     "MazeMinilibxRenderer",
+    "MenuRenderer",
     "MenuTerminalRenderer",
     "MenuMinilibxRenderer"
 ]

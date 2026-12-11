@@ -27,13 +27,19 @@ class AppController:
         # 2 -> Renderizas el maze y despues el menu
         # self._app_renderer.render_app(self._app_config)
 
-    def _notify_app_config_change(self) -> None:
+    def _notify_app_maze_config_change(self) -> None:
         self._maze_controller.on_config_changed(
             self._app_config.get_maze_config()
         )
+
+    def _notify_app_renderer_config_change(self) -> None:
         self._app_renderer.on_config_changed(
             self._app_config.get_renderer_config()
         )
+
+    def _notify_app_config_change(self) -> None:
+        self._notify_app_maze_config_change()
+        self._notify_app_renderer_config_change()
 
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
     def display_maze(self) -> None:
@@ -83,8 +89,8 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected theme: {self._app_config.maze_theme}"
         )
+        self._notify_app_renderer_config_change()
         # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU THEME.
-        self._notify_app_config_change()
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
@@ -106,7 +112,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected renderer: {self._app_config.maze_renderer_type}"
         )
-        self._notify_app_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+        self._notify_app_renderer_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
 
     def select_maze_gen_algorithm(self) -> None:
         """ OK-VALIDAR """
@@ -128,7 +134,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_gen}"
         )
-        self._notify_app_config_change()
+        self._notify_app_maze_config_change()
 
     def select_maze_solv_algorithm(self) -> None:
         """ OK-VALIDAR """
@@ -150,7 +156,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_solv}"
         )
-        self._notify_app_config_change()
+        self._notify_app_maze_config_change()
 
     def set_entry_point(self) -> None:
         """ OK-VALIDAR """
@@ -172,7 +178,7 @@ class AppController:
                 "Set the coordinates for the entry point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_entry = (x, y)
-        self._notify_app_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+        self._notify_app_maze_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
 
     def set_exit_point(self) -> None:
         """ OK-VALIDAR """
@@ -190,7 +196,7 @@ class AppController:
                 "Set the coordinates for the exit point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_exit = (x, y)
-        self._notify_app_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+        self._notify_app_maze_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE SALIDA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE ENTRADA) -> HACER EN model_validator de pydantic

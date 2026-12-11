@@ -15,7 +15,7 @@ class MazeThemeEnum(StrEnum):
     SYNTHWAVE_42 = "synthwave"
 
 
-class MazeRendererEnum(StrEnum):
+class AppRendererEnum(StrEnum):
     """List of available maze renderers."""
     TERMINAL = "terminal"
     MINILIBX = "minilibx"
@@ -86,13 +86,13 @@ class MazeTheme:
     """
     Usage:
         theme = MAZE_THEMES[MazeThemeEnum.MIDNIGHT_CYBER]
-        palette = theme.get_palette(MazeRendererEnum.MINILIBX)
+        palette = theme.get_palette(AppRendererEnum.MINILIBX)
         wall_color = palette.get(ColorType.WALL)
     """
     name: MazeThemeEnum
-    palettes: Mapping[MazeRendererEnum, MazeThemePalette]# este mapping puede fallar en el menu a la hora de modificarlo
+    palettes: Mapping[AppRendererEnum, MazeThemePalette]# este mapping puede fallar en el menu a la hora de modificarlo
 
-    def get_palette(self, renderer: MazeRendererEnum) -> MazeThemePalette:
+    def get_palette(self, renderer: AppRendererEnum) -> MazeThemePalette:
         return self.palettes[renderer]
 
     @classmethod
@@ -105,10 +105,10 @@ class MazeTheme:
         return cls(
             name=name,
             palettes=MappingProxyType({
-                MazeRendererEnum.MINILIBX: MazeThemePalette(
+                AppRendererEnum.MINILIBX: MazeThemePalette(
                     name=name.value, **minilibx
                 ),
-                MazeRendererEnum.TERMINAL: MazeThemePalette(
+                AppRendererEnum.TERMINAL: MazeThemePalette(
                     name=name.value, **terminal
                 )
             })
@@ -194,6 +194,6 @@ MAZE_THEMES: Final[dict[MazeThemeEnum, MazeTheme]] = MappingProxyType({
     and isinstance(theme, MazeTheme)
 })
 DEFAULT_MAZE_THEME: Final[MazeThemeEnum] = MazeThemeEnum.MIDNIGHT_CYBER
-MAZE_RENDERERS: Final[tuple[MazeRendererEnum, ...]] = tuple(MazeRendererEnum)
-DEFAULT_MAZE_RENDERER: Final[MazeRendererEnum] = MazeRendererEnum.TERMINAL
 RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer
+MAZE_RENDERERS: Final[tuple[AppRendererEnum, ...]] = tuple(AppRendererEnum)
+DEFAULT_MAZE_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL
