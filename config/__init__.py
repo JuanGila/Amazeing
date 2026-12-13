@@ -3,6 +3,7 @@ from .RendererConfig import (
     MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
 )
 from .MazeConfig import (
+    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
     DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
     MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
 )
@@ -21,6 +22,8 @@ __all__ = [
     "MazeAlgorithmSolv",
     "RESET",
     "MAZE_RENDERERS",
+    "MAZE_GEN_ALGORITHMS",
+    "MAZE_SOLV_ALGORITHMS",
     "DEFAULT_MAZE_RENDERER",
     "DEFAULT_ALGORITHM_GEN",
     "DEFAULT_ALGORITHM_SOLV"

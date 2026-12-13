@@ -140,23 +140,15 @@ class AppRenderer:
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._render_actions: _AppRendererActions = render_actions
-        self.set_maze_renderer()
-        self.set_menu_renderer()
-        self.set_maze_theme()
+        self.set_app_renderer_data()
 
-    def set_maze_renderer(self) -> None:
-        if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
-            self._maze_renderer: MazeRenderer = MazeTerminalRenderer()
-        if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
-            self._maze_renderer: MazeRenderer = MazeMinilibxRenderer()
-
-    def set_menu_renderer(self) -> None:
+    def set_app_renderer_data(self) -> None:
         if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
             self._menu_renderer: MenuRenderer = MenuTerminalRenderer()
+            self._maze_renderer: MazeRenderer = MazeTerminalRenderer()
         if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
             self._menu_renderer: MenuRenderer = MenuMinilibxRenderer()
-
-    def set_maze_theme(self) -> None:
+            self._maze_renderer: MazeRenderer = MazeMinilibxRenderer()
         self._maze_theme: MazeTheme = MAZE_THEMES.get(
             self._theme_config.maze_theme
         )
@@ -165,11 +157,9 @@ class AppRenderer:
         self, new_theme_config: ThemeConfig,
         new_render_config: RendererConfig
     ) -> None:
-        # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
-        # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
         self._theme_config = new_theme_config
         self._render_config = new_render_config
-        self.set_maze_theme()
+        self.set_app_renderer_data()
         # revisar que hacer despues, ya que el maze y menu renderer tendran que ser notificados del cambio tambien(creo).
 
     # FUNCIONES RELATIVAS AL APP-RENDERER
@@ -186,10 +176,10 @@ class AppRenderer:
     def read_text(self) -> None:
         pass#INCORRECTO. AQUI INTERVIENE EL MENU, YA QUE LO QUE ESCRIBIMOS SON LOS TEXTOS RELACIONADOS CON LAS OPCIONES ELEGIDAS DEL PROPIO MENU UNICAMENTE.
 
-    # FUNCIONES RELATIVAS AL MENU
+    # FUNCIONES RELATIVAS AL MENU-RENDERER
     def render_menu(self):
         self._menu_renderer.render_menu()
 
-    # FUNCIONES RELATIVAS AL MAZE
+    # FUNCIONES RELATIVAS AL MAZE-RENDERER
     def render_maze(self):
         self._maze_renderer.render_maze()

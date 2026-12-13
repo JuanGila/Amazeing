@@ -3,7 +3,7 @@ from enum import StrEnum
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Mapping, TypedDict
-from config import MazeThemeEnum
+from config import MazeThemeEnum, AppRendererEnum
 
 
 class ColorType(StrEnum):

@@ -5,11 +5,12 @@ from typing import (
 )
 import curses
 from abc import ABC, abstractmethod
+from controllers import MENU_OPTIONS
 
 
 # Esto se conecta con AppRenderer.
 class _MenuRendererActions(Protocol):
-    def a():
+    def ejemplo_funcion_definida_en_app_renderer():
         ...
 
 

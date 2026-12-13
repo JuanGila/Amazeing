@@ -1,8 +1,12 @@
 from __future__ import annotations
-from config import AppConfig
+from typing import Final
 from themes import MAZE_THEMES
 from renderers import AppRenderer
 from controllers import MenuController, MazeController
+from config import (
+    AppConfig, MAZE_RENDERERS,
+    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
+)
 
 
 class AppController:
@@ -69,13 +73,12 @@ class AppController:
         return choice.isdigit() and 0 <= int(choice) < len(options)
 
     def select_app_theme(self) -> None:
-        """ OK-VALIDAR 
-        CUIDADO, CADA VEZ QUE SE CAMBIA EL THEME HAY QUE EJECUTAR display_maze() con el nuevo tema y visualizarlo creo(con la opcion display-maze).
-        """
+        """ OK-VALIDAR """
         self._app_renderer.render_message("Selecting the theme ...")
         maze_themes: list[str] = MAZE_THEMES.keys()
+        selected_theme: str = self._app_config.maze_theme
         self._app_renderer.render_message(
-            f"Selected theme: {self._app_config.maze_theme}"
+            f"Selected theme: {selected_theme}"
         )
         self._app_renderer.render_message("Available Maze Themes:")
         for index, theme in enumerate(maze_themes):
@@ -85,19 +88,22 @@ class AppController:
             self._app_renderer.render_message("Invalid choice. Please try again.")
             choice: str = input("Select a theme: ").strip()
         self._app_config.maze_theme = maze_themes[int(choice)]
+        new_selected_theme: str = self._app_config.maze_theme
         self._app_renderer.render_message(
-            f"Selected theme: {self._app_config.maze_theme}"
+            f"Selected theme: {new_selected_theme}"
         )
-        self._notify_app_renderer_config_change()
         # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU THEME.
-        #self._app_renderer.render_app()
+        if selected_theme is not new_selected_theme:
+            self._notify_app_renderer_config_change()
+            self._app_renderer.render_app()#solo afectaria al maze, no al menu pero cree que hay que renderizar todo de nuevo, el maze y luego el menu(como un pack)
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
         self._app_renderer.render_message("Selecting the renderer ...")
         maze_renderers: list[str] = MAZE_RENDERERS.keys()
+        selected_renderer = self._app_config.app_renderer
         self._app_renderer.render_message(
-            f"Selected renderer: {self._app_config.maze_renderer_type}"
+            f"Selected renderer: {selected_renderer}"
         )
         self._app_renderer.render_message("Available Maze Renderers:")
         for index, theme in enumerate(maze_renderers):
@@ -108,29 +114,32 @@ class AppController:
         while not self._check_valid_option(choice, maze_renderers):
             self._app_renderer.render_message("Invalid choice. Please try again.")
             choice = input("Select a renderer: ").strip()
-        self._app_config.maze_renderer_type = maze_renderers[int(choice)]
+        self._app_config.app_renderer = maze_renderers[int(choice)]
+        new_selected_renderer = self._app_config.app_renderer
         self._app_renderer.render_message(
-            f"Selected renderer: {self._app_config.maze_renderer_type}"
+            f"Selected renderer: {self._app_config.app_renderer}"
         )
-        self._notify_app_renderer_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+        if selected_renderer is not new_selected_renderer:
+            self._notify_app_renderer_config_change()
+            # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+            self._app_renderer.render_app()#solo afectaria al maze, no al menu pero cree que hay que renderizar todo de nuevo, el maze y luego el menu(como un pack)
 
     def select_maze_gen_algorithm(self) -> None:
         """ OK-VALIDAR """
         self._app_renderer.render_message("Selecting maze generation algorithm...")
-        maze_gen_algorithms: list[str] = MAZE_GEN_ALGORITHMS.keys()
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_gen}"
         )
         self._app_renderer.render_message("Available Maze Generation Algorithms:")
-        for index, algorithm in enumerate(maze_gen_algorithms):
+        for index, algorithm in enumerate(MAZE_GEN_ALGORITHMS):
             self._app_renderer.render_message(
                 f"{index}: {algorithm}"
             )
         choice = input("Select a generation algorithm: ").strip()
-        while not self._check_valid_option(choice, maze_gen_algorithms):
+        while not self._check_valid_option(choice, MAZE_GEN_ALGORITHMS):
             self._app_renderer.render_message("Invalid choice. Please try again.")
             choice = input("Select a generation algorithm: ").strip()
-        self._app_config.maze_algorithm_gen = maze_gen_algorithms[int(choice)]
+        self._app_config.maze_algorithm_gen = MAZE_GEN_ALGORITHMS[int(choice)]
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_gen}"
         )
@@ -139,20 +148,19 @@ class AppController:
     def select_maze_solv_algorithm(self) -> None:
         """ OK-VALIDAR """
         self._app_renderer.render_message("Selecting maze solving algorithm...")
-        maze_solv_algorithms: list[str] = MAZE_SOLV_ALGORITHMS.keys()
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_solv}"
         )
         self._app_renderer.render_message("Available Maze Solving Algorithms:")
-        for index, algorithm in enumerate(maze_solv_algorithms):
+        for index, algorithm in enumerate(MAZE_SOLV_ALGORITHMS):
             self._app_renderer.render_message(
                 f"{index}: {algorithm}"
             )
         choice = input("Select a solving algorithm: ").strip()
-        while not self._check_valid_option(choice, maze_solv_algorithms):
+        while not self._check_valid_option(choice, MAZE_SOLV_ALGORITHMS):
             self._app_renderer.render_message("Invalid choice. Please try again.")
             choice = input("Select a solving algorithm: ").strip()
-        self._app_config.maze_algorithm_solv = maze_solv_algorithms[int(choice)]
+        self._app_config.maze_algorithm_solv = MAZE_SOLV_ALGORITHMS[int(choice)]
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_solv}"
         )

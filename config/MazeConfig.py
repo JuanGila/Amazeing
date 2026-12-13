@@ -19,10 +19,15 @@ class MazeAlgorithmSolv(StrEnum):
 DEFAULT_ALGORITHM_GEN: Final[
     MazeAlgorithmGen
 ] = MazeAlgorithmGen.BFS_ALGORITHM
+MAZE_GEN_ALGORITHMS: Final[tuple[str, ...]] = tuple(
+    algorithm.value for algorithm in MazeAlgorithmGen
+)
 DEFAULT_ALGORITHM_SOLV: Final[
     MazeAlgorithmSolv
 ] = MazeAlgorithmSolv.A_STAR_ALGORITHM
-
+MAZE_SOLV_ALGORITHMS: Final[tuple[str, ...]] = tuple(
+    algorithm.value for algorithm in MazeAlgorithmSolv
+)
 
 class MazeConfig(BaseModel):
     maze_width: int
