@@ -1,10 +1,10 @@
 from __future__ import annotations
-import curses
-from abc import ABC, abstractmethod
 from typing import (
     Any, Callable,
     TextIO, Protocol
 )
+import curses
+from abc import ABC, abstractmethod
 
 
 # Esto se conecta con AppRenderer.
@@ -18,6 +18,7 @@ class MenuRenderer(ABC):
     @abstractmethod
     def initialize(self) -> None:
         pass
+
     @abstractmethod
     def close(self) -> None:
         pass
@@ -31,7 +32,7 @@ class MenuRenderer(ABC):
         pass
 
     @abstractmethod
-    def show_message(self, message: str) -> None:
+    def render_message(self, message: str) -> None:
         pass
 
 

@@ -9,23 +9,14 @@ from pydantic import (
     BaseModel, Field, ConfigDict,
     model_validator, ValidationError
 )
-from themes import (
-    MazeThemeEnum, MazeRendererEnum,
-    MAZE_THEMES, DEFAULT_MAZE_THEME,
-    MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
+from . import (
+    ThemeConfig, MazeThemeEnum,
+    RendererConfig, AppRendererEnum,
+    MAZE_RENDERERS, DEFAULT_MAZE_RENDERER,
+    DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
+    MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
 )
-
-
-class MazeAlgorithmGen(StrEnum):
-    DFS_ALGORITHM = "dfs"
-    HUNT_AND_KILL_ALGORITHM = "hunt_and_kill"
-    #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
-
-
-class MazeAlgorithmSolv(StrEnum):
-    BFS_ALGORITHM = "bfs"
-    A_STAR_ALGORITHM = "a_star"
-    #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+from themes import MAZE_THEMES, DEFAULT_MAZE_THEME
 
 
 class _AppMandatoryConfigKeys(StrEnum):
@@ -54,16 +45,10 @@ OPTIONAL_KEYS: Final[tuple[str, ...]] = (
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
 )
-DEFAULT_ALGORITHM_GEN: Final[
-    MazeAlgorithmGen
-] = MazeAlgorithmGen.BFS_ALGORITHM
-DEFAULT_ALGORITHM_SOLV: Final[
-    MazeAlgorithmSolv
-] = MazeAlgorithmSolv.A_STAR_ALGORITHM
 
 
 class ConfigError(ValueError):
-    """Raisen when the app-config can´t be created by AppconfigParser"""
+    """Raisen when the app-config can´t be created by AppconfigParser."""
     @override
     def __str__(self) -> str:
         if not self.args:
@@ -246,23 +231,6 @@ class _AppConfigParser:
         return config_data
 
 
-class MazeConfig(BaseModel):
-    maze_width: int
-    maze_height: int
-    maze_entry: tuple[int, int]
-    maze_exit: tuple[int, int]
-    perfect: bool
-    output_file: str
-    maze_seed: int
-    maze_algorithm_gen: MazeAlgorithmGen
-    maze_algorithm_solv: MazeAlgorithmSolv
-
-
-class RendererConfig(BaseModel):
-    maze_theme: MazeThemeEnum
-    app_renderer: MazeRendererEnum
-
-
 class AppConfig(BaseModel):
     """ Config class for maze generation and rendering.
     This class uses Pydantic for data validation and type checking.
@@ -328,7 +296,7 @@ class AppConfig(BaseModel):
         default=DEFAULT_MAZE_THEME,
         description="Theme used for maze rendering."
     )
-    app_renderer: MazeRendererEnum = Field(
+    app_renderer: AppRendererEnum = Field(
         default=DEFAULT_MAZE_RENDERER,
         description="Renderer used for maze rendering."
     )
@@ -402,6 +370,11 @@ class AppConfig(BaseModel):
     def get_renderer_config(self) -> RendererConfig:
         return RendererConfig(
             **self.model_dump(include=set(RendererConfig.model_fields))
+        )
+
+    def get_theme_config(self) -> ThemeConfig:
+        return ThemeConfig(
+            **self.model_dump(include=set(ThemeConfig.model_fields))
         )
 
     def __str__(self):

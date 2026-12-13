@@ -1,9 +1,6 @@
 from __future__ import annotations
-from themes import (
-    MAZE_THEMES, MAZE_RENDERERS,
-    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
-)
 from config import AppConfig
+from themes import MAZE_THEMES
 from renderers import AppRenderer
 from controllers import MenuController, MazeController
 
@@ -16,7 +13,9 @@ class AppController:
             self._app_config.get_maze_config()
         )
         self._app_renderer: AppRenderer = AppRenderer(
-            self._app_config.get_renderer_config()
+            self._app_config.get_renderer_config(),
+            self._app_config.get_theme_config(),
+            render_actions=self
         )
 
     # FUNCIONES RELATIVAS A APP-CONTROLLER
@@ -34,6 +33,7 @@ class AppController:
 
     def _notify_app_renderer_config_change(self) -> None:
         self._app_renderer.on_config_changed(
+            self._app_config.get_theme_config(),
             self._app_config.get_renderer_config()
         )
 
@@ -54,10 +54,9 @@ class AppController:
         # self._maze_controller.generate_maze_solution()
 
     def select_maze_wall_color(self) -> None:
-        # Implement the logic to select maze wall color.
         # MazeController
-        self._app_renderer.render_message("Selecting maze wall color...")
-        # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU COLOR
+        self._app_renderer.render_message("Selecting maze wall color ...")
+        # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO PARTE DE SU COLOR/THEME
         self._notify_app_config_change()
 
     def select_42_pattern_colour(self) -> None:
@@ -81,16 +80,17 @@ class AppController:
         self._app_renderer.render_message("Available Maze Themes:")
         for index, theme in enumerate(maze_themes):
             self._app_renderer.render_message(f"{index}: {theme}")
-        choice = input("Select a theme: ").strip()
+        choice: str = input("Select a theme: ").strip()
         while not self._check_valid_option(choice, maze_themes):
             self._app_renderer.render_message("Invalid choice. Please try again.")
-            choice = input("Select a theme: ").strip()
+            choice: str = input("Select a theme: ").strip()
         self._app_config.maze_theme = maze_themes[int(choice)]
         self._app_renderer.render_message(
             f"Selected theme: {self._app_config.maze_theme}"
         )
         self._notify_app_renderer_config_change()
         # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU THEME.
+        #self._app_renderer.render_app()
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
@@ -158,7 +158,7 @@ class AppController:
         )
         self._notify_app_maze_config_change()
 
-    def set_entry_point(self) -> None:
+    def select_entry_point(self) -> None:
         """ OK-VALIDAR """
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE ENTRADA EN WALLS CERRADOS
@@ -180,7 +180,7 @@ class AppController:
         self._app_config.maze_entry = (x, y)
         self._notify_app_maze_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
 
-    def set_exit_point(self) -> None:
+    def select_exit_point(self) -> None:
         """ OK-VALIDAR """
         self._app_renderer.render_message("Setting exit point...")
         x, y = input(
@@ -203,12 +203,12 @@ class AppController:
         """
 
     def show_shortest_path(self) -> None:
-        # MazeRenderer
+        # MazeRenderer(pintara el color del tipo seed preestablecido)
         self._app_renderer.render_message("Showing the shortest path ...")
         # Implement the logic to show the shortest path from entry to exit
 
     def hide_shortest_path(self) -> None:
-        # MazeRenderer
+        # MazeRenderer(pintara el color del tipo background)
         self._app_renderer.render_message("Hiding the shortest path ...")
         # Implement the logic to hide the shortest path from entry to exit
 

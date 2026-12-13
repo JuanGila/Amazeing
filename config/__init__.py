@@ -1,13 +1,29 @@
-from .AppConfig import (
-    AppConfig, ConfigError,
-    MazeConfig, RendererConfig
+from .RendererConfig import (
+    RendererConfig, AppRendererEnum, RESET,
+    MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
 )
+from .MazeConfig import (
+    DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
+    MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
+)
+from .AppConfig import AppConfig, ConfigError
+from .ThemeConfig import ThemeConfig, MazeThemeEnum
 
 __all__ = [
     "AppConfig",
     "ConfigError",
     "MazeConfig",
-    "RendererConfig"
+    "ThemeConfig",
+    "MazeThemeEnum",
+    "RendererConfig",
+    "AppRendererEnum",
+    "MazeAlgorithmGen",
+    "MazeAlgorithmSolv",
+    "RESET",
+    "MAZE_RENDERERS",
+    "DEFAULT_MAZE_RENDERER",
+    "DEFAULT_ALGORITHM_GEN",
+    "DEFAULT_ALGORITHM_SOLV"
 ]
 __version__ = "1.0.0"
 __author__ = ("jgilaber", "pvivas-f")

@@ -3,22 +3,7 @@ from enum import StrEnum
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Mapping, TypedDict
-
-
-class MazeThemeEnum(StrEnum):
-    """List of available maze themes."""
-    MIDNIGHT_CYBER = "midnight"
-    OBSIDIAN_NEON = "obsidian"
-    ARCTIC_42 = "arctic"
-    SOLAR_POP = "solar"
-    OCEAN_42 = "ocean"
-    SYNTHWAVE_42 = "synthwave"
-
-
-class AppRendererEnum(StrEnum):
-    """List of available maze renderers."""
-    TERMINAL = "terminal"
-    MINILIBX = "minilibx"
+from config import MazeThemeEnum
 
 
 class ColorType(StrEnum):
@@ -194,6 +179,3 @@ MAZE_THEMES: Final[dict[MazeThemeEnum, MazeTheme]] = MappingProxyType({
     and isinstance(theme, MazeTheme)
 })
 DEFAULT_MAZE_THEME: Final[MazeThemeEnum] = MazeThemeEnum.MIDNIGHT_CYBER
-RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer
-MAZE_RENDERERS: Final[tuple[AppRendererEnum, ...]] = tuple(AppRendererEnum)
-DEFAULT_MAZE_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL

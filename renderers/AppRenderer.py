@@ -114,13 +114,19 @@ from typing import (
     Any, Callable,
     TextIO, Protocol
 )
-from config import RendererConfig
-from themes import MazeTheme, MAZE_THEMES
 from . import MazeRenderer, MenuRenderer
+from themes import MazeTheme, MAZE_THEMES
+from renderers import (
+    MenuTerminalRenderer, MenuMinilibxRenderer,
+    MazeTerminalRenderer, MazeMinilibxRenderer,
+)
+from config import (
+    AppRendererEnum, RendererConfig, ThemeConfig
+)
 
 # Esto se conecta con AppController.
 class _AppRendererActions(Protocol):
-    def ejemplo():
+    def ejemplo_funcion_definida_en_app_controller():
         ...
 
 
@@ -128,25 +134,40 @@ class AppRenderer:
     """Renderer of the Applicacion."""
     def __init__(
         self, render_config: RendererConfig,
+        theme_config: ThemeConfig,
         render_actions: _AppRendererActions,
     ):
+        self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._render_actions: _AppRendererActions = render_actions
-        self._maze_renderer: MazeRenderer = MazeRenderer(
-            render_config.maze_renderer_type
-        )
-        self._menu_renderer: MenuRenderer = MenuRenderer(
-            render_config.maze_renderer_type
-        )
+        self.set_maze_renderer()
+        self.set_menu_renderer()
         self.set_maze_theme()
+
+    def set_maze_renderer(self) -> None:
+        if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
+            self._maze_renderer: MazeRenderer = MazeTerminalRenderer()
+        if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
+            self._maze_renderer: MazeRenderer = MazeMinilibxRenderer()
+
+    def set_menu_renderer(self) -> None:
+        if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
+            self._menu_renderer: MenuRenderer = MenuTerminalRenderer()
+        if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
+            self._menu_renderer: MenuRenderer = MenuMinilibxRenderer()
 
     def set_maze_theme(self) -> None:
         self._maze_theme: MazeTheme = MAZE_THEMES.get(
-            self._render_config.maze_theme
+            self._theme_config.maze_theme
         )
-    def on_config_changed(self, new_render_config: RendererConfig) -> None:
+
+    def on_config_changed(
+        self, new_theme_config: ThemeConfig,
+        new_render_config: RendererConfig
+    ) -> None:
         # FUNCION QUE SE EJECUTARA DESDE APP-CONTROLLER PARA NOTIFICAR QUE LA CONFIG HA CAMBIADO Y EL RENDERIZADO TAMBIEN(para el caso donde se cambia el theme/renderer)
         # ES PSOIBLE QUE SEA NECESARIO PASAR POR PARAMETRO LA ANTIGUA CONFIG, PARA IDENTIFICAR SI EL RENDERER HA CAMBIADO O NO POR EJEMPLO(al igual que con el theme)
+        self._theme_config = new_theme_config
         self._render_config = new_render_config
         self.set_maze_theme()
         # revisar que hacer despues, ya que el maze y menu renderer tendran que ser notificados del cambio tambien(creo).
@@ -162,6 +183,8 @@ class AppRenderer:
         """Renderiza un mensaje en la interfaz.
         SE NECESITA SABER QUE RENDERER USA LA APLICACION(definido en render_config) -> ESTO SE HACE COMPRUEBA A LA HORA DE INICIALIZAR ESTA CLASE"""
         self._menu_renderer.render_message(message_to_render)
+    def read_text(self) -> None:
+        pass#INCORRECTO. AQUI INTERVIENE EL MENU, YA QUE LO QUE ESCRIBIMOS SON LOS TEXTOS RELACIONADOS CON LAS OPCIONES ELEGIDAS DEL PROPIO MENU UNICAMENTE.
 
     # FUNCIONES RELATIVAS AL MENU
     def render_menu(self):
