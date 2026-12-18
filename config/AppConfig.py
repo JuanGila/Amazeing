@@ -13,6 +13,7 @@ from . import (
     ThemeConfig, MazeThemeEnum,
     RendererConfig, AppRendererEnum,
     MAZE_RENDERERS, DEFAULT_MAZE_RENDERER,
+    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
     DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
     MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
 )
@@ -48,7 +49,7 @@ KNOWN_KEYS: Final[frozenset[str]] = frozenset(
 
 
 class ConfigError(ValueError):
-    """Raisen when the app-config can´t be created by AppconfigParser."""
+    """Raised when the app-config cannot be created by _AppConfigParser."""
     @override
     def __str__(self) -> str:
         if not self.args:
@@ -61,14 +62,15 @@ class _AppConfigParser:
         self.text_to_parse: str = text_to_parse
 
     def _strip_comment(self, raw_line: str) -> str:
-        """Elimina comentarios completos o al final de una línea."""
+        """Elimina comentarios completos o al final de una línea.
+        Erase full comments or at the final of a line."""
         line = raw_line.strip()
         if not line or line.startswith("#"):
             return ""
         return line.split("#", 1)[0].strip()
 
     def _parse_int(self, name: str, raw: str) -> int:
-        """Convierte un valor en entero con un error claro."""
+        """Casts a string value to an integer with a clear error message."""
         try:
             return int(raw)
         except ValueError as error:
@@ -119,7 +121,8 @@ class _AppConfigParser:
     def _parse_choice(
         self, name: str, raw: str, allowed: tuple[str, ...]
     ) -> str:
-        """Normaliza y valida un valor de una lista cerrada."""
+        """Normaliza y valida un valor de una lista cerrada.
+        Normalize and validates a value of a list."""
         value = raw.strip().lower()
         if value not in allowed:
             options = ", ".join(allowed)
@@ -128,24 +131,26 @@ class _AppConfigParser:
             )
         return value
 
-    def _parse_config_values(self, text: str) -> dict[str, str]:
+    def _parse_config_values(self) -> dict[str, str]:
         """Extrae las claves y valores del contenido del fichero."""
         config_values: dict[str, str] = {}
-        for number, raw_line in enumerate(text.splitlines(), start=1):
+        for number, raw_line in enumerate(
+            self.text_to_parse.splitlines(), start=1
+        ):
             line = self._strip_comment(raw_line)
             if not line:
                 continue
             if line.count("=") == 0:
                 raise ConfigError(
                     f"Error at line {number}: falta el carácter '=' "
-                    "(el formato debe ser KEY=VALUE)."
+                    "(the format has to be KEY=VALUE)."
                 )
             if line.count("=") > 1:
                 raise ConfigError(
                     f"Error at line {number}: There must be one '=' per line."
                 )
             raw_key, raw_value = line.split("=", 1)
-            key = raw_key.strip().upper()
+            key = raw_key.strip()
             value = raw_value.strip()
             if not key:
                 raise ConfigError(
@@ -174,28 +179,20 @@ class _AppConfigParser:
         """Construye la configuración tipada a partir de los valores."""
         config_values: dict[
             str, Any
-        ] = self._parse_config_values(self.text_to_parse)
-        missing = [
+        ] = self._parse_config_values()
+        missing_keys = [
             key for key in MANDATORY_KEYS if key not in config_values
         ]
-        if missing:
+        if missing_keys:
             raise ConfigError(
-                f"Faltan claves obligatorias: {", ".join(missing)}."
+                f"Mandatory keys are missing: {", ".join(missing_keys)}."
             )
         width = self._parse_positive_int("WIDTH", config_values["WIDTH"])
         height = self._parse_positive_int("HEIGHT", config_values["HEIGHT"])
         entry = self._parse_coordinates("ENTRY", config_values["ENTRY"])
-        exit_position = self._parse_coordinates("EXIT", config_values["EXIT"])
-        for name, position in (("ENTRY", entry), ("EXIT", exit_position)):
-            x, y = position
-            if not (0 <= x < width and 0 <= y < height):
-                raise ConfigError(
-                    f"{name} ({x},{y}) está fuera del laberinto "
-                    f"de {width}x{height}."
-                )
-        if entry == exit_position:
-            raise ConfigError("ENTRY y EXIT deben ocupar celdas distintas.")
+        exit = self._parse_coordinates("EXIT", config_values["EXIT"])
         perfect = self._parse_bool("PERFECT", config_values["PERFECT"])
+        # REVISAR SI LA SEED PUEDE SER OTRA DISTINTA A 42 Y SI HACER OTRA DISTINTA(O CUALQIER SEED DE 2 DIFRAS) PUEDE CONSIDERARSE COMO BONUS
         maze_seed = self._parse_int(
             "SEED", config_values["SEED"]
             if "SEED" in config_values else 42
@@ -203,12 +200,12 @@ class _AppConfigParser:
         algorithm_gen = self._parse_choice(
             "ALGORITHM_GEN",
             config_values.get("ALGORITHM_GEN", DEFAULT_ALGORITHM_GEN),
-            tuple(item.value for item in MazeAlgorithmGen),
+            MAZE_GEN_ALGORITHMS,
         )
         algorithm_solv = self._parse_choice(
             "ALGORITHM_SOLV",
             config_values.get("ALGORITHM_SOLV", DEFAULT_ALGORITHM_SOLV),
-            tuple(item.value for item in MazeAlgorithmSolv)
+            MAZE_SOLV_ALGORITHMS
         )
         theme = self._parse_choice(
             "THEME",
@@ -222,7 +219,7 @@ class _AppConfigParser:
         )
         config_data = {
             "maze_width": width, "maze_height": height,
-            "maze_entry": entry, "maze_exit": exit_position,
+            "maze_entry": entry, "maze_exit": exit,
             "output_file": config_values["OUTPUT_FILE"],
             "perfect": perfect, "maze_algorithm_gen": algorithm_gen,
             "maze_seed": maze_seed, "maze_algorithm_solv": algorithm_solv,
@@ -263,8 +260,8 @@ class AppConfig(BaseModel):
     """
     model_config = ConfigDict(
         extra="forbid",
-        validate_assignment=True,
         validate_default=True,
+        validate_assignment=True,
         str_strip_whitespace=True,
     )
     maze_width: int = Field(gt=0, description="Width of the maze")
@@ -294,7 +291,7 @@ class AppConfig(BaseModel):
     )
     maze_theme: MazeThemeEnum = Field(
         default=DEFAULT_MAZE_THEME,
-        description="Theme used for maze rendering."
+        description="Theme used for maze renderer."
     )
     app_renderer: AppRendererEnum = Field(
         default=DEFAULT_MAZE_RENDERER,

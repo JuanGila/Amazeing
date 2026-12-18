@@ -45,6 +45,9 @@ class AppController:
         self._notify_app_maze_config_change()
         self._notify_app_renderer_config_change()
 
+    def exec_menu_choice_handler(self, user_choice: int) -> None:
+        self._menu_controller.handle_choice(MENU_OPTIONS[user_choice])
+
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
     def display_maze(self) -> None:
         # MazeRenderer

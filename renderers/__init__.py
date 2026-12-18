@@ -1,4 +1,3 @@
-from .AppRenderer import AppRenderer
 from .MazeRenderers import (
     MazeRenderer,
     MazeTerminalRenderer,
@@ -9,6 +8,7 @@ from .MenuRenderers import (
     MenuTerminalRenderer,
     MenuMinilibxRenderer
 )
+from .AppRenderer import AppRenderer
 
 __all__ = [
     "AppRenderer",
