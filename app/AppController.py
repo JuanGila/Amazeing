@@ -2,11 +2,11 @@ from __future__ import annotations
 from typing import Final
 from themes import MAZE_THEMES
 from renderers import AppRenderer
-from controllers import MenuController, MazeController
 from config import (
     AppConfig, MAZE_RENDERERS,
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
 )
+from controllers import MenuController, MazeController, MENU_OPTIONS
 
 
 class AppController:

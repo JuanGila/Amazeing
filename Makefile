@@ -1,3 +1,4 @@
+## TERMINAL VARS
 ESC				:= $(shell printf '\033')
 RESET			:= $(ESC)[0m
 BOLD			:= $(ESC)[1m
@@ -20,7 +21,8 @@ CONFIG 			= @printf '$(MAGENTA)[CONFIG]$(RESET) %s\n' "$(1)"
 CLEAN 			= @printf '$(YELLOW)[CLEAN]$(RESET) %s\n' "$(1)"
 BUILD 			= @printf '$(CYAN)[BUILD]$(RESET) %s\n' "$(1)"
 MUTED 			= @printf '$(DIM)$(WHITE)%s$(RESET)\n' "$(1)"
-SECTION 		= @printf '\n$(BOLD)$(MAGENTA)━━━ %s ━━━$(RESET)\n' "$(1)"
+SECTION			= @printf '\n$(BOLD)$(MAGENTA)=== %s ===$(RESET)\n' "$(1)"
+SECTION2 		= @printf '\n$(BOLD)$(MAGENTA)━━━ %s ━━━$(RESET)\n' "$(1)"
 # Progress
 PROGRESS = @printf '$(CYAN)[%s/%s]$(RESET) %s\n' "$(1)" "$(2)" "$(3)"
 # Successful operation
@@ -28,16 +30,17 @@ OK = @printf '$(GREEN)✔ %s$(RESET)\n' "$(1)"
 # Failed operation
 FAIL = @printf '$(RED)✘ %s$(RESET)\n' "$(1)"
 
+## DIRECTORIES
 MAIN_DIR			:= ./
 MAZE_MAIN_DIR 		:= a_maze_ing.py
-MAZE_TEST_DIR		:= $(MAIN_DIR)tests
+TEST_DIR			:= $(MAIN_DIR)tests
 TEST_FILES			?=
-MAZE_CONFIG_DIR		:= $(MAIN_DIR)config
-MAZE_CONFIG_FILE	?= $(MAZE_CONFIG_DIR)/config.txt
+TEST_FLAGS			?= -q
+CONFIG_DIR			:= $(MAIN_DIR)config
+CONFIG_FILE			?= $(CONFIG_DIR)/config.txt
 DEPENDENCIES_DIR	:= $(MAIN_DIR)dependencies
 DEPENDENCIES_PIP	:= $(DEPENDENCIES_DIR)/requirements.txt
-
-VENV_DIR 			:= .venv
+VENV_DIR 			:= $(MAIN_DIR).venv
 ifeq ($(OS),Windows_NT)
 CMD_PYTHON 			:= python -m
 VENV_PYTHON_DIR 	:= $(VENV_DIR)/Scripts/python.exe
@@ -45,17 +48,18 @@ else
 CMD_PYTHON 			:= python3 -m
 VENV_PYTHON_DIR 	:= $(VENV_DIR)/bin/python
 endif
-VENV_PIP_DIR 		:= $(VENV_PYTHON_DIR) -m pip
 VENV_PIP_DIR		:= $(VENV_PYTHON_DIR) -m pip
 VENV_STAMP_DIR 		:= $(VENV_DIR)/.requirements-installed
-CMD_MYPY			:= $(VENV_PYTHON_DIR) -m mypy .
+
+## COMMANDS
+CMD_MYPY			:= $(VENV_PYTHON_DIR) -m mypy
 MYPY_FLAGS			:= --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-CMD_FLAKE8			:= $(VENV_PYTHON_DIR) -m flake8 .
+CMD_FLAKE8			:= $(VENV_PYTHON_DIR) -m flake8
 FLAKE8_FLAGS		:= --ignore=
 CMD_RM				:= rm -rf
 CMD_EXEC			:= -exec
 CMD_FIND			:= find . -type d -name
-PYTEST_FLAGS		?= -q
+LINT_TARGET			?= .
 
 ifeq ($(V),1)
 Q :=
@@ -63,7 +67,14 @@ else
 Q := @
 endif
 
-.PHONY: all re install run debug build clean fclean lint lint-strict test
+define CLEAN_TARGET
+	$(Q)if [ -n "$$($(CMD_FIND) '$(1)' -print -quit 2>/dev/null)" ]; then \
+		echo "Removing -> $(1) ..."; \
+		$(CMD_FIND) "$(1)" $(CMD_EXEC) $(CMD_RM) {} +; \
+	fi
+endef
+
+.PHONY: all re install run debug build clean fclean lint lint-strict test help
 
 all: lint test
 
@@ -89,60 +100,48 @@ install: $(VENV_STAMP_DIR)
 	# $(Q)$(VENV_PIP_DIR) install -e $(DEPENDENCIES_PIP)
 	$(call SUCCESS, Environment ready.)
 
-run: install# ejecuta -> .venv/bin/python a_maze_ing.py config.txt
+run: install
 	$(call SECTION, Runing App)
 	$(call INFO, Starting maze application ...)
-	$(call CONFIG, Configuration: $(MAZE_CONFIG_FILE)$(RESET))
-	$(Q)$(VENV_PYTHON_DIR) $(MAZE_MAIN_DIR) $(MAZE_CONFIG_FILE)
+	$(call CONFIG, Configuration: $(CONFIG_FILE)$(RESET))
+	$(Q)$(VENV_PYTHON_DIR) $(MAZE_MAIN_DIR) $(CONFIG_FILE)
 
-debug: install# ejecuta -> .venv/bin/python -m pdb a_maze_ing.py config.txt
+debug: install# ANTERIORMENTE -> $(Q)$(VENV_PYTHON_DIR) -m pdb $(MAZE_MAIN_DIR) $(CONFIG_FILE)
 	$(call SECTION, Debugging App)
 	$(call INFO, Starting debugger ...)
-	$(call CONFIG, Configuration: $(MAZE_CONFIG_FILE)$(RESET))
-	$(Q)$(VENV_PYTHON_DIR) -m pdb $(MAZE_MAIN_DIR) $(MAZE_CONFIG_FILE)
+	$(call CONFIG, Configuration: $(CONFIG_FILE)$(RESET))
+	$(Q)$(VENV_PYTHON_DIR) pdb $(MAZE_MAIN_DIR) $(CONFIG_FILE)
 
 build: install
 	$(call SECTION, Building App)
 	$(call BUILD, Building project distribution ...)
 	$(Q)$(VENV_PYTHON_DIR) -m build --outdir .
 	$(call SUCCESS, Build completed successfully.)
-# Dentro de un Makefile necesitas $$ para que $ llegue al shell porque $( ...) sin escapar lo intenta interpretar make, no Bash.
+
 clean:
 	$(Q)echo ""
 	$(call SECTION, Cleaning)
 	$(call CLEAN, Cleaning project ...)
-	$(call MUTED, Removing build artifacts, caches and temporary files.)
-	@if [ -d "dist" ]; then \
+	$(call MUTED, Removing build artifacts/caches/temporary files ...)
+	$(call CLEAN_TARGET,*.egg-info)
+	$(call CLEAN_TARGET,__pycache__)
+	$(call CLEAN_TARGET,.mypy_cache)
+	$(call CLEAN_TARGET,.pytest_cache)
+	$(Q)if [ -d "dist" ]; then \
 		echo "Removing -> $(CMD_RM) dist/ ..."; \
-		$(Q)$(CMD_RM) dist/; \
+		$(CMD_RM) dist/; \
 	fi
-	@if [ -d "build" ]; then \
+	$(Q)if [ -d "build" ]; then \
 		echo "Removing -> $(CMD_RM) build/ ..."; \
-		$(Q)$(CMD_RM) build/; \
+		$(CMD_RM) build/; \
 	fi
-	@if [ -n "$$($(CMD_FIND) '*.egg-info' -print -quit 2>/dev/null)" ]; then \
-		echo "Removing -> $(CMD_FIND) *.egg-info $(CMD_EXEC) $(CMD_RM) {} +"; \
-		$(Q)$(CMD_FIND) "*.egg-info" $(Q)$(CMD_EXEC) $(Q)$(CMD_RM) {} +; \
-	fi
-	@if [ -n "$$($(CMD_FIND) '__pycache__' -print -quit 2>/dev/null)" ]; then \
-		echo "Removing -> __pycache__ ..."; \
-		$(Q)$(CMD_FIND) "__pycache__" $(Q)$(CMD_EXEC) $(Q)$(CMD_RM) {} +; \
-	fi
-	@if [ -n "$$($(CMD_FIND) '.mypy_cache' -print -quit 2>/dev/null)" ]; then \
-		echo "Removing -> .mypy_cache ..."; \
-		$(Q)$(CMD_FIND) ".mypy_cache" $(Q)$(CMD_EXEC) $(Q)$(CMD_RM) {} +; \
-	fi
-	@if [ -n "$$($(CMD_FIND) '.pytest_cache' -print -quit 2>/dev/null)" ]; then \
-		echo "Removing -> .pytest_cache ..."; \
-		$(Q)$(CMD_FIND) ".pytest_cache" $(Q)$(CMD_EXEC) $(Q)$(CMD_RM) {} +; \
-	fi
-	@if [ -n "$$($(CMD_FIND) 'mazegen-*.whl' -print -quit 2>/dev/null)" ]; then \
+	$(Q)if [ -n "$$($(CMD_FIND) 'mazegen-*.whl' -print -quit 2>/dev/null)" ]; then \
 		echo "Removing -> mazegen-*.whl ..."; \
-		$(Q)$(CMD_FIND) "mazegen-*.whl" $(Q)$(CMD_EXEC) $(Q)$(CMD_RM)
+		find . -type f -name "mazegen-*.whl" $(CMD_EXEC) rm -f {} +; \
 	fi
-	@if [ -n "$$($(CMD_FIND) 'mazegen-*.tar.gz' -print -quit 2>/dev/null)" ]; then \
+	$(Q)if [ -n "$$($(CMD_FIND) 'mazegen-*.tar.gz' -print -quit 2>/dev/null)" ]; then \
 		echo "Removing -> mazegen-*.tar.gz ..."; \
-		$(Q)$(CMD_FIND) "mazegen-*.tar.gz" $(Q)$(CMD_EXEC) $(Q)$(CMD_RM)
+		find . -type f -name "mazegen-*.tar.gz" $(CMD_EXEC) rm -f {} +; \
 	fi
 	$(call SUCCESS, Cleaning completed.)
 	$(Q)echo ""
@@ -150,19 +149,19 @@ clean:
 fclean: clean
 	$(call SECTION, Full Cleaning)
 	$(call CLEAN, Full project cleaning ...)
-	@if [ -d $(VENV_DIR) ]; then \
-		echo "Removing -> $(Q)$(VENV_DIR) ..."; \
-		$(Q)$(CMD_RM) $(Q)$(VENV_DIR); \
+	$(Q)if [ -d $(VENV_DIR) ]; then \
+		echo "Removing -> $(VENV_DIR) ..."; \
+		$(CMD_RM) $(VENV_DIR); \
 	fi
 	$(call SUCCESS, Full cleaning completed.)
 	$(Q)echo ""
 
 lint: install
-	$(call INFO, Running Flake8 ...)
-	$(Q)$(CMD_FLAKE8)
+	$(call INFO, Running Flake8 on $(LINT_TARGET) ...)
+	$(Q)$(CMD_FLAKE8) $(LINT_TARGET)
 	$(call SUCCESS, Flake8 completed.)
-	$(call INFO, Running MyPy ...)
-	$(Q)$(CMD_MYPY) $(MYPY_FLAGS)
+	$(call INFO, Running MyPy on $(LINT_TARGET) ...)
+	$(Q)$(CMD_MYPY) $(MYPY_FLAGS) $(LINT_TARGET)
 	$(call SUCCESS, MyPy completed.)
 	$(call SUCCESS, All lint checks passed.)
 
@@ -173,4 +172,14 @@ lint-strict: install
 	$(Q)$(CMD_MYPY) --strict
 	$(call SUCCESS, Strict lint checks passed.)
 
-re: fclean build lint test
+help:
+	@printf '$(BLUE)A-Maze-Ing$(RESET) - available targets\n\n'
+	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make install' 'Create .venv and install locked dependencies + MiniLibX'
+	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make build'   'Build MiniLibX wheel and mazegen distributions'
+	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make run'     'Run the app directly with .venv/bin/python'
+	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make debug'   'Run the app under pdb inside the virtualenv'
+	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make lint'    'Run flake8 and mypy from the virtualenv'
+	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make clean'   'Remove venvs, caches and all generated artifacts'
+	@printf '\nSet V=1 to echo the raw commands.\n'
+
+re: fclean build lint test # METEMOS run ¿? -> REVISAR LAS REGLAS all & re

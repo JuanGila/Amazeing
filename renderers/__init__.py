@@ -1,12 +1,12 @@
 from .MazeRenderers import (
     MazeRenderer,
+    MazeMinilibxRenderer,
     MazeTerminalRenderer,
-    MazeMinilibxRenderer
 )
 from .MenuRenderers import (
     MenuRenderer,
+    MenuMinilibxRenderer,
     MenuTerminalRenderer,
-    MenuMinilibxRenderer
 )
 from .AppRenderer import AppRenderer
 

@@ -18,7 +18,7 @@ class MazeAlgorithmSolv(StrEnum):
 
 DEFAULT_ALGORITHM_GEN: Final[
     MazeAlgorithmGen
-] = MazeAlgorithmGen.BFS_ALGORITHM
+] = MazeAlgorithmGen.DFS_ALGORITHM
 MAZE_GEN_ALGORITHMS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmGen
 )

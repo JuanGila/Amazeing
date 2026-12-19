@@ -13,14 +13,7 @@ from __future__ import annotations
 from enum import IntFlag
 from pathlib import Path
 from dataclasses import dataclass
-from typing import (
-    Iterable, Iterator,
-    override, TYPE_CHECKING
-)
-
-if TYPE_CHECKING:
-    from config import MazeConfig
-    from themes import MazeTheme
+from typing import Iterable, override
 
 ALL_WALLS: int = 0xF
 
@@ -166,15 +159,15 @@ class Maze:
 
     def __init__(
         self, maze_width: int, maze_height: int,
-        maze_exit: tuple[int, int] | None = None,
         maze_entry: tuple[int, int] | None = None,
+        maze_exit: tuple[int, int] | None = None,
         pattern_cells: Iterable[tuple[int, int]] | None = None,
     ) -> None:
         self.width: int = maze_width
         self.height: int = maze_height
         self.exit: tuple[int, int] = maze_exit
         self.entry: tuple[int, int] = maze_entry
-        self._pattern_cells: set[tuple[int, int]] = set(
+        self.pattern42_cells: set[tuple[int, int]] = set(
             pattern_cells or ()
         )
         self.grid: list[list[MazeCell]] = [
@@ -183,15 +176,15 @@ class Maze:
         ]
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()
-        for position in self._pattern_cells:
+        for position in self.pattern42_cells:
             self.get_cell(*position).walls = ALL_WALLS
 
 
     # -- Validación y patrón 42 OK-VALIDAR ---------------------------------------------
     @property
     def maze_pattern(self) -> set[tuple[int, int]]:
-        """Alias for :attr:`pattern_cells`."""
-        return self._pattern_cells
+        """Alias for :attr:`pattern42_cells`."""
+        return self.pattern42_cells
 
     def _validate_layout(self) -> None:
         for name, position in (
@@ -207,7 +200,7 @@ class Maze:
             raise MazeError(
                 "La entrada y la salida deben ocupar celdas distintas."
             )
-        for position in self._pattern_cells:
+        for position in self.pattern42_cells:
             x, y = position
             if not self.is_inside(x, y):
                 raise MazeError(
@@ -252,7 +245,7 @@ class Maze:
         neighbor_x = x + dx
         neighbor_y = y + dy
         is_inside = self.is_inside(neighbor_x, neighbor_y)
-        return neighbor_x, neighbor_y if is_inside else None
+        return (neighbor_x, neighbor_y) if is_inside else None
 
     # -- Paredes OK-VALIDAR -------------------------------------------------------------
     def open_wall(
@@ -275,10 +268,10 @@ class Maze:
         Raises:
             IndexError: If the source coordinates are outside the maze.
         """
-        if (x, y) in self._pattern_cells:
+        if (x, y) in self.pattern42_cells:
             return False
         neighbor = self.get_neighbor(x, y, direction)
-        if neighbor is None or neighbor in self._pattern_cells:
+        if neighbor is None or neighbor in self.pattern42_cells:
             return False
         self.get_cell(x, y).remove_wall(direction)
         neighbor_x, neighbor_y = neighbor

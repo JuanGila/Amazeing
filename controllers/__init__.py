@@ -1,9 +1,10 @@
-from .MenuController import MenuController
 from .MazeController import MazeController
+from .MenuController import MenuController, MENU_OPTIONS
 
 __all__ = [
     "MazeController",
-    "MenuController"
+    "MenuController",
+    "MENU_OPTIONS"
 ]
 __version__ = "1.0.0"
 __author__ = ("jgilaber", "pvivas-f")

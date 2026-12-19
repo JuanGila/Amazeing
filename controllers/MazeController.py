@@ -1,15 +1,9 @@
 from __future__ import annotations
 from pathlib import Path
-from mazegen import MazeGenerator
+
 from core import Maze as MazeModel, MazeError  # por si lo capturas fuera
-from config import MazeConfig #volver a normal
-from typing import Protocol, Any
-
-
-class MazeActions(Protocol):
-    def a(self) -> None:
-        ...
-
+from config import MazeConfig
+from mazegen import MazeGenerator
 
 class MazeController:
     """App-level maze: config + theme + generator + output."""
@@ -19,30 +13,6 @@ class MazeController:
         self.regenerations = 0
         self._generate()
         self.write_maze()
-
-    @staticmethod
-    def get_logo(height: int, width: int) -> list[tuple[int, int]] | None:
-        """Return the cells that draw the ``42`` logo, or ``None``.
-
-        Devuelve ``None`` si el laberinto es demasiado pequeño
-        (alto < 7 o ancho < 9). Ojo: el orden de argumentos es
-        ``(height, width)``.
-        """
-        if height < 7 or width < 9:
-            return None
-        middlex, middley = width // 2, height // 2
-        values: list[tuple[int, int]] = []
-        logo_positions = [
-            (-1, 0), (-2, 0), (-3, 0), (-3, -1), (-3, -2), (-1, 1), (-1, 2),
-            (1, 0), (2, 0), (3, 0), (3, -1), (3, -2), (2, -2), (1, -2),
-            (1, 1), (1, 2), (2, 2), (3, 2),
-        ]
-        for dx, dy in logo_positions:
-            x = middlex + dx
-            y = middley + dy
-            if 0 <= x < width and 0 <= y < height:
-                values.append((x, y))
-        return values
 
     def _generate(self) -> None:
         generator = self._build_generator(self._current_seed())
@@ -91,7 +61,7 @@ class MazeController:
     def _to_hex_grid(self) -> list[str]:
         return ["".join(c.to_hex() for c in row) for row in self._model.grid]
 
-    def _build_output(self) -> str:#OK
+    def _build_output(self) -> str:
         """Build the exact content of the output file.
 
         Formato: una fila hexadecimal por cada fila del laberinto, una
@@ -99,22 +69,21 @@ class MazeController:
         """
         ex, ey = self._model.entry
         xx, xy = self._model.exit
-        lines = [
-            *self._to_hex_grid(), "", f"{ex},{ey}",
-            f"{xx},{xy}", self._shortest_path
-        ]
+        lines = [*self._to_hex_grid(), "", f"{ex},{ey}", f"{xx},{xy}",
+                 self._shortest_path]
         return "\n".join(lines) + "\n"
 
-    def write_maze(self) -> Path:#OK
-        """ Write the maze to disk and return the final path.
-        
+    def write_maze(self) -> Path:
+        """Write the maze to disk and return the final path.
+
         Crea el directorio padre si no existe y usa ``\\n`` como fin de
         línea en todas las plataformas.
 
-        Args:
-            path: Ruta de destino. Por defecto ``self.output_file``.
+        Returns:
+            Ruta del fichero escrito (``output_file`` de la config).
+
         Raises:
-            MazeError: Si no hay ninguna ruta disponible.
+            OSError: Si no se puede crear o escribir el fichero.
         """
         path = Path(self._maze_config.output_file)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -123,6 +92,12 @@ class MazeController:
         return path
 
     def on_config_changed(self, maze_config: MazeConfig) -> None:
+        previous = (self._maze_config, self.regenerations)
         self._maze_config = maze_config
-        self._generate()
+        self.regenerations = 0
+        try:
+            self._generate()
+        except (MazeError, ValueError):
+            self._maze_config, self.regenerations = previous
+            raise
         self.write_maze()
