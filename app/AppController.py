@@ -1,10 +1,11 @@
 from __future__ import annotations
-from typing import Final
 from themes import MAZE_THEMES
-from renderers import AppRenderer
 from config import (
-    AppConfig, MAZE_RENDERERS,
-    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
+    AppConfig, AppRendererEnum, MAZE_RENDERERS,
+    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS, ConfigError
+)
+from renderers import (
+    AppRenderer, AppTerminalRenderer, AppMinilibxRenderer
 )
 from controllers import MenuController, MazeController, MENU_OPTIONS
 
@@ -16,11 +17,41 @@ class AppController:
         self._maze_controller: MazeController = MazeController(
             self._app_config.get_maze_config()
         )
-        self._app_renderer: AppRenderer = AppRenderer(
-            self._app_config.get_renderer_config(),
-            self._app_config.get_theme_config(),
-            render_actions=self
+        self._set_app_renderers()
+
+    def _set_app_renderers(self) -> None:
+        if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
+            self._app_renderer: AppRenderer = AppTerminalRenderer(
+                self._app_config.get_renderer_config(),
+                self._app_config.get_theme_config(),
+                render_actions=self
+            )
+        elif self._app_config.app_renderer is AppRendererEnum.MINILIBX:
+            self._app_renderer: AppRenderer = AppMinilibxRenderer(
+                self._app_config.get_renderer_config(),
+                self._app_config.get_theme_config(),
+                render_actions=self
+            )
+        else:
+            raise ConfigError(
+                "The given renderer on app-config is not implemented ..."
+            )
+
+    def _notify_app_config_change(self) -> None:
+        self._notify_app_maze_config_change()
+        self._notify_app_renderer_config_change()
+    def _notify_app_maze_config_change(self) -> None:
+        self._maze_controller.on_config_changed(
+            self._app_config.get_maze_config()
         )
+    def _notify_app_renderer_config_change(self) -> None:
+        self._app_renderer.on_config_changed(
+            self._app_config.get_theme_config(),
+            self._app_config.get_renderer_config()
+        )
+
+    def exec_menu_choice_handler(self, user_choice: int) -> None:
+        self._menu_controller.handle_choice(MENU_OPTIONS[user_choice])
 
     # FUNCIONES RELATIVAS A APP-CONTROLLER
     def run_app(self) -> None:
@@ -28,25 +59,10 @@ class AppController:
         # 1 -> Generas la solucion del maze
         # self._maze_controller.generate_maze_solution()
         # 2 -> Renderizas el maze y despues el menu
-        # self._app_renderer.render_app(self._app_config)
+        # def _select_app_runner/renderer() -> None:pass # Hecho para cualquier renderer
+            # curses.wrapper(self._app_renderer.render_app)
+        # 3 -> ¿ Se cierran aqui los recursos ?
 
-    def _notify_app_maze_config_change(self) -> None:
-        self._maze_controller.on_config_changed(
-            self._app_config.get_maze_config()
-        )
-
-    def _notify_app_renderer_config_change(self) -> None:
-        self._app_renderer.on_config_changed(
-            self._app_config.get_theme_config(),
-            self._app_config.get_renderer_config()
-        )
-
-    def _notify_app_config_change(self) -> None:
-        self._notify_app_maze_config_change()
-        self._notify_app_renderer_config_change()
-
-    def exec_menu_choice_handler(self, user_choice: int) -> None:
-        self._menu_controller.handle_choice(MENU_OPTIONS[user_choice])
 
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
     def display_maze(self) -> None:
@@ -96,7 +112,7 @@ class AppController:
             f"Selected theme: {new_selected_theme}"
         )
         # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU THEME.
-        if selected_theme is not new_selected_theme:
+        if new_selected_theme is not selected_theme:
             self._notify_app_renderer_config_change()
             self._app_renderer.render_app()#solo afectaria al maze, no al menu pero cree que hay que renderizar todo de nuevo, el maze y luego el menu(como un pack)
 

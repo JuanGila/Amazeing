@@ -1,9 +1,8 @@
 from __future__ import annotations
 from pathlib import Path
-
-from core import Maze as MazeModel, MazeError  # por si lo capturas fuera
 from config import MazeConfig
-from mazegen import MazeGenerator
+from generator import MazeGenerator
+from core import Maze as MazeModel, MazeError  # por si lo capturas fuera
 
 class MazeController:
     """App-level maze: config + theme + generator + output."""

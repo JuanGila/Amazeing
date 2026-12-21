@@ -7,13 +7,25 @@ from pydantic import BaseModel
 class MazeAlgorithmGen(StrEnum):
     DFS_ALGORITHM = "dfs"
     HUNT_AND_KILL_ALGORITHM = "hunt_and_kill"
-    #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+    # RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
 
 
 class MazeAlgorithmSolv(StrEnum):
     BFS_ALGORITHM = "bfs"
     A_STAR_ALGORITHM = "a_star"
-    #RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+    # RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+
+
+class MazeConfig(BaseModel):
+    maze_width: int
+    maze_height: int
+    maze_entry: tuple[int, int]
+    maze_exit: tuple[int, int]
+    perfect: bool
+    output_file: str
+    maze_seed: int
+    maze_algorithm_gen: MazeAlgorithmGen
+    maze_algorithm_solv: MazeAlgorithmSolv
 
 
 DEFAULT_ALGORITHM_GEN: Final[
@@ -28,14 +40,3 @@ DEFAULT_ALGORITHM_SOLV: Final[
 MAZE_SOLV_ALGORITHMS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmSolv
 )
-
-class MazeConfig(BaseModel):
-    maze_width: int
-    maze_height: int
-    maze_entry: tuple[int, int]
-    maze_exit: tuple[int, int]
-    perfect: bool
-    output_file: str
-    maze_seed: int
-    maze_algorithm_gen: MazeAlgorithmGen
-    maze_algorithm_solv: MazeAlgorithmSolv

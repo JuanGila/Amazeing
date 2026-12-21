@@ -11,24 +11,19 @@ from controllers import MENU_OPTIONS
 class MenuRenderer(ABC):
 
     @abstractmethod
-    def initialize(self) -> None:
+    def __init__(
+        self, menu_window: object,
+        menu_render_actions: _MenuRendererActions
+    ) -> None:
+        pass
+    @abstractmethod
+    def render_menu(self) -> None:
         pass
 
     @abstractmethod
     def close(self) -> None:
         pass
 
-    @abstractmethod
-    def render(self, state) -> None:
-        pass
-
-    @abstractmethod
-    def get_choice(self) -> str:
-        pass
-
-    @abstractmethod
-    def render_message(self, message: str) -> None:
-        pass
 
 
 # Esto se conecta con AppRenderer.
@@ -41,86 +36,49 @@ class MenuTerminalRenderer(MenuRenderer):
     def __init__(
         self, menu_window: curses.window,
         menu_render_actions: _MenuRendererActions
-    ):
-        self._selected_option = 0
-        self._menu_window = menu_window
+    ) -> None:
+        self._selected_option: int = 0
+        self._menu_window: curses.window = menu_window
         self._menu_render_actions: _MenuRendererActions = menu_render_actions
 
-    def render_claudia_para_menu(self):
-        self.window.erase()
-        self.window.box()
-        self.window.addstr(0, 2, " MENU ")
-        for i, option in enumerate(self.options):
-            if i == self.selected:
-                self.window.addstr(
-                    2, 2 + i * 15,
-                    f"> {option}",
-                    curses.A_REVERSE
-                )
-            else:
-                self.window.addstr(
-                    2, 2 + i * 15,
-                    f"  {option}"
-                )
-        self.window.noutrefresh()
-    def render_claudia_para_maze(self):
-        self.window.erase()
-        self.window.box()
-        self.window.addstr(0, 2, " MAZE ")
-        # Aquí dibujarías tu laberinto
-        self.window.addstr(2, 2, "###########")
-        self.window.addstr(3, 2, "#S      # #")
-        self.window.addstr(4, 2, "# ###    #")
-        self.window.addstr(5, 2, "#     E  #")
-        self.window.addstr(6, 2, "###########")
-        self.window.noutrefresh()
-
-    def run_menu_terminal(self) -> None:
-        """Start the interactive terminal menu."""
-        curses.wrapper(self._run_menu)
-
-    def _run_menu(self, stdscr: curses.window) -> None:
+    def render_menu(self) -> None:
         """Handle keyboard navigation and menu rendering."""
-        curses.curs_set(0)
-        stdscr.keypad(True)
-        app_running: bool = True
-        while app_running:
-            stdscr.clear()
-            height, width = stdscr.getmaxyx()
+        self._menu_window.keypad(True)
+        menu_running: bool = True
+        while menu_running:
+            self._menu_window.clear()
+            window_height, window_width = self._menu_window.getmaxyx()
             title = "A-MAZE-ING"
-            stdscr.addstr(1, max(0, (width - len(title)) // 2), title)
+            self._menu_window.addstr(1, max(0, (window_width - len(title)) // 2), title)
             for key, option in MENU_OPTIONS:
                 y = 3 + key
-                if y >= height - 2:
+                if y >= window_height - 2:
                     break
                 x = 4
                 text = f"  {option.label}"
                 if key == self._selected_option:
                     text = f"> {option.label}"
-                    stdscr.attron(curses.A_REVERSE)
-                stdscr.addstr(y, x, text[:max(0, width - x - 1)])
+                    self._menu_window.attron(curses.A_REVERSE)
+                self._menu_window.addstr(y, x, text[:max(0, window_width - x - 1)])
                 if key == self._selected_option:
-                    stdscr.attroff(curses.A_REVERSE)
+                    self._menu_window.attroff(curses.A_REVERSE)
             footer = "UP/DOWN: Navigate | ENTER: Select | ESC: Exit"
-            stdscr.addstr(
-                height - 1,
-                0,
-                footer[:max(0, width - 1)]
+            self._menu_window.addstr(
+                window_height - 1, 0,
+                footer[:max(0, window_width - 1)]
             )
-            stdscr.refresh()
-            key = stdscr.getch()
+            #self._menu_window.refresh() # DEBERIA DELEGARSE EN -> curses.doupdate() ya que se utiliza -> self._menu_window.noutrefresh()
+            key = self._menu_window.getch()
             if key == curses.KEY_UP:
                 self._selected_option = (self._selected_option - 1) % len(MENU_OPTIONS)
             elif key == curses.KEY_DOWN:
                 self._selected_option = (self._selected_option + 1) % len(MENU_OPTIONS)
             elif key in (curses.KEY_ENTER, 10, 13):
-                # Temporarily leave curses before running normal input/print methods.
-                curses.endwin()
-                #MENU_OPTIONS[self._selected_option][1]()# reajustar, esto es incorrecto creo. HABRIA QUE LLAMAR EN EL PROTOCOL A LA FUNCION QUE RECIBE LA options.key ELEGIDA Y EJECUTAR SU FUNCION ASOCIADA
-                stdscr.clear()
-                #stdscr.refresh() - vibecoding
+                self._menu_render_actions.exec_menu_choice(self._selected_option)
+                #self._menu_window.refresh() -> vibecoding(windsurf), comprobar si es necesario o no
             elif key == 27:
-                app_running = False
+                menu_running = False
+            self._menu_window.noutrefresh()
 
     def prompt(
         self, theme_name: str,
@@ -194,7 +152,7 @@ def _colors_enabled() -> bool:
         return False
     try:
         return bool(sys.stdout.isatty())
-    except (AttributeError, OSError, ValueError):
+    except Exception:
         return False
 
 

@@ -1,3 +1,7 @@
+from .LogsRenderer import (
+    LogsRenderer,
+    LogsTerminalRenderer,
+)
 from .MazeRenderers import (
     MazeRenderer,
     MazeMinilibxRenderer,
@@ -8,16 +12,24 @@ from .MenuRenderers import (
     MenuMinilibxRenderer,
     MenuTerminalRenderer,
 )
-from .AppRenderer import AppRenderer
+from .AppRenderer import (
+    AppRenderer,
+    AppTerminalRenderer,
+    AppMinilibxRenderer,
+)
 
 __all__ = [
-    "AppRenderer",
+    "LogsRenderer",
+    "LogsTerminalRenderer",
     "MazeRenderer",
     "MazeTerminalRenderer",
     "MazeMinilibxRenderer",
     "MenuRenderer",
     "MenuTerminalRenderer",
-    "MenuMinilibxRenderer"
+    "MenuMinilibxRenderer",
+    "AppRenderer",
+    "AppTerminalRenderer",
+    "AppMinilibxRenderer"
 ]
 __version__ = "1.0.0"
 __author__ = ("jgilaber", "pvivas-f")

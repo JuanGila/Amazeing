@@ -1,4 +1,3 @@
-from __future__ import annotations
 from enum import StrEnum
 from typing import Final
 from pydantic import BaseModel
@@ -14,8 +13,8 @@ class RendererConfig(BaseModel):
     app_renderer: AppRendererEnum
 
 
-DEFAULT_MAZE_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL
+RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer
 MAZE_RENDERERS: tuple[AppRendererEnum, ...] = tuple(
     renderer.value for renderer in AppRendererEnum
 )
-RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer
+DEFAULT_MAZE_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL

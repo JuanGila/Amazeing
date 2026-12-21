@@ -120,10 +120,8 @@ EXIT_PROGRAM_MENU_OPTION = _MenuOption.build_option(
     action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
 MENU_OPTIONS: Final[Mapping[int, _MenuOption]] = MappProxyType({
-    option.key: option
-    for name, option in globals().items()
-    if name.endswith("_MENU_OPTION")
-    and isinstance(option, _MenuOption)
+    option.key: option for name, option in globals().items()
+    if name.endswith("_MENU_OPTION") and isinstance(option, _MenuOption)
 })
 
 class MenuController:
@@ -170,44 +168,3 @@ class MenuController:
         raise ValueError(
             f"Unsupported menu action: {option.action}"
         ) if handler is None else handler()
-
-
-
-
-
-""" ESTO PUEDE SER UTIL EN EL RENDERER DEL MENU EN TERMINAL CREO YA QUE ES QUIEN ESCRIBE O DEBERIA ESCRIBIR/CONTROLAR LA TERMINAL
-
-self.input_stream: TextIO | Any = sys.stdin
-self.output_stream: TextIO | Any = sys.stdout
-
-
-
-Una consideración importante: tus métodos actuales utilizan print() e input().
-curses controla la terminal y puede interferir con esas operaciones.
-
-
-En el ejemplo he añadido curses.endwin() antes de ejecutar la opción, para que puedas probarlas con la terminal normal.
-Si quieres que, después de ejecutar una opción, el menú siga funcionando de forma fiable,
-    conviene restaurar el modo curses tras cada acción y gestionar los mensajes de resultado dentro de la interfaz.
-
-Con esto ya tienes la base de navegación por flechas.
-No necesitas implementar todavía el generador ni el solver para probarla:
-    puedes seleccionar las opciones que ya tienes y comprobar que se ejecutan cuando pulsas Enter.
-
-
-def on_key_press(keycode, param):
-    if keycode == KEY_UP:
-        menu.move_up()
-
-    elif keycode == KEY_DOWN:
-        menu.move_down()
-
-    elif keycode == KEY_ENTER:
-        menu.select_current_option()
-
-    elif keycode == KEY_ESC:
-        menu.exit_program()
-
-    return 0
-
-"""
