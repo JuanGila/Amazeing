@@ -1,19 +1,16 @@
-"""Legacy import path kept as a thin wrapper over :mod:`mazegen`."""
 from .Maze import (
-    MazeError, Direction,
-    MazeCell, Maze,
-    CARDINAL_DIRECTIONS,
-    STEP,
-    DIRECTION_LETTER
+    Direction, MazeCell, Maze,
+    CARDINAL_DIRECTIONS, STEP,
+    LETTER_DIRECTION, DIRECTION_LETTER
 )
 
 __all__ = [
-    "MazeError",
     "Direction",
     "MazeCell",
-    "MazeOLD",
+    "Maze",
     "CARDINAL_DIRECTIONS",
     "STEP",
+    "LETTER_DIRECTION",
     "DIRECTION_LETTER"
 ]
 __version__ = "1.0.0"

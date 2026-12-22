@@ -11,20 +11,12 @@ El módulo se puede importar sin ``config`` ni ``themes``: solo se importan
 """
 from __future__ import annotations
 from enum import IntFlag
-from pathlib import Path
 from dataclasses import dataclass
-from typing import Iterable, override
+from typing import Iterable
+from errors import MazeError
+
 
 ALL_WALLS: int = 0xF
-
-
-class MazeError(Exception):
-    """Raised when a maze cannot be built, generated or solved."""
-    @override
-    def __str__(self) -> str:
-        if not self.args:
-            return f"Unknown Maze Error: {self.__class__.__name__}"
-        return f"Maze Error {self.__class__.__name__}: {self.args[0]}"
 
 
 class Direction(IntFlag):
@@ -66,7 +58,6 @@ class Direction(IntFlag):
         if self == Direction.WEST:
             return Direction.EAST
         raise MazeError(f"Dirección no válida: {self!r}")
-
 
 
 CARDINAL_DIRECTIONS: tuple[Direction, ...] = (
@@ -159,8 +150,7 @@ class Maze:
 
     def __init__(
         self, maze_width: int, maze_height: int,
-        maze_entry: tuple[int, int] | None = None,
-        maze_exit: tuple[int, int] | None = None,
+        maze_entry: tuple[int, int], maze_exit: tuple[int, int],
         pattern_cells: Iterable[tuple[int, int]] | None = None,
     ) -> None:
         self.width: int = maze_width
@@ -179,8 +169,6 @@ class Maze:
         for position in self.pattern42_cells:
             self.get_cell(*position).walls = ALL_WALLS
 
-
-    # -- Validación y patrón 42 OK-VALIDAR ---------------------------------------------
     @property
     def maze_pattern(self) -> set[tuple[int, int]]:
         """Alias for :attr:`pattern42_cells`."""
@@ -212,7 +200,6 @@ class Maze:
                     "patrón 42."
                 )
 
-    # -- Acceso a celdas OK-VALIDAR -----------------------------------------------------
     def is_inside(self, x: int, y: int) -> bool:
         """Return whether the coordinates are inside the maze."""
         return 0 <= x < self.width and 0 <= y < self.height
@@ -247,7 +234,6 @@ class Maze:
         is_inside = self.is_inside(neighbor_x, neighbor_y)
         return (neighbor_x, neighbor_y) if is_inside else None
 
-    # -- Paredes OK-VALIDAR -------------------------------------------------------------
     def open_wall(
         self, x: int, y: int,
         direction: Direction,
@@ -314,7 +300,6 @@ class Maze:
             for cell in row:
                 cell.visited = False
 
-    # -- Salida a fichero ----------------------------------------------------
     def to_hex_grid(self) -> list[str]:
         """Return the maze using one hexadecimal digit per cell."""
         return [

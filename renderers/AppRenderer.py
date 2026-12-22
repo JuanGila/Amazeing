@@ -1,14 +1,11 @@
 from __future__ import annotations
 import curses
+from typing import Protocol
 from abc import ABC, abstractmethod
-from typing import (
-    Any, Callable,
-    TextIO, Protocol
-)
 from themes import MazeTheme, MAZE_THEMES
 from config import (
-    AppRendererEnum, RendererConfig, ThemeConfig,
-    LogMessageLevelEnum, DEFAULT_LOG_MESSAGE_LEVEL
+    LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL,
+    AppRendererEnum, RendererConfig, ThemeConfig
 )
 from . import (
     LogsRenderer, LogsTerminalRenderer, LogsMinilibxRenderer,
@@ -19,15 +16,35 @@ from . import (
 
 class AppRenderer(ABC):
     @abstractmethod
-    def __init__(self,
-        theme_config: ThemeConfig,
+    def __init__(
+        self, theme_config: ThemeConfig,
         render_config: RendererConfig,
         app_render_actions: _AppRendererActions,
     ) -> None:
+        """Initialize the renderer with the basic atributes.
+        Args:
+            theme_config (ThemeConfig): The config related with
+                the maze-theme
+            render_config (RendererConfig): The config related with
+                the maze-renderer
+            app_render_actions (_AppRendererActions): The actions that
+                this renderer can do in the top-level component.
+        """
         pass
+
     @abstractmethod
-    def on_config_changed(self,
-        new_theme_config: ThemeConfig,
+    def _create_windows(self) -> None:
+        """"""
+        pass
+
+    @abstractmethod
+    def _create_renderers(self) -> None:
+        """"""
+        pass
+
+    @abstractmethod
+    def on_config_changed(
+        self, new_theme_config: ThemeConfig,
         new_render_config: RendererConfig
     ) -> None:
         """Apply updated configuration to the renderer.
@@ -43,6 +60,7 @@ class AppRenderer(ABC):
             subsequent rendering operations use the new configuration.
         """
         pass
+
     @abstractmethod
     def exec_menu_choice(self, user_choice: int) -> None:
         """Execute the action associated with a menu selection.
@@ -55,18 +73,19 @@ class AppRenderer(ABC):
             the selection and executing the corresponding action.
         """
         pass
+
     @abstractmethod
-    def render_message(self,
-        message_to_render: str,
-        render_message: bool=True,
-        message_level: LogMessageLevelEnum=DEFAULT_LOG_MESSAGE_LEVEL,
+    def render_message(
+        self, message_to_render: str,
+        render_message: bool = True,
+        message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL,
     ) -> None:
         """Display a message using the configured rendering backend.
 
         Args:
             message_to_render (str): Text content of the message.
             message_level (str): Severity or category of the message.
-                Defaults to DEFAULT_LOG_MESSAGE_LEVEL variable declared
+                Defaults to DEFAULT_LOG_MSG_LEVEL variable declared
                 on LogsConfig file.
             render_message (bool): Whether the message should be
                 displayed immediately. Defaults to True.
@@ -75,6 +94,7 @@ class AppRenderer(ABC):
             the message's visual style or presentation.
         """
         pass
+
     @abstractmethod
     def render_app(self, stdscr: object) -> None:
         """Render and manage the application's visual interface.
@@ -89,7 +109,6 @@ class AppRenderer(ABC):
         pass
 
 
-# Esto se conecta con AppController.
 class _AppRendererActions(Protocol):
     def exec_menu_choice_handler(self, user_choice: int) -> None:
         ...
@@ -97,78 +116,85 @@ class _AppRendererActions(Protocol):
 
 class AppTerminalRenderer(AppRenderer):
     """Renderer of the Applicacion."""
-    def __init__(self,
-        theme_config: ThemeConfig,
+    def __init__(
+        self, theme_config: ThemeConfig,
         render_config: RendererConfig,
         app_render_actions: _AppRendererActions,
     ) -> None:
         if render_config.app_renderer is not AppRendererEnum.TERMINAL:
-            raise Exception("LOCO !! CREA EL RENDRER QUE CORRESPONDE EN BASE A LA CONFIG")
+            raise Exception(
+                "You have to create the renderer related to the renderer on app-config"
+            )
+        self._app_running: bool = False
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
 
-    # FUNCIONES RELATIVAS AL APP-RENDERER -> INIT
-    def initialize_rendering_data(self) -> None:
-        # Distribución vertical
+    def _initialize_rendering_data(self) -> None:
         self._screen_height, self._screen_width = self._std_scr.getmaxyx()
         self._maze_scr_height: int = int(self._screen_height * 0.65)
         self._menu_scr_height: int = int(self._screen_height * 0.20)
         self._logs_scr_height: int = self._screen_height \
             - self._maze_scr_height - self._menu_scr_height
         self._create_windows()
-        self._set_renderer_data()
+        self._create_renderers()
 
     def _create_windows(self) -> None:
-        self._maze_screen: curses.window = curses.newwin(
+        self._maze_window: curses.window = curses.newwin(
             nlines=self._maze_scr_height,
             ncols=self._screen_width
         )
-        self._menu_screen: curses.window = curses.newwin(
+        self._menu_window: curses.window = curses.newwin(
             nlines=self._menu_scr_height,
             ncols=self._screen_width,
             begin_y=self._maze_scr_height,
             begin_x=0
         )
-        self._logs_screen: curses.window = curses.newwin(
+        self._logs_window: curses.window = curses.newwin(
             nlines=self._logs_scr_height,
             ncols=self._screen_width,
             begin_y=self._maze_scr_height + self._menu_scr_height,
             begin_x=0
         )
 
-    def _set_renderer_data(self) -> None:
+    def _create_renderers(self) -> None:
         self._menu_renderer: MenuRenderer = MenuTerminalRenderer(
-            self._menu_screen, menu_render_actions=self
+            self._menu_window, menu_render_actions=self
         )
         self._maze_renderer: MazeRenderer = MazeTerminalRenderer(
-            self._maze_screen, maze_render_actions=self
+            self._maze_window, maze_render_actions=self
         )
         self._logs_renderer: LogsRenderer = LogsTerminalRenderer(
-            self._logs_screen, logs_render_actions=self
+            self._logs_window, logs_render_actions=self
         )
         self._maze_theme: MazeTheme = MAZE_THEMES.get(
             self._theme_config.maze_theme
         )
 
-
-    # FUNCIONES RELATIVAS AL APP-RENDERER -> CONFIG
     def on_config_changed(
         self, new_theme_config: ThemeConfig,
         new_render_config: RendererConfig
     ) -> None:
         self._theme_config = new_theme_config
         self._render_config = new_render_config
-        self._set_renderer_data()
         # revisar que hacer despues, ya que el maze y menu renderer tendran que ser notificados del cambio tambien(creo).
+        """self._menu_renderer.on_config_changed(
+            self._theme_config, self._render_config
+        )
+        self._maze_renderer.on_config_changed(
+            self._theme_config, self._render_config
+        )
+        self._logs_renderer.on_config_changed(
+            self._theme_config, self._render_config
+        )"""
 
     def exec_menu_choice(self, user_choice: int) -> None:
         self._renderer_actions.exec_menu_choice_handler(user_choice)
 
-    def render_message(self,
-        message_to_render: str,
-        render_message: bool=True,
-        message_level: LogMessageLevelEnum=DEFAULT_LOG_MESSAGE_LEVEL,
+    def render_message(
+        self, message_to_render: str,
+        render_message: bool = True,
+        message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL,
     ) -> None:
         """Render a message in the interface."""
         self._logs_renderer.add_log_message(
@@ -176,36 +202,31 @@ class AppTerminalRenderer(AppRenderer):
         )
 
     def render_app(self, stdscr: curses.window) -> None:
-        """Render the aplication."""
+        """Render the aplication on terminal."""
+        self._app_running = True
         self._std_scr: curses.window = stdscr
-        self.initialize_rendering_data()
+        self._initialize_rendering_data()
         curses.curs_set(0)
-        self._logs_renderer.add_log_message("Aplicacion iniciada")
-        self._logs_renderer.add_log_message("Laberinto cargado")
-        self._logs_renderer.add_log_message(
-            "Waiting instructions ...", render_message=True
-        )
-        while True:
-            self._maze_renderer.render_maze()
+        self._std_scr.keypad(True)
+        self._logs_renderer.add_log_message("Aplicacion iniciada ...")
+        self._logs_renderer.add_log_message("Laberinto cargado ...")
+        self._logs_renderer.add_log_message("Waiting instructions ...", True)
+        while self._app_running:
+            # self._maze_renderer.render_maze()
             self._menu_renderer.render_menu()
             curses.doupdate()
             key = self._std_scr.getch()
             if key == ord("q"):
-                break
-            elif key == ord("1"):
-                self._logs_renderer.add_log_message("Iniciando laberinto")
-            elif key == ord("2"):
-                self._logs_renderer.add_log_message("Reiniciando laberinto", "WARNING")
-            elif key == ord("3"):
-                self._logs_renderer.add_log_message("Saliendo de la aplicacion")
+                self._app_running = False
+            self._menu_renderer.handle_key(key)
 
 
 class AppMinilibxRenderer:
     """Renderer of the Applicacion."""
-    def __init__(self,
-        theme_config: ThemeConfig,
+    def __init__(
+        self, theme_config: ThemeConfig,
         render_config: RendererConfig,
-        app_render_actions: _AppRendererActions,
+        app_render_actions: _AppRendererActions
     ) -> None:
         if render_config.app_renderer is not AppRendererEnum.MINILIBX:
             raise Exception("LOCO !! CREA EL RENDRER QUE CORRESPONDE EN BASE A LA CONFIG")
@@ -214,23 +235,9 @@ class AppMinilibxRenderer:
         self._renderer_actions: _AppRendererActions = app_render_actions
 
     # FUNCIONES RELATIVAS AL APP-RENDERER -> INIT
-    def _set_renderer_data(self) -> None:
+    def _create_renderers(self) -> None:
         self._menu_renderer: MenuRenderer = MenuMinilibxRenderer()
         self._maze_renderer: MazeRenderer = MazeMinilibxRenderer()
         self._maze_theme: MazeTheme = MAZE_THEMES.get(
             self._theme_config.maze_theme
         )
-
-
-    # FUNCIONES RELATIVAS AL APP-RENDERER -> CONFIG
-    def on_config_changed(
-        self, new_theme_config: ThemeConfig,
-        new_render_config: RendererConfig
-    ) -> None:
-        self._theme_config = new_theme_config
-        self._render_config = new_render_config
-        self._set_renderer_data()
-        # revisar que hacer despues, ya que el maze y menu renderer tendran que ser notificados del cambio tambien(creo).
-
-    def exec_menu_choice(self, user_choice: int) -> None:
-        self._renderer_actions.exec_menu_choice_handler(user_choice)

@@ -3,21 +3,29 @@ from datetime import datetime
 from collections import deque
 from abc import ABC, abstractmethod
 from config import (
-    LogMessageLevelEnum, DEFAULT_LOG_MESSAGE_LEVEL
+    LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL
 )
 
 
 class LogsRenderer(ABC):
     @abstractmethod
-    def add_log_message(self,
-        log_message: str,
-        render_message: bool=False,
-        message_level: LogMessageLevelEnum=DEFAULT_LOG_MESSAGE_LEVEL,
+    def add_log_message(
+        self, log_message: str,
+        render_message: bool = False,
+        message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL,
     ) -> None:
+        """Add log message to the log_messages deque.
+
+        Args:
+            log_message (str):
+            render_message (bool):
+            message_level (LogMessageLevelEnum):
+        """
         pass
 
     @abstractmethod
     def render_log_messages(self) -> None:
+        """Render the log messages of the screen."""
         pass
 
 
@@ -26,10 +34,10 @@ class LogsTerminalRenderer:
         self._logs_window = logs_window
         self._log_messages = deque(maxlen=100)
 
-    def add_log_message(self,
-        log_message: str,
-        render_message: bool=False,
-        message_level: LogMessageLevelEnum=DEFAULT_LOG_MESSAGE_LEVEL,
+    def add_log_message(
+        self, log_message: str,
+        render_message: bool = False,
+        message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL
     ) -> None:
         timestamp = datetime.now().strftime("%H:%M:%S")
         self._log_messages.append(

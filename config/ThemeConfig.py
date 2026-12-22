@@ -83,7 +83,7 @@ class _TerminalPaletteData(TypedDict):
 
 @dataclass(frozen=True)
 class MazeTheme:
-    """
+    """ Represents the Maze Theme to render.
     Usage:
         theme = MAZE_THEMES[MazeThemeEnum.MIDNIGHT_CYBER]
         palette = theme.get_palette(AppRendererEnum.MINILIBX)

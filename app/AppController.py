@@ -1,4 +1,5 @@
 from __future__ import annotations
+import curses
 from themes import MAZE_THEMES
 from config import (
     AppConfig, AppRendererEnum, MAZE_RENDERERS,
@@ -57,11 +58,16 @@ class AppController:
     def run_app(self) -> None:
         """Run the aplication."""
         # 1 -> Generas la solucion del maze
-        # self._maze_controller.generate_maze_solution()
+        self._maze_controller.generate_maze_solution()
         # 2 -> Renderizas el maze y despues el menu
-        # def _select_app_runner/renderer() -> None:pass # Hecho para cualquier renderer
-            # curses.wrapper(self._app_renderer.render_app)
+        self._select_app_renderer()
         # 3 -> ¿ Se cierran aqui los recursos ?
+
+    def _select_app_renderer(self) -> None:
+        if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
+            curses.wrapper(self._app_renderer.render_app)
+        """if self._app_config.app_renderer is AppRendererEnum.MINILIBX:
+            minilibx.wrapper(self._app_renderer.render_app)"""
 
 
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
@@ -114,7 +120,6 @@ class AppController:
         # SE ORDENA RECOMPONER/RENDERIZAR DE NUEVO EL MAZE, YA QUE SE HA CAMBIADO SU THEME.
         if new_selected_theme is not selected_theme:
             self._notify_app_renderer_config_change()
-            self._app_renderer.render_app()#solo afectaria al maze, no al menu pero cree que hay que renderizar todo de nuevo, el maze y luego el menu(como un pack)
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
@@ -138,7 +143,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected renderer: {self._app_config.app_renderer}"
         )
-        if selected_renderer is not new_selected_renderer:
+        if new_selected_renderer is not selected_renderer:
             self._notify_app_renderer_config_change()
             # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
             self._app_renderer.render_app()#solo afectaria al maze, no al menu pero cree que hay que renderizar todo de nuevo, el maze y luego el menu(como un pack)
@@ -205,7 +210,7 @@ class AppController:
                 "Set the coordinates for the entry point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_entry = (x, y)
-        self._notify_app_maze_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+        # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
 
     def select_exit_point(self) -> None:
         """ OK-VALIDAR """
@@ -223,7 +228,7 @@ class AppController:
                 "Set the coordinates for the exit point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_exit = (x, y)
-        self._notify_app_maze_config_change()# REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+        # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE SALIDA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE ENTRADA) -> HACER EN model_validator de pydantic
@@ -242,7 +247,9 @@ class AppController:
     def exit_program(self) -> None:
         # AppController
         self._app_renderer.render_message("Exiting program ...")
-        # self.running = False
-        exit()
+        """PROBLEMA GRAVE, HAY QUE CERRAR TODOS LOS RECURSOS UTILIZADOS ANTES DE FINALIZAR LA APLICACION
+        (ALOMEJOR SE PUEDE CREAR UN SETTER QUE ESTABLEZCA EN AppTerminalRenderer -> self._app_running = False)
+        para que en la siguiente ejecucion se ciewrre todo y no haya que hacer de forma abrupta un exit() o similar.
+        """
 
     # FUNCIONES RELATIVAS A MAZE-CONTROLLER

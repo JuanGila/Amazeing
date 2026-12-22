@@ -8,6 +8,6 @@ class LogMessageLevelEnum(StrEnum):
     WARNING = "WARNING"
     ERROR = "ERROR"
 
-DEFAULT_LOG_MESSAGE_LEVEL: Final[
+DEFAULT_LOG_MSG_LEVEL: Final[
     LogMessageLevelEnum
 ] = LogMessageLevelEnum.INFO

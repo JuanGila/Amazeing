@@ -1,4 +1,4 @@
-## TERMINAL VARS
+## TERMINAL-RENDERING VARS
 ESC				:= $(shell printf '\033')
 RESET			:= $(ESC)[0m
 BOLD			:= $(ESC)[1m
@@ -76,7 +76,7 @@ endef
 
 .PHONY: all re install run debug build clean fclean lint lint-strict test help
 
-all: lint test
+# all: lint test
 
 $(VENV_DIR):
 	$(call SECTION, Virtual Enviroment)
@@ -166,10 +166,12 @@ lint: install
 	$(call SUCCESS, All lint checks passed.)
 
 lint-strict: install
-	$(call INFO, Running Flake8 ...)
-	$(Q)$(CMD_FLAKE8)
-	$(call INFO, Running MyPy in strict mode ...)
-	$(Q)$(CMD_MYPY) --strict
+	$(call INFO, Running Flake8 on $(LINT_TARGET) ...)
+	$(Q)$(CMD_FLAKE8) $(LINT_TARGET)
+	$(call SUCCESS, Flake8 completed.)
+	$(call INFO, Running MyPy in strict mode on $(LINT_TARGET) ...)
+	$(Q)$(CMD_MYPY) --strict $(LINT_TARGET)
+	$(call SUCCESS, MyPy completed.)
 	$(call SUCCESS, Strict lint checks passed.)
 
 help:

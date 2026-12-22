@@ -2,13 +2,12 @@
 from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
-from typing import (
-    Any, Final, override
-)
+from typing import Any, Final
 from pydantic import (
     BaseModel, Field, ConfigDict,
     model_validator, ValidationError
 )
+from errors import ConfigError
 from . import (
     ThemeConfig, MazeThemeEnum,
     RendererConfig, AppRendererEnum,
@@ -46,15 +45,6 @@ OPTIONAL_KEYS: Final[tuple[str, ...]] = (
 KNOWN_KEYS: Final[frozenset[str]] = frozenset(
     MANDATORY_KEYS + OPTIONAL_KEYS
 )
-
-
-class ConfigError(ValueError):
-    """Raised when the app-config cannot be created by _AppConfigParser."""
-    @override
-    def __str__(self) -> str:
-        if not self.args:
-            return f"Unknown Config Error: {self.__class__.__name__}"
-        return f"Config Error {self.__class__.__name__}: {self.args[0]}"
 
 
 class _AppConfigParser:

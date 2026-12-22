@@ -9,19 +9,19 @@ from types import MappingProxyType as MappProxyType
 
 class _MenuAction(Enum):
     """Enum representing the possible actions in a menu."""
-    DISPLAY_MAZE_MENU_OPTION = auto()
-    REGENERATE_MAZE_MENU_OPTION = auto()
-    SELECT_MAZE_WALL_COLOR_MENU_OPTION = auto()
-    SELECT_MAZE_THEME_MENU_OPTION = auto()
-    SELECT_MAZE_RENDERER_MENU_OPTION = auto()
-    SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = auto()
-    SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = auto()
-    SET_ENTRY_POINT_MENU_OPTION = auto()
-    SET_EXIT_POINT_MENU_OPTION = auto()
-    SELECT_42_PATTERN_COLOR_MENU_OPTION = auto()
-    SHOW_SHORTEST_PATH_MENU_OPTION = auto()
-    HIDE_SHORTEST_PATH_MENU_OPTION = auto()
-    EXIT_PROGRAM_MENU_OPTION = auto()
+    DISPLAY_MAZE_MENU_OPTION: _MenuOption = auto()
+    REGENERATE_MAZE_MENU_OPTION: _MenuOption = auto()
+    SELECT_MAZE_WALL_COLOR_MENU_OPTION: _MenuOption = auto()
+    SELECT_MAZE_THEME_MENU_OPTION: _MenuOption = auto()
+    SELECT_MAZE_RENDERER_MENU_OPTION: _MenuOption = auto()
+    SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION: _MenuOption = auto()
+    SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION: _MenuOption = auto()
+    SET_ENTRY_POINT_MENU_OPTION: _MenuOption = auto()
+    SET_EXIT_POINT_MENU_OPTION: _MenuOption = auto()
+    SELECT_42_PATTERN_COLOR_MENU_OPTION: _MenuOption = auto()
+    SHOW_SHORTEST_PATH_MENU_OPTION: _MenuOption = auto()
+    HIDE_SHORTEST_PATH_MENU_OPTION: _MenuOption = auto()
+    EXIT_PROGRAM_MENU_OPTION: _MenuOption = auto()
 
 
 class _MenuActions(Protocol):
@@ -67,55 +67,55 @@ class _MenuOption:
         return cls(key, label, action)
 
 
-DISPLAY_MAZE_MENU_OPTION = _MenuOption.build_option(
+DISPLAY_MAZE_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=1, label="Display Maze",
     action=_MenuAction.DISPLAY_MAZE_MENU_OPTION
 )
-REGENERATE_MAZE_MENU_OPTION = _MenuOption.build_option(
+REGENERATE_MAZE_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=2, label="Re-generate a new maze",
     action=_MenuAction.REGENERATE_MAZE_MENU_OPTION
 )
-SELECT_MAZE_WALL_COLOR_MENU_OPTION = _MenuOption.build_option(
+SELECT_MAZE_WALL_COLOR_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=3, label="Select Maze Wall Color",
     action=_MenuAction.SELECT_MAZE_WALL_COLOR_MENU_OPTION
 )
-SELECT_APP_THEME_MENU_OPTION = _MenuOption.build_option(
+SELECT_APP_THEME_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=4, label="Select Maze Theme",
     action=_MenuAction.SELECT_MAZE_THEME_MENU_OPTION
 )
-SELECT_APP_RENDERER_MENU_OPTION = _MenuOption.build_option(
+SELECT_APP_RENDERER_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=5, label="Select Maze Renderer",
     action=_MenuAction.SELECT_MAZE_RENDERER_MENU_OPTION
 )
-SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = _MenuOption.build_option(
+SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=6, label="Select Maze Generation Algorithm",
     action=_MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION
 )
-SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = _MenuOption.build_option(
+SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=7, label="Select Maze Solution Algorithm",
     action=_MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION
 )
-SET_ENTRY_POINT_MENU_OPTION = _MenuOption.build_option(
+SET_ENTRY_POINT_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=8, label="Set Entry Point",
     action=_MenuAction.SET_ENTRY_POINT_MENU_OPTION
 )
-SET_EXIT_POINT_MENU_OPTION = _MenuOption.build_option(
+SET_EXIT_POINT_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=9, label="Set Exit Point",
     action=_MenuAction.SET_EXIT_POINT_MENU_OPTION
 )
-SELECT_42_PATTERN_COLOR_MENU_OPTION = _MenuOption.build_option(
+SELECT_42_PATTERN_COLOR_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=10, label="Select 42 Pattern Color",
     action=_MenuAction.SELECT_42_PATTERN_COLOR_MENU_OPTION
 )
-SHOW_SHORTEST_PATH_MENU_OPTION = _MenuOption.build_option(
+SHOW_SHORTEST_PATH_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=11, label="Show Shortest Path",
     action=_MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION
 )
-HIDE_SHORTEST_PATH_MENU_OPTION = _MenuOption.build_option(
+HIDE_SHORTEST_PATH_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=12, label="Hide Shortest Path",
     action=_MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION
 )
-EXIT_PROGRAM_MENU_OPTION = _MenuOption.build_option(
+EXIT_PROGRAM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=13, label="Exit Program",
     action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
@@ -159,9 +159,7 @@ class MenuController:
     def handle_choice(self, user_choice: str) -> None:
         option: _MenuOption = MENU_OPTIONS.get(user_choice)
         if option is None:
-            raise ValueError(
-                f"Invalid choice: {user_choice}\n"
-            )
+            raise ValueError(f"Invalid choice: {user_choice}\n")
         handler: Callable[[], None] = self._menu_action_handlers.get(
             option.action
         )

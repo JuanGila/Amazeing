@@ -5,8 +5,8 @@ o la configuración, y llama a ``run`` tantas veces como haga falta. Cada
 ``run`` prepara la paleta (solo la primera vez) y dibuja un fotograma.
 """
 from __future__ import annotations
-from abc import ABC, abstractmethod
 import curses
+from abc import ABC, abstractmethod
 from themes import MAZE_THEMES, ColorType
 from core import Maze, Direction, STEP
 from config import AppRendererEnum
@@ -48,7 +48,7 @@ class MazeTerminalRenderer(MazeRenderer):
     """Dibuja el laberinto en la terminal con curses."""
 
     def __init__(
-        self, screen: "curses.window", maze: Maze, theme: str
+        self, screen: curses.window, maze: Maze, theme: str
     ) -> None:
         self.screen = screen
         self.maze = maze

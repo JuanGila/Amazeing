@@ -4,6 +4,7 @@ from config import MazeConfig
 from generator import MazeGenerator
 from core import Maze as MazeModel, MazeError  # por si lo capturas fuera
 
+
 class MazeController:
     """App-level maze: config + theme + generator + output."""
 
@@ -14,23 +15,22 @@ class MazeController:
         self.write_maze()
 
     def _generate(self) -> None:
-        generator = self._build_generator(self._current_seed())
-        model = generator.generate()
-        path = generator.solve()
-        self._generator: MazeGenerator = generator
-        self._model: MazeModel = model
-        self._shortest_path: str = path
+        self._generator: MazeGenerator = self._build_generator(
+            self._current_seed()
+        )
+        self._model: MazeModel = self._generator.generate()
+        self._shortest_path: str = self._generator.solve()
 
     def _build_generator(self, seed: int | None) -> MazeGenerator:
-        cfg = self._maze_config
+        config = self._maze_config
         return MazeGenerator(
-            width=cfg.maze_width,
-            height=cfg.maze_height,
-            entry=cfg.maze_entry,
-            exit=cfg.maze_exit,
-            perfect=cfg.perfect,
+            width=config.maze_width,
+            height=config.maze_height,
+            entry=config.maze_entry,
+            exit=config.maze_exit,
+            perfect=config.perfect,
             seed=seed,
-            algorithm=cfg.maze_algorithm_gen,
+            algorithm=config.maze_algorithm_gen,
         )
     #Aqui habria que meter el solver tmb pero si tuvieramos 2 diferentes, sino tira de BFS
 
@@ -68,19 +68,20 @@ class MazeController:
         """
         ex, ey = self._model.entry
         xx, xy = self._model.exit
-        lines = [*self._to_hex_grid(), "", f"{ex},{ey}", f"{xx},{xy}",
-                 self._shortest_path]
+        lines = [
+            *self._to_hex_grid(), "",
+            f"{ex},{ey}", f"{xx},{xy}",
+            self._shortest_path
+        ]
         return "\n".join(lines) + "\n"
 
     def write_maze(self) -> Path:
         """Write the maze to disk and return the final path.
-
         Crea el directorio padre si no existe y usa ``\\n`` como fin de
         línea en todas las plataformas.
 
         Returns:
             Ruta del fichero escrito (``output_file`` de la config).
-
         Raises:
             OSError: Si no se puede crear o escribir el fichero.
         """
