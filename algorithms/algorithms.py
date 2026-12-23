@@ -1,17 +1,15 @@
-from __future__ import annotations
 import random
 from collections import deque
+from errors import MazeError
 from core import (
+    Direction, Maze,
+    STEP as DELTAS,
     CARDINAL_DIRECTIONS,
     DIRECTION_LETTER as LETTERS,
-    STEP as DELTAS,
-    Direction,
-    Maze,
-    MazeError,
 )
+from config import MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
 WallCandidate = tuple[int, int, Direction]
 Neighbor = tuple[Direction, tuple[int, int]]
-SUPPORTED_ALGORITHMS: tuple[str, ...] = ("dfs", "hunt_and_kill")
 Parent = tuple[tuple[int, int], str] | None
 Position = tuple[int, int]
 Edge = frozenset  # frozenset({celda_a, celda_b}): arista sin dirección
@@ -72,15 +70,12 @@ class BaseAlgorithm:
         if neighbor is None:
             return False
         nx, ny = neighbor
-
         if not self.maze.open_wall(x, y, direction):
             return False
-
         min_x = max(0, min(x, nx) - 2)
         min_y = max(0, min(y, ny) - 2)
         max_x = min(self.maze.width - 3, max(x, nx))
         max_y = min(self.maze.height - 3, max(y, ny))
-
         creates = False
         for sy in range(min_y, max_y + 1):
             for sx in range(min_x, max_x + 1):
@@ -89,7 +84,6 @@ class BaseAlgorithm:
                     break
             if creates:
                 break
-
         self.maze.close_wall(x, y, direction)
         return creates
 
@@ -123,7 +117,6 @@ class BaseAlgorithm:
         self.remove_dead_ends()
         return self._ensure_two_paths()
 
-
     def _degree(self, x: int, y: int) -> int:
         """Number of open passages leaving cell (x, y).
 
@@ -136,7 +129,6 @@ class BaseAlgorithm:
             if self.maze.get_neighbor(x, y, d) is not None
             and not self.maze.has_wall(x, y, d)
         )
-
 
     def remove_dead_ends(self) -> None:
         """Open one wall in every dead end (single pass).
@@ -170,7 +162,6 @@ class BaseAlgorithm:
                 options.sort(key=lambda o: o[0])
                 self.maze.open_wall(x, y, options[0][1])
 
-
     def _endpoints(self) -> tuple[Position, Position]:
         """Return (origin, destination) of the search.
 
@@ -179,7 +170,6 @@ class BaseAlgorithm:
         origin = self.maze.entry if self.start is None else self.start
         destination = self.maze.exit if self.finish is None else self.finish
         return origin, destination
-
 
     def solve(self, blocked: set[Edge] | None = None) -> str:
         """Shortest path from origin to destination using BFS.
@@ -235,7 +225,6 @@ class BaseAlgorithm:
         steps.reverse()
         return "".join(steps)
 
-
     def _open_neighbors(self, pos: Position) -> list[Position]:
         """Return the neighbors reachable from `pos`: inside the maze,
         outside the logo and with no wall in between (adjacency list)."""
@@ -250,7 +239,6 @@ class BaseAlgorithm:
             ):
                 result.append(n)
         return result
-
 
     def _all_bridges(self) -> set[Edge]:
         """Find all the bridges of the maze with Tarjan's algorithm, similar to
@@ -293,7 +281,6 @@ class BaseAlgorithm:
                     if low[node] > disc[parent]:
                         bridges.add(frozenset((parent, node)))
         return bridges
-
 
     def _bridges_on_path(self) -> list[Edge] | None:
         """Return the bridges that lie on the shortest path origin ->

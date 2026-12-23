@@ -22,11 +22,9 @@ CLEAN 			= @printf '$(YELLOW)[CLEAN]$(RESET) %s\n' "$(1)"
 BUILD 			= @printf '$(CYAN)[BUILD]$(RESET) %s\n' "$(1)"
 MUTED 			= @printf '$(DIM)$(WHITE)%s$(RESET)\n' "$(1)"
 SECTION			= @printf '\n$(BOLD)$(MAGENTA)=== %s ===$(RESET)\n' "$(1)"
-SECTION2 		= @printf '\n$(BOLD)$(MAGENTA)━━━ %s ━━━$(RESET)\n' "$(1)"
+OK				= @printf '$(GREEN)✔ %s$(RESET)\n' "$(1)"
 # Progress
 PROGRESS = @printf '$(CYAN)[%s/%s]$(RESET) %s\n' "$(1)" "$(2)" "$(3)"
-# Successful operation
-OK = @printf '$(GREEN)✔ %s$(RESET)\n' "$(1)"
 # Failed operation
 FAIL = @printf '$(RED)✘ %s$(RESET)\n' "$(1)"
 
@@ -97,7 +95,7 @@ install: $(VENV_STAMP_DIR)
 	$(call SECTION, Installing)
 	$(call INFO, Installing project in editable mode ...)
 	$(call MUTED, $(VENV_PIP_DIR) install -e)
-	# $(Q)$(VENV_PIP_DIR) install -e $(DEPENDENCIES_PIP)
+	$(Q)$(VENV_PIP_DIR) install -e $(DEPENDENCIES_DIR)
 	$(call SUCCESS, Environment ready.)
 
 run: install
@@ -105,8 +103,8 @@ run: install
 	$(call INFO, Starting maze application ...)
 	$(call CONFIG, Configuration: $(CONFIG_FILE)$(RESET))
 	$(Q)$(VENV_PYTHON_DIR) $(MAZE_MAIN_DIR) $(CONFIG_FILE)
-
-debug: install# ANTERIORMENTE -> $(Q)$(VENV_PYTHON_DIR) -m pdb $(MAZE_MAIN_DIR) $(CONFIG_FILE)
+# ANTERIORMENTE -> $(Q)$(VENV_PYTHON_DIR) -m pdb $(MAZE_MAIN_DIR) $(CONFIG_FILE)
+debug: install
 	$(call SECTION, Debugging App)
 	$(call INFO, Starting debugger ...)
 	$(call CONFIG, Configuration: $(CONFIG_FILE)$(RESET))
@@ -163,25 +161,81 @@ lint: install
 	$(call INFO, Running MyPy on $(LINT_TARGET) ...)
 	$(Q)$(CMD_MYPY) $(MYPY_FLAGS) $(LINT_TARGET)
 	$(call SUCCESS, MyPy completed.)
-	$(call SUCCESS, All lint checks passed.)
+	$(call OK, All lint checks passed.)
 
 lint-strict: install
 	$(call INFO, Running Flake8 on $(LINT_TARGET) ...)
-	$(Q)$(CMD_FLAKE8) $(LINT_TARGET)
+	$(Q)$(CMD_FLAKE8) $(FLAKE8_FLAGS) $(LINT_TARGET)
 	$(call SUCCESS, Flake8 completed.)
 	$(call INFO, Running MyPy in strict mode on $(LINT_TARGET) ...)
 	$(Q)$(CMD_MYPY) --strict $(LINT_TARGET)
 	$(call SUCCESS, MyPy completed.)
-	$(call SUCCESS, Strict lint checks passed.)
+	$(call OK, Strict lint checks passed.)
+
+re:
+	$(Q)$(MAKE) fclean
+	$(Q)$(MAKE) build
+	$(Q)$(MAKE) lint
+	$(Q)$(MAKE) test
+
 
 help:
-	@printf '$(BLUE)A-Maze-Ing$(RESET) - available targets\n\n'
-	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make install' 'Create .venv and install locked dependencies + MiniLibX'
-	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make build'   'Build MiniLibX wheel and mazegen distributions'
-	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make run'     'Run the app directly with .venv/bin/python'
-	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make debug'   'Run the app under pdb inside the virtualenv'
-	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make lint'    'Run flake8 and mypy from the virtualenv'
-	@printf '  $(YELLOW)%-14s$(RESET) %s\n' 'make clean'   'Remove venvs, caches and all generated artifacts'
-	@printf '\nSet V=1 to echo the raw commands.\n'
+	@printf '\n'
+	@printf '$(BOLD)$(MAGENTA)  ╔══════════════════════════════════════════════╗$(RESET)\n'
+	@printf '$(BOLD)$(MAGENTA)  ║              A-Maze-Ing                   ║$(RESET)\n'
+	@printf '$(BOLD)$(MAGENTA)  ║           Project Makefile                ║$(RESET)\n'
+	@printf '$(BOLD)$(MAGENTA)  ╚══════════════════════════════════════════════╝$(RESET)\n'
+	@printf '\n'
 
-re: fclean build lint test # METEMOS run ¿? -> REVISAR LAS REGLAS all & re
+	@printf '$(BOLD)$(CYAN)USAGE$(RESET)\n'
+	@printf '  $(GREEN)make$(RESET) $(YELLOW)<target>$(RESET) [VARIABLE=value]\n'
+	@printf '\n'
+
+	@printf '$(BOLD)$(CYAN)AVAILABLE TARGETS$(RESET)\n'
+	@printf '\n'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'all'          'Run all project checks (lint + test, if configured)'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'install'      'Create virtualenv and install project dependencies'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'run'          'Run the maze application'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'debug'        'Run the application with pdb debugger'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'build'        'Build project distributions'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'clean'        'Remove build artifacts, caches and generated files'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'fclean'       'Clean everything, including the virtual environment'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'lint'         'Run Flake8 and MyPy checks'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'lint-strict'  'Run Flake8 and MyPy in strict mode'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'test'         'Run project tests (if configured)'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 're'           'Full clean, rebuild, lint and test'
+	@printf '  $(YELLOW)%-16s$(RESET) %s\n' 'help'         'Display this help message'
+	@printf '\n'
+
+	@printf '$(BOLD)$(CYAN)CONFIGURATION VARIABLES$(RESET)\n'
+	@printf '\n'
+	@printf '  $(GREEN)%-20s$(RESET) %s\n' 'CONFIG_FILE' 'Maze configuration file'
+	@printf '  $(GREEN)%-20s$(RESET) %s\n' 'TEST_FILES'   'Test files or paths to execute'
+	@printf '  $(GREEN)%-20s$(RESET) %s\n' 'TEST_FLAGS'   'Pytest flags (default: -q)'
+	@printf '  $(GREEN)%-20s$(RESET) %s\n' 'LINT_TARGET'  'Target for lint checks (default: .)'
+	@printf '  $(GREEN)%-20s$(RESET) %s\n' 'V'            'Set to 1 to display executed commands'
+	@printf '\n'
+
+	@printf '$(BOLD)$(CYAN)EXAMPLES$(RESET)\n'
+	@printf '\n'
+	@printf '  $(DIM)$$$(RESET) make install\n'
+	@printf '  $(DIM)$$$(RESET) make run\n'
+	@printf '  $(DIM)$$$(RESET) make run CONFIG_FILE=config/custom.txt\n'
+	@printf '  $(DIM)$$$(RESET) make debug\n'
+	@printf '  $(DIM)$$$(RESET) make build\n'
+	@printf '  $(DIM)$$$(RESET) make lint LINT_TARGET=src\n'
+	@printf '  $(DIM)$$$(RESET) make lint-strict\n'
+	@printf '  $(DIM)$$$(RESET) make test TEST_FILES=tests/test_maze.py\n'
+	@printf '  $(DIM)$$$(RESET) make V=1 run\n'
+	@printf '  $(DIM)$$$(RESET) make clean\n'
+	@printf '  $(DIM)$$$(RESET) make fclean\n'
+	@printf '  $(DIM)$$$(RESET) make re\n'
+	@printf '\n'
+
+	@printf '$(BOLD)$(CYAN)WORKFLOW$(RESET)\n'
+	@printf '\n'
+	@printf '  $(BLUE)install$(RESET) --> $(BLUE)build$(RESET) --> $(BLUE)lint$(RESET) --> $(BLUE)test$(RESET)\n'
+	@printf '\n'
+
+	@printf '$(DIM)Tip: Run "make help" anytime to display this menu.$(RESET)\n'
+	@printf '\n'

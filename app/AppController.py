@@ -1,9 +1,11 @@
 from __future__ import annotations
 import curses
 from themes import MAZE_THEMES
+from errors import ConfigError
 from config import (
-    AppConfig, AppRendererEnum, MAZE_RENDERERS,
-    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS, ConfigError
+    MAZE_GEN_ALGORITHMS as GEN_ALGORITHMS,
+    MAZE_SOLV_ALGORITHMS as SOLV_ALGORITHMS,
+    AppConfig, AppRendererEnum, MAZE_RENDERERS, MazeAlgorithmGen
 )
 from renderers import (
     AppRenderer, AppTerminalRenderer, AppMinilibxRenderer
@@ -58,7 +60,7 @@ class AppController:
     def run_app(self) -> None:
         """Run the aplication."""
         # 1 -> Generas la solucion del maze
-        self._maze_controller.generate_maze_solution()
+        # self._maze_controller.generate_maze_solution()
         # 2 -> Renderizas el maze y despues el menu
         self._select_app_renderer()
         # 3 -> ¿ Se cierran aqui los recursos ?
@@ -66,8 +68,8 @@ class AppController:
     def _select_app_renderer(self) -> None:
         if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
             curses.wrapper(self._app_renderer.render_app)
-        """if self._app_config.app_renderer is AppRendererEnum.MINILIBX:
-            minilibx.wrapper(self._app_renderer.render_app)"""
+        if self._app_config.app_renderer is AppRendererEnum.MINILIBX:
+            pass# minilibx.wrapper(self._app_renderer.render_app)
 
 
     # FUNCIONES RELATIVAS A MENU-CONTROLLER
@@ -99,20 +101,29 @@ class AppController:
 
     def select_app_theme(self) -> None:
         """ OK-VALIDAR """
-        self._app_renderer.render_message("Selecting the theme ...")
-        maze_themes: list[str] = MAZE_THEMES.keys()
+        selected_user_choice: int = ""
+        selected_valid_theme: bool = False
         selected_theme: str = self._app_config.maze_theme
+        maze_themes: list[str] = MAZE_THEMES.keys()
+        self._app_renderer.render_message("Selecting the theme ...")
         self._app_renderer.render_message(
             f"Selected theme: {selected_theme}"
         )
-        self._app_renderer.render_message("Available Maze Themes:")
-        for index, theme in enumerate(maze_themes):
-            self._app_renderer.render_message(f"{index}: {theme}")
-        choice: str = input("Select a theme: ").strip()
-        while not self._check_valid_option(choice, maze_themes):
-            self._app_renderer.render_message("Invalid choice. Please try again.")
-            choice: str = input("Select a theme: ").strip()
-        self._app_config.maze_theme = maze_themes[int(choice)]
+        while not selected_valid_theme:
+            self._app_renderer.render_message("Available Maze Themes:")
+            for index, theme in enumerate(maze_themes):
+                self._app_renderer.render_message(f"{index}: {theme}")
+            choice: str = self._app_renderer.prompt_user("Select a theme: ").strip()
+            if choice is None:
+                continue # debido posiblemente a si se hace clic en enter sin haber escrito nada creo ¿?
+            if not self._check_valid_option(choice, maze_themes):
+                self._app_renderer.render_message(
+                    "Invalid choice. Please try again."
+                )
+                continue
+            selected_valid_theme = True
+            selected_user_choice = int(choice)
+        self._app_config.maze_theme = maze_themes[selected_user_choice]
         new_selected_theme: str = self._app_config.maze_theme
         self._app_renderer.render_message(
             f"Selected theme: {new_selected_theme}"
@@ -123,49 +134,69 @@ class AppController:
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
-        self._app_renderer.render_message("Selecting the renderer ...")
+        selected_user_choice: int = ""
+        selected_valid_renderer: bool = False
+        selected_renderer: AppRendererEnum = self._app_config.app_renderer
         maze_renderers: list[str] = MAZE_RENDERERS.keys()
-        selected_renderer = self._app_config.app_renderer
+        self._app_renderer.render_message("Selecting the renderer ...")
         self._app_renderer.render_message(
             f"Selected renderer: {selected_renderer}"
         )
-        self._app_renderer.render_message("Available Maze Renderers:")
-        for index, theme in enumerate(maze_renderers):
-            self._app_renderer.render_message(
-                f"{index}: {theme}"
-            )
-        choice = input("Select a renderer: ").strip()
-        while not self._check_valid_option(choice, maze_renderers):
-            self._app_renderer.render_message("Invalid choice. Please try again.")
-            choice = input("Select a renderer: ").strip()
-        self._app_config.app_renderer = maze_renderers[int(choice)]
-        new_selected_renderer = self._app_config.app_renderer
+        while not selected_valid_renderer:
+            self._app_renderer.render_message("Available Maze Renderers:")
+            for index, theme in enumerate(maze_renderers):
+                self._app_renderer.render_message(
+                    f"{index}: {theme}"
+                )
+            choice: str = self._app_renderer.prompt_user(
+                "Select a renderer: "
+            ).strip()
+            if choice is None:
+                continue # debido posiblemente a si se hace clic en enter sin haber escrito nada creo ¿?
+            if not self._check_valid_option(choice, maze_renderers):
+                self._app_renderer.render_message(
+                    "Invalid choice. Please try again."
+                )
+                continue
+            selected_user_choice = int(choice)
+            selected_valid_renderer = True
+        self._app_config.app_renderer = maze_renderers[selected_user_choice]
+        new_selected_renderer: AppRendererEnum = self._app_config.app_renderer
         self._app_renderer.render_message(
-            f"Selected renderer: {self._app_config.app_renderer}"
+            f"Selected renderer: {new_selected_renderer}"
         )
         if new_selected_renderer is not selected_renderer:
-            self._notify_app_renderer_config_change()
             # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
+            self._notify_app_renderer_config_change()
             self._app_renderer.render_app()#solo afectaria al maze, no al menu pero cree que hay que renderizar todo de nuevo, el maze y luego el menu(como un pack)
 
     def select_maze_gen_algorithm(self) -> None:
         """ OK-VALIDAR """
+        selected_user_choice: int = ""
+        selected_valid_algorithm: bool = False
+        selected_gen_algorithm: MazeAlgorithmGen = self._app_config.maze_algorithm_gen
         self._app_renderer.render_message("Selecting maze generation algorithm...")
         self._app_renderer.render_message(
-            f"Selected algorithm: {self._app_config.maze_algorithm_gen}"
+            f"Selected algorithm: {selected_gen_algorithm}"
         )
-        self._app_renderer.render_message("Available Maze Generation Algorithms:")
-        for index, algorithm in enumerate(MAZE_GEN_ALGORITHMS):
-            self._app_renderer.render_message(
-                f"{index}: {algorithm}"
-            )
-        choice = input("Select a generation algorithm: ").strip()
-        while not self._check_valid_option(choice, MAZE_GEN_ALGORITHMS):
-            self._app_renderer.render_message("Invalid choice. Please try again.")
-            choice = input("Select a generation algorithm: ").strip()
-        self._app_config.maze_algorithm_gen = MAZE_GEN_ALGORITHMS[int(choice)]
+        while not selected_valid_algorithm:
+            self._app_renderer.render_message("Available Maze Generation Algorithms:")
+            for index, algorithm in enumerate(GEN_ALGORITHMS):
+                self._app_renderer.render_message(
+                    f"{index}: {algorithm}"
+                )
+            choice = self._app_renderer.prompt_user(
+                "Select a generation algorithm: "
+            ).strip()
+            if not self._check_valid_option(choice, GEN_ALGORITHMS):
+                self._app_renderer.render_message("Invalid choice. Please try again.")
+                continue
+            selected_user_choice = int(choice)
+            selected_valid_algorithm = True
+        self._app_config.maze_algorithm_gen = GEN_ALGORITHMS[selected_user_choice]
+        new_selected_gen_alg: MazeAlgorithmGen = self._app_config.maze_algorithm_gen
         self._app_renderer.render_message(
-            f"Selected algorithm: {self._app_config.maze_algorithm_gen}"
+            f"Selected algorithm: {new_selected_gen_alg}"
         )
         self._notify_app_maze_config_change()
 
@@ -180,10 +211,10 @@ class AppController:
             self._app_renderer.render_message(
                 f"{index}: {algorithm}"
             )
-        choice = input("Select a solving algorithm: ").strip()
+        choice = self._app_renderer.prompt_user("Select a solving algorithm: ").strip()
         while not self._check_valid_option(choice, MAZE_SOLV_ALGORITHMS):
             self._app_renderer.render_message("Invalid choice. Please try again.")
-            choice = input("Select a solving algorithm: ").strip()
+            choice = self._app_renderer.prompt_user("Select a solving algorithm: ").strip()
         self._app_config.maze_algorithm_solv = MAZE_SOLV_ALGORITHMS[int(choice)]
         self._app_renderer.render_message(
             f"Selected algorithm: {self._app_config.maze_algorithm_solv}"
@@ -197,7 +228,7 @@ class AppController:
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE SALIDA) -> HACER EN model_validator de pydantic
         """
         self._app_renderer.render_message("Setting entry point...")
-        x, y = input(
+        x, y = self._app_renderer.prompt_user(
             "Set the coordinates for the entry point(x,y): "
         ).strip().split(",", 2)
         valid_width = 0 <= x < self._app_config.maze_width
@@ -206,7 +237,7 @@ class AppController:
             self._app_renderer.render_message(
                 "Invalid coordinates. Please try again."
             )
-            x, y = input(
+            x, y = self._app_renderer.prompt_user(
                 "Set the coordinates for the entry point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_entry = (x, y)
@@ -215,7 +246,7 @@ class AppController:
     def select_exit_point(self) -> None:
         """ OK-VALIDAR """
         self._app_renderer.render_message("Setting exit point...")
-        x, y = input(
+        x, y = self._app_renderer.prompt_user(
             "Set the coordinates for the exit point(x,y): "
         ).strip().split(",", 2)
         valid_width = 0 <= x < self._app_config.maze_width
@@ -224,7 +255,7 @@ class AppController:
             self._app_renderer.render_message(
                 "Invalid coordinates. Please try again."
             )
-            x, y = input(
+            x, y = self._app_renderer.prompt_user(
                 "Set the coordinates for the exit point(x,y): "
             ).strip().split(",", 2)
         self._app_config.maze_exit = (x, y)
@@ -245,11 +276,11 @@ class AppController:
         # Implement the logic to hide the shortest path from entry to exit
 
     def exit_program(self) -> None:
-        # AppController
         self._app_renderer.render_message("Exiting program ...")
+        self._app_renderer.set_app_running(False)
         """PROBLEMA GRAVE, HAY QUE CERRAR TODOS LOS RECURSOS UTILIZADOS ANTES DE FINALIZAR LA APLICACION
         (ALOMEJOR SE PUEDE CREAR UN SETTER QUE ESTABLEZCA EN AppTerminalRenderer -> self._app_running = False)
-        para que en la siguiente ejecucion se ciewrre todo y no haya que hacer de forma abrupta un exit() o similar.
+        para que en la siguiente ejecucion se cierre todo y no haya que hacer de forma abrupta un exit() o similar.
         """
 
     # FUNCIONES RELATIVAS A MAZE-CONTROLLER

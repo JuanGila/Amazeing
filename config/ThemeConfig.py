@@ -54,8 +54,7 @@ class MazeThemePalette:
     path: str | int
 
     def get(self, color_type: ColorType) -> str | int:
-        """Return the hexadecimal color for a given color type.
-        SIRVE PARA OBTENER EL COLOR CORRESPONDIENTE AL TIPO DE CELDA QUE HAYA QUE PINTAR PARA PINTARLA."""
+        """Return the hexadecimal color for a given color type."""
         return getattr(self, color_type.value)
 
 

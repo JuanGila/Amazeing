@@ -1,8 +1,12 @@
-from __future__ import annotations
 import curses
 from typing import Protocol
 from abc import ABC, abstractmethod
 from controllers import MENU_OPTIONS
+
+
+class _MenuRendererActions(Protocol):
+    def exec_menu_choice(self, user_choice: int):
+        ...
 
 
 class MenuRenderer(ABC):
@@ -11,22 +15,26 @@ class MenuRenderer(ABC):
         self, menu_window: object,
         menu_render_actions: _MenuRendererActions
     ) -> None:
+        """Initialize the renderer with the basic atributes.
+        Args:
+            menu_window (object): The window that belongs to the renderer.
+            menu_render_actions (_MenuRendererActions): The actions that
+                this renderer can do in the top-level component.
+        """
         pass
 
     @abstractmethod
     def render_menu(self) -> None:
-        """"""
+        """Render and manage the menu visual interface."""
         pass
 
     @abstractmethod
     def handle_key(self, key: int) -> None:
-        """"""
+        """Handles the selected menu option.
+        Args:
+            key (int): The selected keypad key.
+        """
         pass
-
-
-class _MenuRendererActions(Protocol):
-    def exec_menu_choice(self, user_choice: int):
-        ...
 
 
 class MenuTerminalRenderer(MenuRenderer):

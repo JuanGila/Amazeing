@@ -1,4 +1,3 @@
-from __future__ import annotations
 import curses
 from typing import Protocol
 from abc import ABC, abstractmethod
@@ -12,6 +11,11 @@ from . import (
     MazeRenderer, MazeTerminalRenderer, MazeMinilibxRenderer,
     MenuRenderer, MenuTerminalRenderer, MenuMinilibxRenderer,
 )
+
+
+class _AppRendererActions(Protocol):
+    def exec_menu_choice_handler(self, user_choice: int) -> None:
+        ...
 
 
 class AppRenderer(ABC):
@@ -33,13 +37,30 @@ class AppRenderer(ABC):
         pass
 
     @abstractmethod
+    def set_app_running(
+        self, app_running_state: bool
+    ) -> None:
+        """Setter that sets the new value."""
+        ...
+
+    @abstractmethod
     def _create_windows(self) -> None:
-        """"""
+        """Create the related renderer windows.
+        Windows to be created:
+            Maze-Window: Window that render the Maze.
+            Menu-Window: Window that render the Menu.
+            Logs-Window: Window that render the Logs.
+        """
         pass
 
     @abstractmethod
     def _create_renderers(self) -> None:
-        """"""
+        """Create the related renderers.
+        Renderers to be created:
+            Maze-Renderer: Renderer that manages the Maze rendering.
+            Menu-Renderer: Renderer that manages the Menu rendering.
+            Logs-Renderer: Renderer that manages the Logs rendering.
+        """
         pass
 
     @abstractmethod
@@ -108,10 +129,16 @@ class AppRenderer(ABC):
         """
         pass
 
+    @abstractmethod
+    def prompt_user(self, prompt_message: str) -> str | None:
+        """Request input from the user.
 
-class _AppRendererActions(Protocol):
-    def exec_menu_choice_handler(self, user_choice: int) -> None:
-        ...
+        Args:
+            prompt_message (str): The prompt message.
+        Returns:
+            The entered text, or None if input was cancelled.
+        """
+        pass
 
 
 class AppTerminalRenderer(AppRenderer):
@@ -129,6 +156,10 @@ class AppTerminalRenderer(AppRenderer):
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
+
+    def set_app_running(self, app_running_state: bool) -> None:
+        """Sets the new app-running-state."""
+        self._app_running = app_running_state
 
     def _initialize_rendering_data(self) -> None:
         self._screen_height, self._screen_width = self._std_scr.getmaxyx()
@@ -189,7 +220,12 @@ class AppTerminalRenderer(AppRenderer):
         )"""
 
     def exec_menu_choice(self, user_choice: int) -> None:
+        """Execute the action associated with a menu selection."""
         self._renderer_actions.exec_menu_choice_handler(user_choice)
+
+    def prompt_user(self, prompt_message: str) -> str | None:
+        """Request input from the user."""
+        return self._logs_renderer.prompt_user(prompt_message)
 
     def render_message(
         self, message_to_render: str,
@@ -218,6 +254,7 @@ class AppTerminalRenderer(AppRenderer):
             key = self._std_scr.getch()
             if key == ord("q"):
                 self._app_running = False
+                continue
             self._menu_renderer.handle_key(key)
 
 
@@ -234,10 +271,16 @@ class AppMinilibxRenderer:
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
 
-    # FUNCIONES RELATIVAS AL APP-RENDERER -> INIT
     def _create_renderers(self) -> None:
-        self._menu_renderer: MenuRenderer = MenuMinilibxRenderer()
-        self._maze_renderer: MazeRenderer = MazeMinilibxRenderer()
+        self._menu_renderer: MenuRenderer = MenuMinilibxRenderer(
+            self._menu_window, menu_render_actions=self
+        )
+        self._maze_renderer: MazeRenderer = MazeMinilibxRenderer(
+            self._maze_window, maze_render_actions=self
+        )
+        self._logs_renderer: LogsRenderer = LogsMinilibxRenderer(
+            self._logs_window, logs_render_actions=self
+        )
         self._maze_theme: MazeTheme = MAZE_THEMES.get(
             self._theme_config.maze_theme
         )

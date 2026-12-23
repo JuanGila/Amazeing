@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Punto de entrada de la aplicación A-Maze-ing."""
-from __future__ import annotations
 import sys
 from pathlib import Path
 from typing import Sequence
-from core import MazeError
+from config import AppConfig
 from app import AppController
-from config import AppConfig, ConfigError
+from errors import ConfigError, MazeError
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.txt"
-USAGE = "Uso: python3 a_maze_ing.py [config.txt]"
+PROJECT_ROOT_PATH: Path = Path(__file__).resolve().parent
+DEFAULT_CONFIG: Path = PROJECT_ROOT_PATH / "config" / "config.txt"
 
 
 def _config_path(arguments: Sequence[str]) -> Path:
@@ -22,7 +20,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Ejecuta la aplicación y devuelve el código de salida."""
     arguments = list(sys.argv[1:] if argv is None else argv)
     if len(arguments) > 1:
-        print(USAGE, file=sys.stderr)
+        print("Usage: python3 a_maze_ing.py [config.txt]", file=sys.stderr)
     try:
         AppController(
             AppConfig.from_file(_config_path(arguments))
@@ -39,7 +37,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error inesperado: {error}", file=sys.stderr)
     except KeyboardInterrupt:
         print(
-            "\nEjecución interrumpida por el usuario. Saliendo ...", file=sys.stderr,
+            "\nExecution interrupted by user. Exiting ...", file=sys.stderr,
         )
     else:
         return 0
