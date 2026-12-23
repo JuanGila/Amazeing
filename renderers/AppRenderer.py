@@ -248,7 +248,7 @@ class AppTerminalRenderer(AppRenderer):
         self._logs_renderer.add_log_message("Laberinto cargado ...")
         self._logs_renderer.add_log_message("Waiting instructions ...", True)
         while self._app_running:
-            # self._maze_renderer.render_maze()
+            self._maze_renderer.render_maze()
             self._menu_renderer.render_menu()
             curses.doupdate()
             key = self._std_scr.getch()

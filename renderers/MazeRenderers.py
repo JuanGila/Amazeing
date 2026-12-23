@@ -16,7 +16,7 @@ class MazeRenderer(ABC):
     """Interfaz común de los renderers del laberinto."""
 
     @abstractmethod
-    def run(
+    def render_maze(
         self, path: str | None = None,
         player: tuple[int, int] | None = None,
     ) -> None:
@@ -28,20 +28,6 @@ class MazeRenderer(ABC):
             player: Posición ``(x, y)`` del jugador. Si es ``None`` no se
                 dibuja.
         """
-
-
-class MazeMinilibxRenderer(MazeRenderer):
-    """Pendiente de implementar."""
-
-    def __init__(self, maze: Maze, theme: str) -> None:
-        self.maze = maze
-        self.theme = theme
-
-    def run(
-        self, path: str | None = None,
-        player: tuple[int, int] | None = None,
-    ) -> None:
-        raise NotImplementedError
 
 
 class MazeTerminalRenderer(MazeRenderer):
@@ -59,7 +45,7 @@ class MazeTerminalRenderer(MazeRenderer):
         # Número de color de la terminal -> número de par de curses.
         self._pairs: dict[int, int] = {}
 
-    def run(
+    def render_maze(
         self, path: str | None = None,
         player: tuple[int, int] | None = None,
     ) -> None:
@@ -70,7 +56,7 @@ class MazeTerminalRenderer(MazeRenderer):
         self._draw_canvas(self._build_canvas(path))
         if player is not None:
             self._draw_player(player)
-        self.screen.refresh()
+        self.screen.noutrefresh()
 
     # -- Colores -------------------------------------------------------------
     def _setup_colors(self) -> None:
@@ -159,3 +145,17 @@ class MazeTerminalRenderer(MazeRenderer):
         row, col = 2 * y + 1, (2 * x + 1) * 2
         if row < max_y and col + 2 < max_x:
             self.screen.addstr(row, col, "@@", curses.A_REVERSE)
+
+
+class MazeMinilibxRenderer(MazeRenderer):
+    """Pendiente de implementar."""
+
+    def __init__(self, maze: Maze, theme: str) -> None:
+        self.maze = maze
+        self.theme = theme
+
+    def run(
+        self, path: str | None = None,
+        player: tuple[int, int] | None = None,
+    ) -> None:
+        raise NotImplementedError

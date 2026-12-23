@@ -9,46 +9,58 @@ from types import MappingProxyType as MappProxyType
 
 class _MenuAction(Enum):
     """Enum representing the possible actions in a menu."""
-    DISPLAY_MAZE_MENU_OPTION: _MenuOption = auto()
-    REGENERATE_MAZE_MENU_OPTION: _MenuOption = auto()
-    SELECT_MAZE_WALL_COLOR_MENU_OPTION: _MenuOption = auto()
-    SELECT_MAZE_THEME_MENU_OPTION: _MenuOption = auto()
-    SELECT_MAZE_RENDERER_MENU_OPTION: _MenuOption = auto()
-    SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION: _MenuOption = auto()
-    SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION: _MenuOption = auto()
-    SET_ENTRY_POINT_MENU_OPTION: _MenuOption = auto()
-    SET_EXIT_POINT_MENU_OPTION: _MenuOption = auto()
-    SELECT_42_PATTERN_COLOR_MENU_OPTION: _MenuOption = auto()
-    SHOW_SHORTEST_PATH_MENU_OPTION: _MenuOption = auto()
-    HIDE_SHORTEST_PATH_MENU_OPTION: _MenuOption = auto()
-    EXIT_PROGRAM_MENU_OPTION: _MenuOption = auto()
+    DISPLAY_MAZE_MENU_OPTION = auto()
+    REGENERATE_MAZE_MENU_OPTION = auto()
+    SELECT_MAZE_WALL_COLOR_MENU_OPTION = auto()
+    SELECT_MAZE_THEME_MENU_OPTION = auto()
+    SELECT_MAZE_RENDERER_MENU_OPTION = auto()
+    SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = auto()
+    SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = auto()
+    SET_ENTRY_POINT_MENU_OPTION = auto()
+    SET_EXIT_POINT_MENU_OPTION = auto()
+    SELECT_42_PATTERN_COLOR_MENU_OPTION = auto()
+    SHOW_SHORTEST_PATH_MENU_OPTION = auto()
+    HIDE_SHORTEST_PATH_MENU_OPTION = auto()
+    EXIT_PROGRAM_MENU_OPTION = auto()
 
 
 class _MenuActions(Protocol):
     def display_menu(self) -> None:
         ...
+
     def regenerate_maze(self) -> None:
         ...
+
     def select_maze_wall_color(self) -> None:
         ...
+
     def select_42_pattern_color(self) -> None:
         ...
+
     def select_app_theme(self) -> None:
         ...
+
     def select_app_renderer(self) -> None:
         ...
+
     def select_maze_gen_algorithm(self) -> None:
         ...
+
     def select_maze_solv_algorithm(self) -> None:
         ...
+
     def select_entry_point(self) -> None:
         ...
+
     def select_exit_point(self) -> None:
         ...
+
     def show_shortest_path(self) -> None:
         ...
+
     def hide_shortest_path(self) -> None:
         ...
+
     def exit_program(self) -> None:
         ...
 
@@ -120,9 +132,10 @@ EXIT_PROGRAM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
 MENU_OPTIONS: Final[Mapping[int, _MenuOption]] = MappProxyType({
-    option.key: option for name, option in globals().items()
-    if name.endswith("_MENU_OPTION") and isinstance(option, _MenuOption)
+    item.key: item for item_name, item in globals().items()
+    if item_name.endswith("_MENU_OPTION") and isinstance(item, _MenuOption)
 })
+
 
 class MenuController:
     def __init__(self, menu_actions: _MenuActions):
@@ -156,7 +169,7 @@ class MenuController:
                 self._menu_actions.exit_program
         }
 
-    def handle_choice(self, user_choice: str) -> None:
+    def handle_choice(self, user_choice: int) -> None:
         option: _MenuOption = MENU_OPTIONS.get(user_choice)
         if option is None:
             raise ValueError(f"Invalid choice: {user_choice}\n")

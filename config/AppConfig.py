@@ -2,6 +2,7 @@
 from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
+import random
 from typing import Any, Final
 from pydantic import (
     BaseModel, Field, ConfigDict,
@@ -11,7 +12,7 @@ from errors import ConfigError
 from . import (
     ThemeConfig, MazeThemeEnum,
     RendererConfig, AppRendererEnum,
-    MAZE_RENDERERS, DEFAULT_MAZE_RENDERER,
+    APP_RENDERERS, DEFAULT_APP_RENDERER,
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
     DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
     MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
@@ -184,8 +185,8 @@ class _AppConfigParser:
         perfect = self._parse_bool("PERFECT", config_values["PERFECT"])
         # REVISAR SI LA SEED PUEDE SER OTRA DISTINTA A 42 Y SI HACER OTRA DISTINTA(O CUALQIER SEED DE 2 DIFRAS) PUEDE CONSIDERARSE COMO BONUS
         maze_seed = self._parse_int(
-            "SEED", config_values["SEED"]
-            if "SEED" in config_values else "42"
+            "MAZE_SEED", config_values["MAZE_SEED"]
+            if "MAZE_SEED" in config_values else "42"
         )
         algorithm_gen = self._parse_choice(
             "ALGORITHM_GEN",
@@ -204,8 +205,8 @@ class _AppConfigParser:
         )
         renderer = self._parse_choice(
             "RENDERER",
-            config_values.get("RENDERER", DEFAULT_MAZE_RENDERER),
-            MAZE_RENDERERS,
+            config_values.get("RENDERER", DEFAULT_APP_RENDERER),
+            APP_RENDERERS,
         )
         config_data = {
             "maze_width": width, "maze_height": height,
@@ -269,7 +270,11 @@ class AppConfig(BaseModel):
         default=False, description="Indicates if the maze is perfect"
     )
     maze_seed: int = Field(
-        default=42, description="Seed for maze generation."
+        default=42, description="Seed for maze rendering."
+    )
+    alg_seed: int = Field(
+        default=random.randint(1, 99),
+        description="Seed for maze generation."
     )
     maze_algorithm_gen: MazeAlgorithmGen = Field(
         default=DEFAULT_ALGORITHM_GEN,
@@ -284,12 +289,12 @@ class AppConfig(BaseModel):
         description="Theme used for maze renderer."
     )
     app_renderer: AppRendererEnum = Field(
-        default=DEFAULT_MAZE_RENDERER,
+        default=DEFAULT_APP_RENDERER,
         description="Renderer used for maze rendering."
     )
 
     @model_validator(mode="after")
-    def validate_coordinates(self):
+    def validate_coordinates(self) -> AppConfig:
         x, y = self.maze_entry
         if not (0 <= x < self.maze_width and 0 <= y < self.maze_height):
             raise ValidationError(

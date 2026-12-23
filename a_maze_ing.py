@@ -4,8 +4,9 @@ import sys
 from pathlib import Path
 from typing import Sequence
 from config import AppConfig
-from app import AppController
+from controllers import AppController
 from errors import ConfigError, MazeError
+
 
 PROJECT_ROOT_PATH: Path = Path(__file__).resolve().parent
 DEFAULT_CONFIG: Path = PROJECT_ROOT_PATH / "config" / "config.txt"

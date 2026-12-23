@@ -23,17 +23,18 @@ class MazeConfig(BaseModel):
     perfect: bool
     output_file: str
     maze_seed: int
+    alg_seed: int
     maze_algorithm_gen: MazeAlgorithmGen
     maze_algorithm_solv: MazeAlgorithmSolv
 
 
-DEFAULT_ALGORITHM_GEN: Final[
+DEFAULT_GEN_ALGORITHM: Final[
     MazeAlgorithmGen
 ] = MazeAlgorithmGen.DFS_ALGORITHM
 MAZE_GEN_ALGORITHMS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmGen
 )
-DEFAULT_ALGORITHM_SOLV: Final[
+DEFAULT_SOLV_ALGORITHM: Final[
     MazeAlgorithmSolv
 ] = MazeAlgorithmSolv.A_STAR_ALGORITHM
 MAZE_SOLV_ALGORITHMS: Final[tuple[str, ...]] = tuple(

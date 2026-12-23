@@ -1,7 +1,9 @@
+from .AppController import AppController
 from .MazeController import MazeController
 from .MenuController import MenuController, MENU_OPTIONS
 
 __all__ = [
+    "AppController",
     "MazeController",
     "MenuController",
     "MENU_OPTIONS"

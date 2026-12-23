@@ -14,7 +14,7 @@ class RendererConfig(BaseModel):
 
 
 RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer
-MAZE_RENDERERS: tuple[AppRendererEnum, ...] = tuple(
+APP_RENDERERS: tuple[AppRendererEnum, ...] = tuple(
     renderer.value for renderer in AppRendererEnum
 )
-DEFAULT_MAZE_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL
+DEFAULT_APP_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL

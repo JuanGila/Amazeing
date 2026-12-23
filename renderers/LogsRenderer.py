@@ -71,7 +71,8 @@ class LogsTerminalRenderer:
         self._logs_window.box()
         self._logs_window.addstr(0, 2, " INPUT ")
         height, width = self._logs_window.getmaxyx()
-        prompt_y = 1, prompt_x = 2
+        prompt_y = 1
+        prompt_x = 2
         self._logs_window.addnstr(
             prompt_y, prompt_x,
             prompt_message,

@@ -95,7 +95,7 @@ install: $(VENV_STAMP_DIR)
 	$(call SECTION, Installing)
 	$(call INFO, Installing project in editable mode ...)
 	$(call MUTED, $(VENV_PIP_DIR) install -e)
-	$(Q)$(VENV_PIP_DIR) install -e $(DEPENDENCIES_DIR)
+	# $(Q)$(VENV_PIP_DIR) install -e $(DEPENDENCIES_DIR)
 	$(call SUCCESS, Environment ready.)
 
 run: install

@@ -4,48 +4,39 @@ from .ThemeConfig import (
 )
 from .RendererConfig import (
     AppRendererEnum, RendererConfig, RESET,
-    MAZE_RENDERERS, DEFAULT_MAZE_RENDERER
+    APP_RENDERERS, DEFAULT_APP_RENDERER
 )
 from .MazeConfig import (
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
-    DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
+    DEFAULT_GEN_ALGORITHM, DEFAULT_SOLV_ALGORITHM,
     MazeAlgorithmGen, MazeAlgorithmSolv, MazeConfig
 )
 from .AppConfig import AppConfig, ConfigError
 from .LogsConfig import LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL
 
-_theme_exports = [
+__all__ = [
     "MazeThemeEnum",
     "ThemeConfig",
     "ColorType",
     "MazeThemePalette",
     "MazeTheme",
-]
-_renderer_exports = [
     "AppRendererEnum",
     "RendererConfig",
     "RESET",
-    "MAZE_RENDERERS",
-    "DEFAULT_MAZE_RENDERER",
-]
-_maze_exports = [
+    "APP_RENDERERS",
+    "DEFAULT_APP_RENDERER",
     "MazeConfig",
     "MazeAlgorithmGen",
     "MazeAlgorithmSolv",
     "MAZE_GEN_ALGORITHMS",
     "MAZE_SOLV_ALGORITHMS",
-    "DEFAULT_ALGORITHM_GEN",
-    "DEFAULT_ALGORITHM_SOLV",
-]
-_app_exports = [
+    "DEFAULT_GEN_ALGORITHM",
+    "DEFAULT_SOLV_ALGORITHM",
     "AppConfig",
     "ConfigError",
-]
-_logs_exports = [
     "LogMessageLevelEnum",
     "DEFAULT_LOG_MSG_LEVEL",
 ]
-__all__ = _theme_exports + _renderer_exports + _maze_exports + _app_exports + _logs_exports
 __version__ = "1.0.0"
 __author__ = ("jgilaber", "pvivas-f")
 __license__ = "MIT"

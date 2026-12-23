@@ -78,7 +78,7 @@ SYNTHWAVE_42_THEME: Final[MazeTheme] = MazeTheme.build_theme(
 MAZE_THEMES: Final[
     Mapping[MazeThemeEnum, MazeTheme]
 ] = MappingProxyType({
-    theme.name: theme for name, theme in globals().items()
-    if name.endswith("_THEME") and isinstance(theme, MazeTheme)
-})
+    item.name: item for item_name, item in globals().items()
+    if item_name.endswith("_THEME") and isinstance(item, MazeTheme)
+}) 
 DEFAULT_MAZE_THEME: Final[MazeThemeEnum] = MazeThemeEnum.MIDNIGHT_CYBER

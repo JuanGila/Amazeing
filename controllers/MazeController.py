@@ -1,15 +1,16 @@
 from __future__ import annotations
 from pathlib import Path
+from errors import MazeError
 from config import MazeConfig
+from core import Maze as MazeModel
 from generator import MazeGenerator
-from core import Maze as MazeModel, MazeError  # por si lo capturas fuera
 
 
 class MazeController:
     """App-level maze: config + theme + generator + output."""
 
-    def __init__(self, maze_conf: MazeConfig) -> None:
-        self._maze_config: MazeConfig = maze_conf
+    def __init__(self, maze_config: MazeConfig) -> None:
+        self._maze_config: MazeConfig = maze_config
         self.regenerations = 0
         self._generate()
         self.write_maze()
@@ -21,7 +22,7 @@ class MazeController:
         self._model: MazeModel = self._generator.generate()
         self._shortest_path: str = self._generator.solve()
 
-    def _build_generator(self, seed: int | None) -> MazeGenerator:
+    def _build_generator(self, seed: int) -> MazeGenerator:
         config = self._maze_config
         return MazeGenerator(
             width=config.maze_width,
@@ -53,9 +54,7 @@ class MazeController:
 
     def _current_seed(self) -> int | None:
         """Calcula la semilla de la siguiente generación."""
-        if self._maze_config.maze_seed is None:
-            return None
-        return self._maze_config.maze_seed + self.regenerations
+        return self._maze_config.alg_seed + self.regenerations
 
     def _to_hex_grid(self) -> list[str]:
         return ["".join(c.to_hex() for c in row) for row in self._model.grid]
