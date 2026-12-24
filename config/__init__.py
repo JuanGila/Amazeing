@@ -1,6 +1,7 @@
 from .ThemeConfig import (
     MazeThemeEnum, ThemeConfig,
-    ColorType, MazeThemePalette, MazeTheme
+    MazeThemePalette, MazeTheme, AUX_COLOR_OPTIONS,
+    ColorType, COLOR_TYPES, COLOR_TYPE_MENU_MESSAGES,
 )
 from .RendererConfig import (
     AppRendererEnum, RendererConfig, RESET,
@@ -18,8 +19,11 @@ __all__ = [
     "MazeThemeEnum",
     "ThemeConfig",
     "ColorType",
+    "COLOR_TYPES",
+    "COLOR_TYPE_MENU_MESSAGES",
     "MazeThemePalette",
     "MazeTheme",
+    "AUX_COLOR_OPTIONS",
     "AppRendererEnum",
     "RendererConfig",
     "RESET",

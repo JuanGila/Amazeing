@@ -76,7 +76,7 @@ SYNTHWAVE_42_THEME: Final[MazeTheme] = MazeTheme.build_theme(
     ),
 )
 MAZE_THEMES: Final[
-    Mapping[MazeThemeEnum, MazeTheme]
+    dict[MazeThemeEnum, MazeTheme]
 ] = MappingProxyType({
     item.name: item for item_name, item in globals().items()
     if item_name.endswith("_THEME") and isinstance(item, MazeTheme)

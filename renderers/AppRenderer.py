@@ -223,9 +223,11 @@ class AppTerminalRenderer(AppRenderer):
         """Execute the action associated with a menu selection."""
         self._renderer_actions.exec_menu_choice_handler(user_choice)
 
-    def prompt_user(self, prompt_message: str) -> str | None:
-        """Request input from the user."""
-        return self._logs_renderer.prompt_user(prompt_message)
+    def render_maze_wall_colour(self, new_wall_colour: str | int) -> None:
+        if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
+            self._maze_renderer.render_wall_colour(int(new_wall_colour))
+        if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
+            raise NotImplementedError
 
     def render_message(
         self, message_to_render: str,
@@ -236,6 +238,10 @@ class AppTerminalRenderer(AppRenderer):
         self._logs_renderer.add_log_message(
             message_to_render, render_message, message_level
         )
+
+    def prompt_user(self, prompt_message: str) -> str | None:
+        """Request input from the user."""
+        return self._logs_renderer.prompt_user(prompt_message)
 
     def render_app(self, stdscr: curses.window) -> None:
         """Render the aplication on terminal."""
