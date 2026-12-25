@@ -1,14 +1,12 @@
-from __future__ import annotations
+#from __future__ import annotations
 import curses
-from typing import Iterable
-from themes import MAZE_THEMES
 from errors import ConfigError
 from config import (
     APP_RENDERERS, AUX_COLOR_OPTIONS,
     MAZE_GEN_ALGORITHMS as GEN_ALGORITHMS,
-    MAZE_SOLV_ALGORITHMS as SOLV_ALGORITHMS, COLOR_TYPE_MENU_MESSAGES,
-    MazeAlgorithmGen, MazeAlgorithmSolv, ColorType, COLOR_TYPES,
-    AppConfig, AppRendererEnum, MazeThemeEnum, MazeThemePalette,
+    MAZE_SOLV_ALGORITHMS as SOLV_ALGORITHMS,
+    MazeAlgorithmGen, MazeAlgorithmSolv, ColorType, MAZE_THEMES,
+    AppConfig, AppRendererEnum, MazeThemeEnum, COLOR_TYPE_MENU_MESSAGES
 )
 from . import MenuController, MazeController, MENU_OPTIONS
 from renderers import AppRenderer, AppTerminalRenderer, AppMinilibxRenderer
@@ -64,15 +62,32 @@ class AppController:
         # 1 -> Generas la solucion del maze
         # self._maze_controller.generate_maze()
         # 2 -> Renderizas el maze y despues el menu
-        self._select_app_renderer()
+        self._select_app_runner()
         # 3 -> ¿ Se cierran aqui los recursos ?
 
-    def _select_app_renderer(self) -> None:
+    def _select_app_runner(self) -> None:
         if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
             curses.wrapper(self._app_renderer.render_app)
         if self._app_config.app_renderer is AppRendererEnum.MINILIBX:
             # minilibx.wrapper(self._app_renderer.render_app)
-            pass
+            raise NotImplementedError
+
+    def _get_user_choice(
+            self, message: str, options: list[str], prompt: str
+        ) -> str:
+            """ OK-VALIDAR """
+            user_choice: str = ""
+            selected_valid_option: bool = False
+            while not selected_valid_option:
+                self._app_renderer.render_message(message)
+                self._enumerate_options(options)
+                choice: str | None = self._app_renderer.prompt_user(prompt)
+                # debido posiblemente a si se hace clic en enter sin haber escrito nada creo ¿?
+                if not self._check_option(choice, options):
+                    continue
+                user_choice = choice
+                selected_valid_option = True
+            return user_choice
 
     def _enumerate_options(self, items: list[str]) -> None:
         """Enumerate and render the available items/options."""
@@ -92,35 +107,20 @@ class AppController:
             return False
         return True
 
-    def _get_user_choice(
-        self, message: str, options: list[str], prompt: str
-    ) -> str:
-        """ OK-VALIDAR """
-        user_choice: str = ""
-        selected_valid_option: bool = False
-        while not selected_valid_option:
-            self._app_renderer.render_message(message)
-            self._enumerate_options(options)
-            choice: str | None = self._app_renderer.prompt_user(prompt)
-            # debido posiblemente a si se hace clic en enter sin haber escrito nada creo ¿?
-            if not self._check_option(choice, options):
-                continue
-            user_choice = choice
-            selected_valid_option = True
-        return user_choice
-
-    def _choose_colour_type(self) -> ColorType:
+    def _select_theme_colour_type(self) -> ColorType:
         self._app_renderer.render_message("Selecting the colour type ...")
-        available_colour_types: list[ColorType] = list(COLOR_TYPES)
+        available_colour_types: list[ColorType] = list(
+            COLOR_TYPE_MENU_MESSAGES.keys()
+        )
         user_choice: str = self._get_user_choice(
             "Available Colours Types: ",
             available_colour_types, "Select a type: "
         )
         return available_colour_types[int(user_choice)]
 
-    def select_new_theme_colour(self) -> None:
+    def select_theme_colour(self) -> None:
         """OK-VALIDAR"""
-        color_type: ColorType = self._choose_colour_type()
+        color_type: ColorType = self._select_theme_colour_type()
         self._app_renderer.render_message(
             COLOR_TYPE_MENU_MESSAGES.get(color_type)
         )
@@ -131,8 +131,8 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected {color_type} colour: {selected_colour}"
         )
-        available_colours = list(
-            AUX_COLOR_OPTIONS.get(renderer).get(color_type)
+        available_colours: list[int | str] = list(
+            AUX_COLOR_OPTIONS.get(color_type).get_option_values(renderer)
         )
         user_choice: str = self._get_user_choice(
             f"Available {color_type.capitalize()} Colours:",
@@ -147,8 +147,8 @@ class AppController:
 
     def select_app_theme(self) -> None:
         """ OK-VALIDAR """
-        selected_theme: MazeThemeEnum = self._app_config.maze_theme
         self._app_renderer.render_message("Selecting the theme ...")
+        selected_theme: MazeThemeEnum = self._app_config.maze_theme
         self._app_renderer.render_message(
             f"Selected theme: {selected_theme}"
         )
@@ -162,14 +162,15 @@ class AppController:
             f"Selected theme: {new_selected_theme}"
         )
         if new_selected_theme is not selected_theme:
-            self._notify_app_renderer_config_change()
+            raise NotImplementedError
+            # self._notify_app_renderer_config_change()
             # SE UTILIZARA CUANDO SE CAMBIE UN THEME POR EJEMPLO Y HAYA QUE MOSTRAR EL MAZE CON EL NUEVO THEME
-            self.regenerate_maze()
+            # self.generate_maze()
 
     def select_app_renderer(self) -> None:
         """ OK-VALIDAR """
-        selected_renderer: AppRendererEnum = self._app_config.app_renderer
         self._app_renderer.render_message("Selecting the renderer ...")
+        selected_renderer: AppRendererEnum = self._app_config.app_renderer
         self._app_renderer.render_message(
             f"Selected renderer: {selected_renderer}"
         )
@@ -188,10 +189,10 @@ class AppController:
 
     def select_maze_gen_algorithm(self) -> None:
         """ OK-VALIDAR """
-        selected_gen_alg = self._app_config.maze_algorithm_gen
         self._app_renderer.render_message(
             "Selecting maze generation algorithm ..."
         )
+        selected_gen_alg = self._app_config.maze_algorithm_gen
         self._app_renderer.render_message(
             f"Selected algorithm: {selected_gen_alg}"
         )
@@ -210,8 +211,10 @@ class AppController:
 
     def select_maze_solv_algorithm(self) -> None:
         """ OK-VALIDAR """
+        self._app_renderer.render_message(
+            "Selecting maze solving algorithm ..."
+        )
         selected_solv_alg = self._app_config.maze_algorithm_solv
-        self._app_renderer.render_message("Selecting maze solving algorithm ...")
         self._app_renderer.render_message(
             f"Selected algorithm: {selected_solv_alg}"
         )
@@ -225,61 +228,85 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {new_selected_solv_alg}"
         )
-        self._notify_app_maze_config_change()jjjj
+        if new_selected_solv_alg is not selected_solv_alg:
+            self._notify_app_maze_config_change()
 
     def select_entry_point(self) -> None:
-        """ OK-VALIDAR """
-        """ CUIDADO:
+        """ OK-VALIDAR
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE ENTRADA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE SALIDA) -> HACER EN model_validator de pydantic
         """
         self._app_renderer.render_message("Setting entry point...")
+        selected_point: tuple[int, int] = self._app_config.maze_entry
+        self._app_renderer.render_message(
+            f"Selected point: {selected_point}"
+        )
         x, y = self._app_renderer.prompt_user(
-            "Set the coordinates for the entry point(x,y): "
+            "Set the coordinates for the entry point (x,y): "
         ).split(",", 2)
-        valid_width = 0 <= x < self._app_config.maze_width
-        valid_height = 0 <= y < self._app_config.maze_height
-        while not valid_width and valid_height:
+        while not (
+            0 <= int(x) < self._app_config.maze_width
+            and 0 <= int(y) < self._app_config.maze_height
+        ):
             self._app_renderer.render_message(
                 "Invalid coordinates. Please try again."
             )
             x, y = self._app_renderer.prompt_user(
-                "Set the coordinates for the entry point(x,y): "
+                "Set the coordinates for the entry point (x,y): "
             ).split(",", 2)
-        self._app_config.maze_entry = (x, y)
+        self._app_config.maze_entry = (int(x), int(y))
+        new_selected_point: tuple[int, int] = self._app_config.maze_entry
+        self._app_renderer.render_message(
+            f"Selected point: {new_selected_point}"
+        )
         # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
+        if new_selected_point is not selected_point:
+            raise NotImplementedError
 
     def select_exit_point(self) -> None:
         """ OK-VALIDAR """
-        self._app_renderer.render_message("Setting exit point...")
-        x, y = self._app_renderer.prompt_user(
-            "Set the coordinates for the exit point(x,y): "
-        ).strip().split(",", 2)
-        valid_width = 0 <= x < self._app_config.maze_width
-        valid_height = 0 <= y < self._app_config.maze_height
-        while not valid_width and valid_height:
-            self._app_renderer.render_message(
-                "Invalid coordinates. Please try again."
-            )
-            x, y = self._app_renderer.prompt_user(
-                "Set the coordinates for the exit point(x,y): "
-            ).strip().split(",", 2)
-        self._app_config.maze_exit = (x, y)
-        # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE SALIDA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE ENTRADA) -> HACER EN model_validator de pydantic
         """
+        self._app_renderer.render_message("Setting exit point...")
+        selected_point: tuple[int, int] = self._app_config.maze_exit
+        self._app_renderer.render_message(
+            f"Selected point: {selected_point}"
+        )
+        x, y = self._app_renderer.prompt_user(
+            "Set the coordinates for the exit point (x,y): "
+        ).split(",", 2)
+        while not (
+            0 <= int(x) < self._app_config.maze_width
+            and 0 <= int(y) < self._app_config.maze_height
+        ):
+            self._app_renderer.render_message(
+                "Invalid coordinates. Please try again."
+            )
+            x, y = self._app_renderer.prompt_user(
+                "Set the coordinates for the exit point (x,y): "
+            ).split(",", 2)
+        self._app_config.maze_exit = (int(x), int(y))
+        new_selected_point: tuple[int, int] = self._app_config.maze_exit
+        self._app_renderer.render_message(
+            f"Selected point: {new_selected_point}"
+        )
+        # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
+        if new_selected_point is not selected_point:
+            raise NotImplementedError
 
     def show_shortest_path(self) -> None:
-        # MazeRenderer(pintara el color del tipo seed preestablecido)
-        self._app_renderer.render_message("Showing the shortest path ...")
-        # Implement the logic to show the shortest path from entry to exit
+        self._app_renderer.render_message(
+            "Showing the shortest path if we have to ..."
+        )
+        self._app_renderer.show_shortest_path()
 
     def hide_shortest_path(self) -> None:
-        # MazeRenderer(pintara el color del tipo background)
-        self._app_renderer.render_message("Hiding the shortest path ...")
-        # Implement the logic to hide the shortest path from entry to exit
+        self._app_renderer.render_message(
+            "Hiding the shortest path if we have to ..."
+        )
+        self._app_renderer.hide_shortest_path()
 
     def display_maze(self) -> None:
         # MazeRenderer -> INCORRECTO CREO. EL MAZE SIEMPRE SE RENDERIZA.
@@ -290,13 +317,10 @@ class AppController:
     def regenerate_maze(self) -> None:
         self._app_renderer.render_message("Regenerating a new maze ...")
         # self._maze_controller.generate_maze()
+        raise NotImplementedError
 
     def exit_program(self) -> None:
         self._app_renderer.render_message("Exiting program ...")
         self._app_renderer.set_app_running(False)
-        """PROBLEMA GRAVE, HAY QUE CERRAR TODOS LOS RECURSOS UTILIZADOS ANTES DE FINALIZAR LA APLICACION
-        (ALOMEJOR SE PUEDE CREAR UN SETTER QUE ESTABLEZCA EN AppTerminalRenderer -> self._app_running = False)
-        para que en la siguiente ejecucion se cierre todo y no haya que hacer de forma abrupta un exit() o similar.
-        """
 
     # FUNCIONES RELATIVAS A MAZE-CONTROLLER

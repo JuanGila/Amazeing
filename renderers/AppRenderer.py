@@ -1,15 +1,14 @@
 import curses
 from typing import Protocol
 from abc import ABC, abstractmethod
-from themes import MazeTheme, MAZE_THEMES
-from config import (
-    LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL,
-    AppRendererEnum, RendererConfig, ThemeConfig
-)
 from . import (
     LogsRenderer, LogsTerminalRenderer, LogsMinilibxRenderer,
     MazeRenderer, MazeTerminalRenderer, MazeMinilibxRenderer,
     MenuRenderer, MenuTerminalRenderer, MenuMinilibxRenderer,
+)
+from config import (
+    AppRendererEnum, RendererConfig, ThemeConfig, MazeTheme,
+    LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL, MAZE_THEMES,
 )
 
 
@@ -96,6 +95,20 @@ class AppRenderer(ABC):
         pass
 
     @abstractmethod
+    def show_shortest_path(self) -> None:
+        """Show the path using the appropiate renderer.
+        MazeRenderer(pintara el color del tipo path preestablecido).
+        """
+        pass
+
+    @abstractmethod
+    def hide_shortest_path(self) -> None:
+        """Hide the path using the appropiate renderer.
+        MazeRenderer(pintara el color del tipo background).
+        """
+        pass
+
+    @abstractmethod
     def render_message(
         self, message_to_render: str,
         render_message: bool = True,
@@ -117,6 +130,17 @@ class AppRenderer(ABC):
         pass
 
     @abstractmethod
+    def prompt_user(self, prompt_message: str) -> str | None:
+        """Request input from the user.
+
+        Args:
+            prompt_message (str): The prompt message.
+        Returns:
+            The entered text, or None if input was cancelled.
+        """
+        pass
+
+    @abstractmethod
     def render_app(self, stdscr: object) -> None:
         """Render and manage the application's visual interface.
 
@@ -126,17 +150,6 @@ class AppRenderer(ABC):
         Note:
             Concrete implementations must handle the application's
             rendering lifecycle and update the interface as required.
-        """
-        pass
-
-    @abstractmethod
-    def prompt_user(self, prompt_message: str) -> str | None:
-        """Request input from the user.
-
-        Args:
-            prompt_message (str): The prompt message.
-        Returns:
-            The entered text, or None if input was cancelled.
         """
         pass
 
@@ -150,7 +163,7 @@ class AppTerminalRenderer(AppRenderer):
     ) -> None:
         if render_config.app_renderer is not AppRendererEnum.TERMINAL:
             raise Exception(
-                "You have to create the renderer related to the renderer on app-config"
+                "You have to create the renderer related to the renderer-type on app-config"
             )
         self._app_running: bool = False
         self._theme_config: ThemeConfig = theme_config
@@ -223,11 +236,23 @@ class AppTerminalRenderer(AppRenderer):
         """Execute the action associated with a menu selection."""
         self._renderer_actions.exec_menu_choice_handler(user_choice)
 
-    def render_maze_wall_colour(self, new_wall_colour: str | int) -> None:
+    def show_shortest_path(self) -> None:
+        # isPathBeingRendered es una property que habra que establecer en el renderer.
+        if not self._maze_renderer.isPathBeingRendered:
+            self._maze_renderer.show_shortest_path()
+
+    def hide_shortest_path(self) -> None:
+        # isPathBeingRendered es una property que habra que establecer en el renderer.
+        if self._maze_renderer.isPathBeingRendered:
+            self._maze_renderer.hide_shortest_path()
+
+    def render_theme_colour_type(self, new_colour_type: str | int) -> None:
         if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
-            self._maze_renderer.render_wall_colour(int(new_wall_colour))
+            self._maze_renderer.render_colour_type(new_colour_type)
+            # render_colour_type en _maze_renderer recibe un int
         if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
-            raise NotImplementedError
+            self._maze_renderer.render_colour_type(new_colour_type)
+            # render_colour_type en _maze_renderer recibe un str
 
     def render_message(
         self, message_to_render: str,

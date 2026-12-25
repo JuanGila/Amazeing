@@ -1,17 +1,17 @@
 from __future__ import annotations
 from enum import Enum, auto
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import (
     Final, Mapping, Callable, Protocol
 )
-from types import MappingProxyType as MappProxyType
 
 
 class _MenuAction(Enum):
     """Enum representing the possible actions in a menu."""
     SELELCT_THEME_COLOR_MENU_OPTION = auto()
     SELECT_MAZE_THEME_MENU_OPTION = auto()
-    SELECT_MAZE_RENDERER_MENU_OPTION = auto()
+    SELECT_APP_RENDERER_MENU_OPTION = auto()
     SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = auto()
     SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = auto()
     SET_ENTRY_POINT_MENU_OPTION = auto()
@@ -24,7 +24,7 @@ class _MenuAction(Enum):
 
 
 class _MenuActions(Protocol):
-    def select_new_theme_colour(self) -> None:
+    def select_theme_colour(self) -> None:
         ...
 
     def select_app_theme(self) -> None:
@@ -85,7 +85,7 @@ SELECT_APP_THEME_MENU_OPTION: _MenuOption = _MenuOption.build_option(
 )
 SELECT_APP_RENDERER_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=3, label="Select Maze Renderer",
-    action=_MenuAction.SELECT_MAZE_RENDERER_MENU_OPTION
+    action=_MenuAction.SELECT_APP_RENDERER_MENU_OPTION
 )
 SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=4, label="Select Maze Generation Algorithm",
@@ -123,7 +123,7 @@ EXIT_PROGRAM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=12, label="Exit Program",
     action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
-MENU_OPTIONS: Final[Mapping[int, _MenuOption]] = MappProxyType({
+MENU_OPTIONS: Final[Mapping[int, _MenuOption]] = MappingProxyType({
     item.key: item for item_name, item in globals().items()
     if item_name.endswith("_MENU_OPTION") and isinstance(item, _MenuOption)
 })
@@ -134,7 +134,7 @@ class MenuController:
         self._menu_actions = menu_actions
         self._menu_action_handlers: dict[_MenuAction, Callable[[], None]] = {
             _MenuAction.SELELCT_THEME_COLOR_MENU_OPTION:
-                self.select_new_theme_colour,
+                self.select_theme_colour,
             _MenuAction.SELECT_APP_THEME_MENU_OPTION:
                 self._menu_actions.select_app_theme,
             _MenuAction.SELECT_APP_RENDERER_MENU_OPTION:

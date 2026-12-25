@@ -7,9 +7,8 @@ o la configuración, y llama a ``run`` tantas veces como haga falta. Cada
 from __future__ import annotations
 import curses
 from abc import ABC, abstractmethod
-from themes import MAZE_THEMES, ColorType
 from core import Maze, Direction, STEP
-from config import AppRendererEnum
+from config import AppRendererEnum, ColorType, MAZE_THEMES
 
 
 class MazeRenderer(ABC):

@@ -16,8 +16,8 @@ from . import (
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
     DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
     MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
+    MAZE_THEMES, DEFAULT_MAZE_THEME
 )
-from themes import MAZE_THEMES, DEFAULT_MAZE_THEME
 
 
 class _AppMandatoryConfigKeys(StrEnum):
