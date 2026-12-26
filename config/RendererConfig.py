@@ -13,7 +13,6 @@ class RendererConfig(BaseModel):
     app_renderer: AppRendererEnum
 
 
-RESET: Final[str] = "\x1b[0m"#sujeto a revision por renderer
 APP_RENDERERS: tuple[AppRendererEnum, ...] = tuple(
     renderer.value for renderer in AppRendererEnum
 )

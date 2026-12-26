@@ -35,14 +35,23 @@ class MazeTerminalRenderer(MazeRenderer):
     def __init__(
         self, screen: curses.window, maze: Maze, theme: str
     ) -> None:
-        self.screen = screen
         self.maze = maze
         self.theme = theme
+        self.screen = screen
         self._ready: bool = False
+        self.is_path_being_rendered: bool = False
         # Paleta del tema para terminal (se consulta con ``.get``).
         self._palette = None
         # Número de color de la terminal -> número de par de curses.
         self._pairs: dict[int, int] = {}
+
+    @property
+    def is_path_being_rendered(self) -> bool:
+        return self.is_path_being_rendered
+
+    @is_path_being_rendered.setter
+    def is_path_being_rendered(self, value: bool):
+        self.is_path_being_rendered = value
 
     def render_maze(
         self, path: str | None = None,
@@ -144,6 +153,19 @@ class MazeTerminalRenderer(MazeRenderer):
         row, col = 2 * y + 1, (2 * x + 1) * 2
         if row < max_y and col + 2 < max_x:
             self.screen.addstr(row, col, "@@", curses.A_REVERSE)
+
+    def render_colour_type(self, colour: int) -> None:
+        """Render the desired colour theme type.
+        Returns:
+            - None when nothing is being rendered.
+        """
+        if not self._ready:
+            return None
+        for cell in (ColorType.WALL, ColorType.OUTER):
+            original = self._palette.get(cell)
+            if original in self._pairs:
+                curses.init_pair(self._pairs[original], colour, colour)
+        self.screen.noutrefresh()
 
 
 class MazeMinilibxRenderer(MazeRenderer):

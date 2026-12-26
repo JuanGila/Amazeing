@@ -37,17 +37,6 @@ class _AppOptionalConfigKeys(StrEnum):
     ALGORITHM_SOLV = "ALGORITHM_SOLV"
 
 
-MANDATORY_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in _AppMandatoryConfigKeys)
-)
-OPTIONAL_KEYS: Final[tuple[str, ...]] = (
-    tuple(key.value for key in _AppOptionalConfigKeys)
-)
-KNOWN_KEYS: Final[frozenset[str]] = frozenset(
-    MANDATORY_KEYS + OPTIONAL_KEYS
-)
-
-
 class _AppConfigParser:
     def __init__(self, text_to_parse: str):
         self.text_to_parse: str = text_to_parse
@@ -383,3 +372,14 @@ class AppConfig(BaseModel):
             f"Maze Theme: {self.maze_theme}\n"
             f"App Renderer: {self.app_renderer}\n"
         )
+
+
+MANDATORY_KEYS: Final[tuple[str, ...]] = (
+    tuple(key.value for key in _AppMandatoryConfigKeys)
+)
+OPTIONAL_KEYS: Final[tuple[str, ...]] = (
+    tuple(key.value for key in _AppOptionalConfigKeys)
+)
+KNOWN_KEYS: Final[frozenset[str]] = frozenset(
+    MANDATORY_KEYS + OPTIONAL_KEYS
+)

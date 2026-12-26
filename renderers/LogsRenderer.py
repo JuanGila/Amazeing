@@ -74,9 +74,8 @@ class LogsTerminalRenderer:
         prompt_y = 1
         prompt_x = 2
         self._logs_window.addnstr(
-            prompt_y, prompt_x,
-            prompt_message,
-            max(0, width - prompt_x - 2)
+            prompt_y, prompt_x, prompt_message,
+            n=max(0, width - prompt_x - 2)
         )
         input_y = 2
         if input_y >= height - 1:

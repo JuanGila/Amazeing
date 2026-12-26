@@ -1,3 +1,4 @@
+from .AppConfig import AppConfig
 from .RendererConfig import (
     AppRendererEnum, RendererConfig,
     APP_RENDERERS, DEFAULT_APP_RENDERER
@@ -8,38 +9,36 @@ from .MazeConfig import (
     MazeAlgorithmGen, MazeAlgorithmSolv, MazeConfig
 )
 from .ThemeConfig import (
-    MAZE_THEMES, DEFAULT_MAZE_THEME,
     MazeThemeEnum, ThemeConfig, ColorType,
+    MazeTheme, MazeThemePalette, MazeThemeColourType,
+    MAZE_THEMES, DEFAULT_MAZE_THEME,
     COLOR_TYPE_MENU_MESSAGES, AUX_COLOR_OPTIONS,
-    MazeThemePalette, MazeTheme, MazeThemeColourType,
 )
-from .AppConfig import AppConfig, ConfigError
 from .LogsConfig import LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL
 
 __all__ = [
-    "ColorType",
-    "MazeTheme",
-    "ThemeConfig",
-    "MazeThemeEnum",
-    "MazeThemePalette",
-    "MazeThemeColourType",
-    "MAZE_THEMES",
-    "DEFAULT_MAZE_THEME",
-    "AUX_COLOR_OPTIONS",
-    "COLOR_TYPE_MENU_MESSAGES",
-    "RendererConfig",
+    "AppConfig",
     "AppRendererEnum",
+    "RendererConfig",
     "APP_RENDERERS",
     "DEFAULT_APP_RENDERER",
-    "MazeConfig",
-    "MazeAlgorithmGen",
-    "MazeAlgorithmSolv",
     "MAZE_GEN_ALGORITHMS",
     "MAZE_SOLV_ALGORITHMS",
     "DEFAULT_GEN_ALGORITHM",
     "DEFAULT_SOLV_ALGORITHM",
-    "AppConfig",
-    "ConfigError",
+    "MazeAlgorithmGen",
+    "MazeAlgorithmSolv",
+    "MazeConfig",
+    "MazeThemeEnum",
+    "ThemeConfig",
+    "ColorType",
+    "MazeTheme",
+    "MazeThemePalette",
+    "MazeThemeColourType",
+    "MAZE_THEMES",
+    "DEFAULT_MAZE_THEME",
+    "COLOR_TYPE_MENU_MESSAGES",
+    "AUX_COLOR_OPTIONS",
     "LogMessageLevelEnum",
     "DEFAULT_LOG_MSG_LEVEL",
 ]

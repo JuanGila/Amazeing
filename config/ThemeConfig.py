@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Mapping, TypedDict
-from . import AppRendererEnum
+from . import AppRendererEnum# esto es muy posiible que genere una dependencia circular
 
 
 class MazeThemeEnum(StrEnum):

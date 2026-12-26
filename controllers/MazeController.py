@@ -1,5 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
+from random import Random
 from errors import MazeError
 from config import MazeConfig
 from core import Maze as MazeModel
@@ -11,70 +12,53 @@ class MazeController:
 
     def __init__(self, maze_config: MazeConfig) -> None:
         self._maze_config: MazeConfig = maze_config
-        self.regenerations = 0
-        self._generate()
-        self.write_maze()
+        self._maze_regenerations = 0
+        self.generate_maze()
 
-    def _generate(self) -> None:
-        self._generator: MazeGenerator = self._build_generator(
-            self._current_seed()
-        )
-        self._model: MazeModel = self._generator.generate()
-        self._shortest_path: str = self._generator.solve()
+    def _create_maze_generation_data(self) -> None:
+        self._maze_generator: MazeGenerator = self._build_maze_generator()
+        self._maze_model: MazeModel = self._maze_generator.generate()
+        self._shortest_path: str = self._maze_generator.solve()
 
-    def _build_generator(self, seed: int) -> MazeGenerator:
-        config = self._maze_config
+    def _build_maze_generator(self) -> MazeGenerator:
         return MazeGenerator(
+            width=self._maze_config.maze_width,
+            height=self._maze_config.maze_height,
+            entry=self._maze_config.maze_entry,
+            exit=self._maze_config.maze_exit,
+            perfect=self._maze_config.perfect,
+            seed=self._get_algorithm_seed(),
+            algorithm=self._maze_config.maze_algorithm_gen,
+        )
+    def _build_maze_solver(self) -> MazeSolver:
+        raise NotImplementedError
+        config = self._maze_config
+        return MazeSolver(
             width=config.maze_width,
             height=config.maze_height,
             entry=config.maze_entry,
             exit=config.maze_exit,
             perfect=config.perfect,
-            seed=seed,
-            algorithm=config.maze_algorithm_gen,
+            seed=self._get_algorithm_seed(),
+            algorithm=config.maze_algorithm_solv,
         )
-    #Aqui habria que meter el solver tmb pero si tuvieramos 2 diferentes, sino tira de BFS
 
-    def get_warnings(self) -> str | None:
-        return self._generator.last_warning
-
-    def regenerate_maze(self) -> None:
-        # nueva seed para que salga un laberinto distinto, igual tiene que devolver un string que es la solucion
-        self.regenerations += 1
-        try:
-            self._generate()
-        except (MazeError, ValueError):
-            self.regenerations -= 1
-            raise
-        self.write_maze()
-
-    def get_model(self) -> MazeModel: return self._model
-    def get_shortest_path(self) -> str: return self._shortest_path
-
-
-    def _current_seed(self) -> int | None:
+    def _get_algorithm_seed(self) -> int:
         """Calcula la semilla de la siguiente generación."""
-        return self._maze_config.alg_seed + self.regenerations
+        return self._maze_config.alg_seed + (
+            self._maze_regenerations + Random.randint(1, 99)
+        )
+    def _current_seed(self) -> int:
+        """Calcula la semilla de la siguiente generación."""
+        if self.regenerations == 0:
+            return self._maze_config.alg_seed
+        new_seed = self._maze_config.alg_seed
+        while new_seed == self._maze_config.alg_seed:
+            new_seed = Random.randint(1, 99)
+        self._maze_config.alg_seed = new_seed
+        return new_seed
 
-    def _to_hex_grid(self) -> list[str]:
-        return ["".join(c.to_hex() for c in row) for row in self._model.grid]
-
-    def _build_output(self) -> str:
-        """Build the exact content of the output file.
-
-        Formato: una fila hexadecimal por cada fila del laberinto, una
-        línea vacía, la entrada, la salida y el camino más corto.
-        """
-        ex, ey = self._model.entry
-        xx, xy = self._model.exit
-        lines = [
-            *self._to_hex_grid(), "",
-            f"{ex},{ey}", f"{xx},{xy}",
-            self._shortest_path
-        ]
-        return "\n".join(lines) + "\n"
-
-    def write_maze(self) -> Path:
+    def _write_maze(self) -> Path:
         """Write the maze to disk and return the final path.
         Crea el directorio padre si no existe y usa ``\\n`` como fin de
         línea en todas las plataformas.
@@ -90,13 +74,51 @@ class MazeController:
             f.write(self._build_output())
         return path
 
-    def on_config_changed(self, maze_config: MazeConfig) -> None:
-        previous = (self._maze_config, self.regenerations)
-        self._maze_config = maze_config
-        self.regenerations = 0
+    def _build_output(self) -> str:
+        """Build the exact content of the output file.
+
+        Formato: una fila hexadecimal por cada fila del laberinto, una
+        línea vacía, la entrada, la salida y el camino más corto.
+        """
+        ex, ey = self._maze_model.entry
+        xx, xy = self._maze_model.exit
+        lines = [
+            *self._to_hex_grid(), "",
+            f"{ex},{ey}", f"{xx},{xy}",
+            self._shortest_path
+        ]
+        return "\n".join(lines) + "\n"
+
+    def _to_hex_grid(self) -> list[str]:
+        return [
+            "".join(cell.to_hex() for cell in row)
+            for row in self._maze_model.grid
+        ]
+
+    def generate_maze(self) -> None:
+        # nueva seed para que salga un laberinto distinto, igual tiene que devolver un string que es la solucion
+        self._maze_regenerations += 1
         try:
-            self._generate()
+            self._create_maze_generation_data()
         except (MazeError, ValueError):
-            self._maze_config, self.regenerations = previous
+            self._maze_regenerations -= 1
             raise
-        self.write_maze()
+        self._write_maze()
+
+    def on_config_changed(self, maze_config: MazeConfig) -> None:
+        previous = (self._maze_config, self._maze_regenerations)
+        self._maze_config = maze_config
+        self._maze_regenerations = 0
+        try:
+            self._create_maze_generation_data()
+        except (MazeError, ValueError):
+            self._maze_config, self._maze_regenerations = previous
+            raise
+        self._write_maze()
+
+
+    def get_warnings(self) -> str | None:
+            return self._maze_generator.last_warning
+
+    def get_model(self) -> MazeModel: return self._maze_model
+    def get_shortest_path(self) -> str: return self._shortest_path

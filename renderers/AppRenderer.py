@@ -8,7 +8,7 @@ from . import (
 )
 from config import (
     AppRendererEnum, RendererConfig, ThemeConfig, MazeTheme,
-    LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL, MAZE_THEMES,
+    ColorType, LogMessageLevelEnum, DEFAULT_LOG_MSG_LEVEL, MAZE_THEMES,
 )
 
 
@@ -106,6 +106,15 @@ class AppRenderer(ABC):
         """Hide the path using the appropiate renderer.
         MazeRenderer(pintara el color del tipo background).
         """
+        pass
+
+    @abstractmethod
+    def render_theme_colour_type(
+        self, colour_type: ColorType, new_colour: str | int
+    ) -> None:
+        """"""
+        # render_colour_type en TerminalRenderer recibe un int
+        # render_colour_type en MinilibxRenderer recibe un str
         pass
 
     @abstractmethod
@@ -237,22 +246,17 @@ class AppTerminalRenderer(AppRenderer):
         self._renderer_actions.exec_menu_choice_handler(user_choice)
 
     def show_shortest_path(self) -> None:
-        # isPathBeingRendered es una property que habra que establecer en el renderer.
-        if not self._maze_renderer.isPathBeingRendered:
+        if not self._maze_renderer.is_path_being_rendered:
             self._maze_renderer.show_shortest_path()
 
     def hide_shortest_path(self) -> None:
-        # isPathBeingRendered es una property que habra que establecer en el renderer.
-        if self._maze_renderer.isPathBeingRendered:
+        if self._maze_renderer.is_path_being_rendered:
             self._maze_renderer.hide_shortest_path()
 
-    def render_theme_colour_type(self, new_colour_type: str | int) -> None:
-        if self._render_config.app_renderer is AppRendererEnum.TERMINAL:
-            self._maze_renderer.render_colour_type(new_colour_type)
-            # render_colour_type en _maze_renderer recibe un int
-        if self._render_config.app_renderer is AppRendererEnum.MINILIBX:
-            self._maze_renderer.render_colour_type(new_colour_type)
-            # render_colour_type en _maze_renderer recibe un str
+    def render_theme_colour_type(
+        self, colour_type: ColorType, new_colour: str | int
+    ) -> None:
+        self._maze_renderer.render_colour_type(colour_type, new_colour)
 
     def render_message(
         self, message_to_render: str,
@@ -282,6 +286,7 @@ class AppTerminalRenderer(AppRenderer):
             self._maze_renderer.render_maze()
             self._menu_renderer.render_menu()
             curses.doupdate()
+            self.is_path_being_rendered = True
             key = self._std_scr.getch()
             if key == ord("q"):
                 self._app_running = False

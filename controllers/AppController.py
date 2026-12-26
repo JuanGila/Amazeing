@@ -59,11 +59,9 @@ class AppController:
 
     def run_app(self) -> None:
         """Run the aplication."""
-        # 1 -> Generas la solucion del maze
-        # self._maze_controller.generate_maze()
-        # 2 -> Renderizas el maze y despues el menu
+        # 1 -> Renderizado
         self._select_app_runner()
-        # 3 -> ¿ Se cierran aqui los recursos ?
+        # 2 -> ¿ Se cierran aqui los recursos ?
 
     def _select_app_runner(self) -> None:
         if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
@@ -143,7 +141,9 @@ class AppController:
             f"Selected colour: {new_selected_colour}"
         )
         if new_selected_colour is not selected_colour:
-            self._app_renderer.render_theme_colour_type(new_selected_colour)
+            self._app_renderer.render_theme_colour_type(
+                color_type, new_selected_colour
+            )
 
     def select_app_theme(self) -> None:
         """ OK-VALIDAR """
@@ -316,7 +316,7 @@ class AppController:
 
     def regenerate_maze(self) -> None:
         self._app_renderer.render_message("Regenerating a new maze ...")
-        # self._maze_controller.generate_maze()
+        self._maze_controller.generate_maze()
         raise NotImplementedError
 
     def exit_program(self) -> None:

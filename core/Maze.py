@@ -14,6 +14,7 @@ from enum import IntFlag
 from dataclasses import dataclass
 from typing import Iterable
 from errors import MazeError
+from config import ColorType
 
 
 ALL_WALLS: int = 0xF
@@ -95,7 +96,7 @@ class MazeCell:
     """
     walls: int = ALL_WALLS
     visited: bool = False
-    cell_type: str = ""
+    cell_type: str = ColorType.BACKGROUND
 
     def has_wall(self, direction: Direction) -> bool:
         """Return whether the wall in ``direction`` is closed.
