@@ -178,6 +178,9 @@ class AppTerminalRenderer(AppRenderer):
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
+        self._maze_theme: MazeTheme = MAZE_THEMES.get(
+            self._theme_config.maze_theme
+        )
 
     def set_app_running(self, app_running_state: bool) -> None:
         """Sets the new app-running-state."""
@@ -220,9 +223,6 @@ class AppTerminalRenderer(AppRenderer):
         self._logs_renderer: LogsRenderer = LogsTerminalRenderer(
             self._logs_window, logs_render_actions=self
         )
-        self._maze_theme: MazeTheme = MAZE_THEMES.get(
-            self._theme_config.maze_theme
-        )
 
     def on_config_changed(
         self, new_theme_config: ThemeConfig,
@@ -247,11 +247,21 @@ class AppTerminalRenderer(AppRenderer):
 
     def show_shortest_path(self) -> None:
         if not self._maze_renderer.is_path_being_rendered:
-            self._maze_renderer.show_shortest_path()
+            bck_theme_colour_type_value = self._maze_theme.get_palette(
+                self._render_config.app_renderer
+            ).get(ColorType.PATH)
+            self.render_theme_colour_type(
+                ColorType.PATH, bck_theme_colour_type_value
+            )
 
     def hide_shortest_path(self) -> None:
         if self._maze_renderer.is_path_being_rendered:
-            self._maze_renderer.hide_shortest_path()
+            bck_theme_colour_type_value = self._maze_theme.get_palette(
+                self._render_config.app_renderer
+            ).get(ColorType.BACKGROUND)
+            self.render_theme_colour_type(
+                ColorType.PATH, bck_theme_colour_type_value
+            )
 
     def render_theme_colour_type(
         self, colour_type: ColorType, new_colour: str | int

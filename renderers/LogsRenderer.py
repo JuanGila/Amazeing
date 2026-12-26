@@ -8,6 +8,12 @@ from config import (
 
 
 class LogsRenderer(ABC):
+
+    @abstractmethod
+    def __init__(self, logs_window: curses.window) -> None:
+        """"""
+        pass
+
     @abstractmethod
     def add_log_message(
         self, log_message: str,
@@ -37,9 +43,11 @@ class LogsRenderer(ABC):
 
 
 class LogsTerminalRenderer:
-    def __init__(self, logs_window: curses.window):
-        self._logs_window = logs_window
-        self._log_messages = deque(maxlen=100)
+    """"""
+
+    def __init__(self, logs_window: curses.window) -> None:
+        self._logs_window: curses.window = logs_window
+        self._log_messages: deque = deque(maxlen=100)
 
     def add_log_message(
         self, log_message: str,
@@ -56,14 +64,14 @@ class LogsTerminalRenderer:
     def render_log_messages(self) -> None:
         self._logs_window.erase()
         self._logs_window.box()
-        self._logs_window.addstr(0, 2, " LOGS ")
+        self._logs_window.addstr(y=0, x=2, str=" LOGS ")
         height, width = self._logs_window.getmaxyx()
         visible = list(self._log_messages)[-(height - 2):]
         for i, message in enumerate(visible):
             self._logs_window.addnstr(
                 y=i + 1, x=2, str=message, n=width - 4
             )
-        self._logs_window.noutrefresh()
+        self._logs_window.noutrefresh()# es posbile que haya que ejecutar curses.doupdate() en su lugar(revisar ciclo de ejecucion).
 
     def prompt_user(self, prompt_message: str) -> str | None:
         """Display a prompt and request user input."""
@@ -91,7 +99,8 @@ class LogsTerminalRenderer:
             )
         finally:
             curses.curs_set(0)
-        return raw_input.decode("utf-8").strip()# .strip() siempre devuelve un str, revisar en que casos esta funcion devuelve None(quizas cuando se da enter sin escribir nada).
+        # .strip() siempre devuelve un str, revisar en que casos esta funcion devuelve None(quizas cuando se da enter sin escribir nada).
+        return raw_input.decode("utf-8").strip()
 
 
 class LogsMinilibxRenderer(LogsRenderer):
