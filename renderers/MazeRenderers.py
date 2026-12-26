@@ -8,7 +8,10 @@ from __future__ import annotations
 import curses
 from abc import ABC, abstractmethod
 from core import Maze, Direction, STEP
-from config import AppRendererEnum, ColorType, MAZE_THEMES
+from config import (
+    ColorType, MAZE_THEMES,
+    AppRendererEnum, MazeThemeEnum
+)
 
 
 class MazeRenderer(ABC):
@@ -41,50 +44,39 @@ class MazeTerminalRenderer(MazeRenderer):
     """Dibuja el laberinto en la terminal con curses."""
 
     def __init__(
-        self, maze_window: object,
-        maze_to_render: Maze, maze_theme: str
+        self,
+        maze_window: curses.window,
+        maze_to_render: Maze,
+        maze_theme: MazeThemeEnum,
+        app_renderer: AppRendererEnum
     ) -> None:
-        self.maze = maze_to_render
-        self._maze_theme = maze_theme
         self._maze_window = maze_window
-        self._ready: bool = False
-        self._palette = None# Paleta del tema para terminal (se consulta con ``.get``).
+        self.maze: Maze = maze_to_render
+        self._maze_theme_type: MazeThemeEnum = maze_theme
+        self._app_renderer_type: AppRendererEnum = app_renderer
+        self._color_pairs: dict[int, int] = {}# Número de color de la terminal -> número de par de curses.
+        self._is_maze_renderer_ready: bool = False
         self._is_path_being_rendered: bool = False
-        self._color_terminal_pairs: dict[int, int] = {}# Número de color de la terminal -> número de par de curses.
 
     @property
     def is_path_being_rendered(self) -> bool:
         return self._is_path_being_rendered
 
     @is_path_being_rendered.setter
-    def is_path_being_rendered(self, value: bool):
-        self._is_path_being_rendered = value
+    def is_path_being_rendered(self, rendering_state: bool):
+        self._is_path_being_rendered = rendering_state
 
-    def render_maze(
-        self, path: str | None = None,
-        player: tuple[int, int] | None = None,
-    ) -> None:
-        """Carga la paleta (solo la primera vez) y dibuja un fotograma."""
-        if not self._ready:
-            self._setup_colors()
-        self._maze_window.erase()
-        self._draw_canvas(self._build_canvas(path))
-        if player is not None:
-            self._draw_player(player)
-        self._maze_window.noutrefresh()
-
-    # -- Colores -------------------------------------------------------------
     def _setup_colors(self) -> None:
         """Carga la paleta del tema.
 
         Se ejecuta en el primer ``run``, cuando curses ya está arrancado
         (``curses.wrapper`` hace ``start_color``).
         """
-        self._palette = MAZE_THEMES[self._maze_theme].get_palette(
-            AppRendererEnum.TERMINAL
+        self._palette = MAZE_THEMES[self._maze_theme_type].get_palette(
+            self._app_renderer_type
         )
-        self._color_terminal_pairs = {}
-        self._ready = True
+        self._color_pairs = {}
+        self._is_maze_renderer_ready = True
 
     def _pair_for(self, cell: ColorType) -> int:
         """Devuelve el par de curses para un tipo de casilla.
@@ -93,10 +85,10 @@ class MazeTerminalRenderer(MazeRenderer):
         color; después se reutiliza.
         """
         color = self._palette.get(cell)
-        if color not in self._color_terminal_pairs:
-            self._color_terminal_pairs[color] = len(self._color_terminal_pairs) + 1
-            curses.init_pair(self._color_terminal_pairs[color], color, color)
-        return curses.color_pair(self._color_terminal_pairs[color])
+        if color not in self._color_pairs:
+            self._color_pairs[color] = len(self._color_pairs) + 1
+            curses.init_pair(self._color_pairs[color], color, color)
+        return curses.color_pair(self._color_pairs[color])
 
     # -- Construcción del lienzo ---------------------------------------------
     def _paint_path(self, canvas: list[list[ColorType]], path: str) -> None:
@@ -161,17 +153,35 @@ class MazeTerminalRenderer(MazeRenderer):
         if row < max_y and col + 2 < max_x:
             self._maze_window.addstr(row, col, "@@", curses.A_REVERSE)
 
-    def render_colour_type(self, colour: int) -> None:
+    def render_colour_type(
+        self, colour_type: ColorType, new_colour: str | int
+    ) -> None:
         """Render the desired colour theme type.
         Returns:
-            - None when nothing is being rendered.
+            - None when nothing is being rendered on the window.
         """
-        if not self._ready:
+        if not self._is_maze_renderer_ready:
             return None
         for cell in (ColorType.WALL, ColorType.OUTER):
             original = self._palette.get(cell)
-            if original in self._color_terminal_pairs:
-                curses.init_pair(self._color_terminal_pairs[original], colour, colour)
+            if original in self._color_pairs:
+                curses.init_pair(
+                    fg=new_colour, bg=new_colour,
+                    pair_number=self._color_pairs[original]
+                )
+        self._maze_window.noutrefresh()
+
+    def render_maze(
+        self, path: str | None = None,
+        player: tuple[int, int] | None = None,
+    ) -> None:
+        """Carga la paleta (solo la primera vez) y dibuja un fotograma."""
+        if not self._is_maze_renderer_ready:
+            self._setup_colors()
+        self._maze_window.erase()
+        self._draw_canvas(self._build_canvas(path))
+        if player is not None:
+            self._draw_player(player)
         self._maze_window.noutrefresh()
 
 

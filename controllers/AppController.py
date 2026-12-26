@@ -124,7 +124,7 @@ class AppController:
         )
         renderer = self._app_config.app_renderer
         selected_colour = MAZE_THEMES[
-            renderer
+            self._app_config.maze_theme
         ].get_palette(renderer).get(color_type)
         self._app_renderer.render_message(
             f"Selected {color_type} colour: {selected_colour}"

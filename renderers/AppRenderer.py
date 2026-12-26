@@ -247,11 +247,11 @@ class AppTerminalRenderer(AppRenderer):
 
     def show_shortest_path(self) -> None:
         if not self._maze_renderer.is_path_being_rendered:
-            bck_theme_colour_type_value = self._maze_theme.get_palette(
+            path_theme_colour_type_value = self._maze_theme.get_palette(
                 self._render_config.app_renderer
             ).get(ColorType.PATH)
             self.render_theme_colour_type(
-                ColorType.PATH, bck_theme_colour_type_value
+                ColorType.PATH, path_theme_colour_type_value
             )
 
     def hide_shortest_path(self) -> None:
