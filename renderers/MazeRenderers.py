@@ -7,7 +7,7 @@ o la configuración, y llama a ``run`` tantas veces como haga falta. Cada
 from __future__ import annotations
 import curses
 from abc import ABC, abstractmethod
-from core import Maze, Direction, STEP
+from models import Maze, Direction, STEP
 from config import ColorType, MazeThemePalette
 
 
@@ -22,6 +22,7 @@ class MazeRenderer(ABC):
         """"""
         pass
 
+    """
     @abstractmethod
     def is_path_being_rendered(self) -> bool:
         return self._is_path_being_rendered
@@ -29,6 +30,7 @@ class MazeRenderer(ABC):
     @abstractmethod
     def is_path_being_rendered(self, is_being_rendered: bool):
         self._is_path_being_rendered = is_being_rendered
+    """
 
     @abstractmethod
     def render_maze(
@@ -57,7 +59,8 @@ class MazeTerminalRenderer(MazeRenderer):
         self._maze_window: curses.window = maze_window
         self._maze_to_render: Maze = maze_to_render
         self._theme_palette: MazeThemePalette = theme_palette
-        self._color_pairs: dict[int, int] = {}# Número de color de la terminal -> número de par de curses.
+        #Número de color de la terminal -> número de par de curses.
+        self._color_pairs: dict[int, int] = {}
         self._is_maze_renderer_ready: bool = False
         self._is_path_being_rendered: bool = False
 

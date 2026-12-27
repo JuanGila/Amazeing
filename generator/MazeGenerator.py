@@ -1,7 +1,7 @@
 """Public maze generator façade."""
 from __future__ import annotations
-import random
-from core import Maze, MazeError
+from random import Random
+from models import Maze
 from .pattern42 import Pattern42Placer
 from algorithms import AlgorithmFactory, SUPPORTED_ALGORITHMS, BFS
 
@@ -16,7 +16,7 @@ class MazeGenerator:
         entry: tuple[int, int],
         exit: tuple[int, int],
         perfect: bool = False,
-        seed: int | None = None,
+        seed: int = Random.randint(1, 99),
         algorithm: str = "dfs",
         pattern42: bool = True,
     ) -> None:

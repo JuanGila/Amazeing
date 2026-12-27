@@ -3,7 +3,7 @@ import os
 import sys
 from typing import TextIO
 
-from core import Maze, Direction
+from models import Maze, Direction
 from controllers.MazeController import MazeController
 from config import AppConfig
 from xe import MazeTerminalRenderer

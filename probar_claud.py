@@ -1,5 +1,5 @@
 from themes import MAZE_THEMES, ColorType
-from core import Maze, Direction, STEP
+from models import Maze, Direction, STEP
 from controllers.MazeController import MazeController
 from config import MazeConfig, AppRendererEnum
 import curses

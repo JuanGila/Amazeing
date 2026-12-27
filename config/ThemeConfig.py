@@ -311,7 +311,7 @@ AUX_FLOOR_COLOR_TYPE_OPTION: Final[
 ] = MazeThemeColourType.build_colour_type(
     ColorType.FLOOR,
     terminal=(
-        15, 230, 231, 253, 255,  # Claros
+        15, 230, 231, 253, 255,#Claros
         250, 254, 229, 223, 195,
     ),
     minilibx=(
@@ -324,8 +324,8 @@ AUX_BACKGROUND_COLOR_TYPE_OPTION: Final[
 ] = MazeThemeColourType.build_colour_type(
     ColorType.BACKGROUND,
     terminal=(
-        0, 16, 17, 18, 232,  # Negros y azules oscuros
-        235, 236, 238, 240,  # Grises oscuros
+        0, 16, 17, 18, 232,#Negros y azules oscuros
+        235, 236, 238, 240,#Grises oscuros
     ),
     minilibx=(
         "#000000", "#0B1020", "#09090B", "#071E26",

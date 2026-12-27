@@ -2,7 +2,7 @@ import curses
 from typing import Protocol
 from abc import ABC, abstractmethod
 
-from core import Maze
+from models import Maze
 from . import (
     LogsRenderer, LogsTerminalRenderer, LogsMinilibxRenderer,
     MazeRenderer, MazeTerminalRenderer, MazeMinilibxRenderer,
@@ -129,7 +129,7 @@ class AppRenderer(ABC):
 
         Args:
             message_to_render (str): Text content of the message.
-            message_level (str): Severity or category of the message.
+            message_level (str): Severity/category/level of the message.
                 Defaults to DEFAULT_LOG_MSG_LEVEL variable declared
                 on LogsConfig file.
             render_message (bool): Whether the message should be
@@ -257,7 +257,7 @@ class AppTerminalRenderer(AppRenderer):
                 self._render_config.app_renderer
             ).get(ColorType.PATH)
             self.render_theme_colour_type(
-                ColorType.PATH, path_theme_colour_type_value
+                ColorType.PATH, int(path_theme_colour_type_value)
             )
 
     def hide_shortest_path(self) -> None:
@@ -266,12 +266,13 @@ class AppTerminalRenderer(AppRenderer):
                 self._render_config.app_renderer
             ).get(ColorType.BACKGROUND)
             self.render_theme_colour_type(
-                ColorType.PATH, bck_theme_colour_type_value
+                ColorType.PATH, int(bck_theme_colour_type_value)
             )
 
     def render_theme_colour_type(
-        self, colour_type: ColorType, new_colour: str | int
+        self, colour_type: ColorType, new_colour: int
     ) -> None:
+        """¿¿??"""
         self._maze_renderer.render_colour_type(colour_type, new_colour)
 
     def render_message(

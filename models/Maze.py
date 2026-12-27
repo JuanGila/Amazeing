@@ -153,48 +153,48 @@ class Maze:
         maze_entry: tuple[int, int], maze_exit: tuple[int, int],
         pattern_cells: Iterable[tuple[int, int]] | None = None,
     ) -> None:
-        self.width: int = maze_width
-        self.height: int = maze_height
-        self.exit: tuple[int, int] = maze_exit
-        self.entry: tuple[int, int] = maze_entry
-        self.pattern42_cells: set[tuple[int, int]] = set(
+        self._width: int = maze_width
+        self._height: int = maze_height
+        self._exit_point: tuple[int, int] = maze_exit
+        self._entry_point: tuple[int, int] = maze_entry
+        self._grid: list[list[MazeCell]] = [
+            [MazeCell() for _ in range(self._width)]
+            for _ in range(self._height)
+        ]
+        self._seed_pattern_cells: set[tuple[int, int]] = set(
             pattern_cells or ()
         )
-        self.grid: list[list[MazeCell]] = [
-            [MazeCell() for _ in range(self.width)]
-            for _ in range(self.height)
-        ]
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()
-        for position in self.pattern42_cells:
+        for position in self._seed_pattern_cells:
             self.get_cell(*position).walls = ALL_WALLS
 
     @property
-    def maze_pattern(self) -> set[tuple[int, int]]:
+    def maze_pattern(self) -> set[tuple[int, int]]:#REVISAR SI ES UTIL.
         """Alias for :attr:`pattern42_cells`."""
-        return self.pattern42_cells
+        return self._seed_pattern_cells
 
     def _validate_layout(self) -> None:
         for name, position in (
-            ("entrada", self.entry),
-            ("salida", self.exit),
+            ("entrada", self._entry_point),
+            ("salida", self._exit_point),
         ):
             x, y = position
             if not self.is_inside(x, y):
                 raise MazeError(
                     f"La {name} {position} está fuera del laberinto."
                 )
-        if self.entry == self.exit:
+        if self._entry_point == self._exit_point:
             raise MazeError(
                 "La entrada y la salida deben ocupar celdas distintas."
             )
-        for position in self.pattern42_cells:
+        for position in self._seed_pattern_cells:
             x, y = position
             if not self.is_inside(x, y):
                 raise MazeError(
                     f"La celda 42 {position} está fuera del laberinto."
                 )
-            if position in (self.entry, self.exit):
+            if position in (self._entry_point, self._exit_point):
                 raise MazeError(
                     "La entrada y la salida no pueden formar parte del "
                     "patrón 42."
@@ -202,7 +202,7 @@ class Maze:
 
     def is_inside(self, x: int, y: int) -> bool:
         """Return whether the coordinates are inside the maze."""
-        return 0 <= x < self.width and 0 <= y < self.height
+        return 0 <= x < self._width and 0 <= y < self._height
 
     def get_cell(self, x: int, y: int) -> MazeCell:
         """Return the cell at ``(x, y)``.
@@ -214,7 +214,7 @@ class Maze:
             raise IndexError(
                 f"Coordinates ({x}, {y}) are outside the maze."
             )
-        return self.grid[y][x]
+        return self._grid[y][x]
 
     def get_neighbor(
         self, x: int, y: int,
@@ -254,10 +254,10 @@ class Maze:
         Raises:
             IndexError: If the source coordinates are outside the maze.
         """
-        if (x, y) in self.pattern42_cells:
+        if (x, y) in self._seed_pattern_cells:
             return False
         neighbor = self.get_neighbor(x, y, direction)
-        if neighbor is None or neighbor in self.pattern42_cells:
+        if neighbor is None or neighbor in self._seed_pattern_cells:
             return False
         self.get_cell(x, y).remove_wall(direction)
         neighbor_x, neighbor_y = neighbor
@@ -296,12 +296,12 @@ class Maze:
 
     def reset_visited(self) -> None:
         """Clear the visited flag of every cell."""
-        for row in self.grid:
+        for row in self._grid:
             for cell in row:
                 cell.visited = False
 
     def to_hex_grid(self) -> list[str]:
         """Return the maze using one hexadecimal digit per cell."""
         return [
-            "".join(cell.to_hex() for cell in row) for row in self.grid
+            "".join(cell.to_hex() for cell in row) for row in self._grid
         ]

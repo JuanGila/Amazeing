@@ -71,7 +71,7 @@ class AppController:
     def _get_user_choice(
             self, message: str, options: list[str], prompt: str
         ) -> str:
-            """ OK-VALIDAR """
+            """"""
             user_choice: str = ""
             selected_valid_option: bool = False
             while not selected_valid_option:
@@ -104,6 +104,7 @@ class AppController:
         return True
 
     def _select_theme_colour_type(self) -> ColorType:
+        """Funcion que solicita el color del tipo de celda que desea cambiar para su posterior renderizado."""
         self._app_renderer.render_message("Selecting the colour type ...")
         available_colour_types: list[ColorType] = list(
             COLOR_TYPE_MENU_MESSAGES.keys()
@@ -140,11 +141,11 @@ class AppController:
         )
         if new_selected_colour is not selected_colour:
             self._app_renderer.render_theme_colour_type(
-                color_type, new_selected_colour
+                color_type, int(new_selected_colour)
             )
 
     def select_app_theme(self) -> None:
-        """ OK-VALIDAR """
+        """"""
         self._app_renderer.render_message("Selecting the theme ...")
         selected_theme: MazeThemeEnum = self._app_config.maze_theme
         self._app_renderer.render_message(
@@ -166,7 +167,7 @@ class AppController:
             # self.generate_maze()
 
     def select_app_renderer(self) -> None:
-        """ OK-VALIDAR """
+        """"""
         self._app_renderer.render_message("Selecting the renderer ...")
         selected_renderer: AppRendererEnum = self._app_config.app_renderer
         self._app_renderer.render_message(
@@ -186,7 +187,7 @@ class AppController:
             self._notify_app_renderer_config_change()
 
     def select_maze_gen_algorithm(self) -> None:
-        """ OK-VALIDAR """
+        """"""
         self._app_renderer.render_message(
             "Selecting maze generation algorithm ..."
         )
@@ -208,7 +209,7 @@ class AppController:
             self._notify_app_maze_config_change()
 
     def select_maze_solv_algorithm(self) -> None:
-        """ OK-VALIDAR """
+        """"""
         self._app_renderer.render_message(
             "Selecting maze solving algorithm ..."
         )
@@ -262,7 +263,7 @@ class AppController:
             raise NotImplementedError
 
     def select_exit_point(self) -> None:
-        """ OK-VALIDAR """
+        """"""
         """ CUIDADO:
         HAY QUE VER SI SE HAN DE ABRIR O CERRAR CELDAS CUANDO SE ESTABLECE UN PUNTO DE SALIDA EN WALLS CERRADOS
         NUNCA PODRA SER EL 42(LA SEED) O EL OTRO PUNTO(EL DE ENTRADA) -> HACER EN model_validator de pydantic

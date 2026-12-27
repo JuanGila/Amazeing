@@ -1,7 +1,7 @@
 import random
 from collections import deque
 from errors import MazeError
-from core import (
+from models import (
     Direction, Maze,
     STEP as DELTAS,
     CARDINAL_DIRECTIONS,
