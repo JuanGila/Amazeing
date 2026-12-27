@@ -8,10 +8,7 @@ from __future__ import annotations
 import curses
 from abc import ABC, abstractmethod
 from core import Maze, Direction, STEP
-from config import (
-    ColorType, MAZE_THEMES,
-    AppRendererEnum, MazeThemeEnum
-)
+from config import ColorType, MazeThemePalette
 
 
 class MazeRenderer(ABC):
@@ -24,6 +21,14 @@ class MazeRenderer(ABC):
     ) -> None:
         """"""
         pass
+
+    @abstractmethod
+    def is_path_being_rendered(self) -> bool:
+        return self._is_path_being_rendered
+
+    @abstractmethod
+    def is_path_being_rendered(self, is_being_rendered: bool):
+        self._is_path_being_rendered = is_being_rendered
 
     @abstractmethod
     def render_maze(
@@ -41,19 +46,17 @@ class MazeRenderer(ABC):
 
 
 class MazeTerminalRenderer(MazeRenderer):
-    """Dibuja el laberinto en la terminal con curses."""
+    """Render the maze on terminal with curses."""
 
     def __init__(
         self,
         maze_window: curses.window,
         maze_to_render: Maze,
-        maze_theme: MazeThemeEnum,
-        app_renderer: AppRendererEnum
+        theme_palette: MazeThemePalette
     ) -> None:
-        self._maze_window = maze_window
-        self.maze: Maze = maze_to_render
-        self._maze_theme_type: MazeThemeEnum = maze_theme
-        self._app_renderer_type: AppRendererEnum = app_renderer
+        self._maze_window: curses.window = maze_window
+        self._maze_to_render: Maze = maze_to_render
+        self._theme_palette: MazeThemePalette = theme_palette
         self._color_pairs: dict[int, int] = {}# Número de color de la terminal -> número de par de curses.
         self._is_maze_renderer_ready: bool = False
         self._is_path_being_rendered: bool = False
@@ -63,8 +66,15 @@ class MazeTerminalRenderer(MazeRenderer):
         return self._is_path_being_rendered
 
     @is_path_being_rendered.setter
-    def is_path_being_rendered(self, rendering_state: bool):
-        self._is_path_being_rendered = rendering_state
+    def is_path_being_rendered(self, is_being_rendered: bool):
+        self._is_path_being_rendered = is_being_rendered
+
+    def on_config_change(
+        self, new_maze_to_render: Maze,
+        new_theme_palette: MazeThemePalette
+    ) -> None:
+        self._theme_palette = new_theme_palette
+        self._maze_to_render = new_maze_to_render
 
     def _setup_colors(self) -> None:
         """Carga la paleta del tema.
@@ -72,19 +82,16 @@ class MazeTerminalRenderer(MazeRenderer):
         Se ejecuta en el primer ``run``, cuando curses ya está arrancado
         (``curses.wrapper`` hace ``start_color``).
         """
-        self._palette = MAZE_THEMES[self._maze_theme_type].get_palette(
-            self._app_renderer_type
-        )
         self._color_pairs = {}
         self._is_maze_renderer_ready = True
 
-    def _pair_for(self, cell: ColorType) -> int:
+    def _pair_for(self, cell_colour_type: ColorType) -> int:
         """Devuelve el par de curses para un tipo de casilla.
 
         El par se registra con ``init_pair`` la primera vez que se pide un
         color; después se reutiliza.
         """
-        color = self._palette.get(cell)
+        color: str | int = self._theme_palette.get(cell_colour_type)
         if color not in self._color_pairs:
             self._color_pairs[color] = len(self._color_pairs) + 1
             curses.init_pair(self._color_pairs[color], color, color)
@@ -93,17 +100,17 @@ class MazeTerminalRenderer(MazeRenderer):
     # -- Construcción del lienzo ---------------------------------------------
     def _paint_path(self, canvas: list[list[ColorType]], path: str) -> None:
         """Pinta el camino más corto sobre el lienzo."""
-        x, y = self.maze.entry
+        x, y = self._maze_to_render.entry
         for letter in path:
             dx, dy = STEP[letter]
             canvas[2 * y + 1 + dy][2 * x + 1 + dx] = ColorType.PATH
             x, y = x + dx, y + dy
-            if (x, y) not in (self.maze.entry, self.maze.exit):
+            if (x, y) not in (self._maze_to_render.entry, self._maze_to_render.exit):
                 canvas[2 * y + 1][2 * x + 1] = ColorType.PATH
 
     def _build_canvas(self, path: str | None) -> list[list[ColorType]]:
         """Convierte el laberinto en una matriz de colores."""
-        maze = self.maze
+        maze = self._maze_to_render
         cols = 2 * maze.width + 1
         rows = 2 * maze.height + 1
         canvas = [[ColorType.WALL] * cols for _ in range(rows)]
@@ -163,7 +170,7 @@ class MazeTerminalRenderer(MazeRenderer):
         if not self._is_maze_renderer_ready:
             return None
         for cell in (ColorType.WALL, ColorType.OUTER):
-            original = self._palette.get(cell)
+            original = self._theme_palette.get(cell)
             if original in self._color_pairs:
                 curses.init_pair(
                     fg=new_colour, bg=new_colour,
@@ -189,7 +196,7 @@ class MazeMinilibxRenderer(MazeRenderer):
     """Pendiente de implementar."""
 
     def __init__(self, maze: Maze, theme: str) -> None:
-        self.maze = maze
+        self._maze_to_render = maze
         self._maze_theme = theme
 
     def run(

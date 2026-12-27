@@ -19,23 +19,23 @@ class AppController:
         self._maze_controller: MazeController = MazeController(
             self._app_config.get_maze_config()
         )
-        self._set_app_renderers()
+        self._create_app_renderers()
 
-    def _set_app_renderers(self) -> None:
+    def _create_app_renderers(self) -> None:
         if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
             self._app_renderer: AppRenderer = AppTerminalRenderer(
                 self._app_config.get_renderer_config(),
                 self._app_config.get_theme_config(),
-                render_actions=self
+                self, self._maze_controller.maze_model,
             )
         elif self._app_config.app_renderer is AppRendererEnum.MINILIBX:
             self._app_renderer: AppRenderer = AppMinilibxRenderer(
                 self._app_config.get_renderer_config(),
                 self._app_config.get_theme_config(),
-                render_actions=self
+                self, self._maze_controller.maze_model,
             )
         else:
-            raise ConfigError(
+            raise NotImplementedError(
                 "The given renderer on app-config is not implemented ..."
             )
 
@@ -49,7 +49,8 @@ class AppController:
         )
 
     def _notify_app_renderer_config_change(self) -> None:
-        self._app_renderer.on_config_changed(
+        self._app_renderer.on_config_change(
+            self._maze_controller.maze_model,
             self._app_config.get_theme_config(),
             self._app_config.get_renderer_config()
         )
@@ -60,15 +61,12 @@ class AppController:
     def run_app(self) -> None:
         """Run the aplication."""
         # 1 -> Renderizado
-        self._select_app_runner()
-        # 2 -> ¿ Se cierran aqui los recursos ?
-
-    def _select_app_runner(self) -> None:
         if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
             curses.wrapper(self._app_renderer.render_app)
         if self._app_config.app_renderer is AppRendererEnum.MINILIBX:
             # minilibx.wrapper(self._app_renderer.render_app)
             raise NotImplementedError
+        # 2 -> ¿ Se cierran aqui los recursos ?
 
     def _get_user_choice(
             self, message: str, options: list[str], prompt: str
@@ -317,7 +315,7 @@ class AppController:
     def regenerate_maze(self) -> None:
         self._app_renderer.render_message("Regenerating a new maze ...")
         self._maze_controller.generate_maze()
-        raise NotImplementedError
+        self._notify_app_renderer_config_change()
 
     def exit_program(self) -> None:
         self._app_renderer.render_message("Exiting program ...")

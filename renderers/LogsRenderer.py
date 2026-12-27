@@ -10,7 +10,7 @@ from config import (
 class LogsRenderer(ABC):
 
     @abstractmethod
-    def __init__(self, logs_window: curses.window) -> None:
+    def __init__(self, logs_window: object) -> None:
         """"""
         pass
 

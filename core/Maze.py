@@ -91,12 +91,11 @@ class MazeCell:
     Attributes:
         walls: Bit mask where a set bit means a closed wall.
         visited: Generic visit marker available to generators/solvers.
-        cell_type: Tipo de celda para colorear (pendiente de estudiar).
-            TODO: usar ColorType.BACKGROUND cuando exista.
+        colour_type: Tipo de celda para colorear (pendiente de estudiar).
     """
     walls: int = ALL_WALLS
     visited: bool = False
-    cell_type: str = ColorType.BACKGROUND
+    colour_type: ColorType = ColorType.BACKGROUND
 
     def has_wall(self, direction: Direction) -> bool:
         """Return whether the wall in ``direction`` is closed.

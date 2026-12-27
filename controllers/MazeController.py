@@ -15,6 +15,15 @@ class MazeController:
         self._maze_regenerations = 0
         self.generate_maze()
 
+    @property
+    def maze_model(self) -> MazeModel:
+        """Used for maze rendering(MazeRenderer)
+
+        Returns:
+            The created maze to render
+        """
+        return self._maze_model
+
     def _create_maze_generation_data(self) -> None:
         self._maze_generator: MazeGenerator = self._build_maze_generator()
         self._maze_model: MazeModel = self._maze_generator.generate()
@@ -120,5 +129,4 @@ class MazeController:
     def get_warnings(self) -> str | None:
             return self._maze_generator.last_warning
 
-    def get_model(self) -> MazeModel: return self._maze_model
     def get_shortest_path(self) -> str: return self._shortest_path

@@ -1,6 +1,8 @@
 import curses
 from typing import Protocol
 from abc import ABC, abstractmethod
+
+from core import Maze
 from . import (
     LogsRenderer, LogsTerminalRenderer, LogsMinilibxRenderer,
     MazeRenderer, MazeTerminalRenderer, MazeMinilibxRenderer,
@@ -169,6 +171,7 @@ class AppTerminalRenderer(AppRenderer):
         self, theme_config: ThemeConfig,
         render_config: RendererConfig,
         app_render_actions: _AppRendererActions,
+        maze_to_render: Maze,
     ) -> None:
         if render_config.app_renderer is not AppRendererEnum.TERMINAL:
             raise Exception(
@@ -178,13 +181,17 @@ class AppTerminalRenderer(AppRenderer):
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
-        self._maze_theme: MazeTheme = MAZE_THEMES.get(
-            self._theme_config.maze_theme
-        )
+        self._maze_to_render: Maze = maze_to_render
+        self._update_maze_theme()
 
     def set_app_running(self, app_running_state: bool) -> None:
         """Sets the new app-running-state."""
         self._app_running = app_running_state
+
+    def _update_maze_theme(self) -> None:
+        self._maze_theme: MazeTheme = MAZE_THEMES.get(
+            self._theme_config.maze_theme
+        )
 
     def _initialize_rendering_data(self) -> None:
         self._screen_height, self._screen_width = self._std_scr.getmaxyx()
@@ -214,32 +221,31 @@ class AppTerminalRenderer(AppRenderer):
         )
 
     def _create_renderers(self) -> None:
+        self._logs_renderer: LogsRenderer = LogsTerminalRenderer(
+            self._logs_window
+        )
         self._menu_renderer: MenuRenderer = MenuTerminalRenderer(
             self._menu_window, menu_render_actions=self
         )
         self._maze_renderer: MazeRenderer = MazeTerminalRenderer(
-            self._maze_window, maze_render_actions=self
-        )
-        self._logs_renderer: LogsRenderer = LogsTerminalRenderer(
-            self._logs_window, logs_render_actions=self
+            self._maze_window, self._maze_to_render,
+            self._maze_theme.get_palette(self._render_config.app_renderer)
         )
 
-    def on_config_changed(
-        self, new_theme_config: ThemeConfig,
-        new_render_config: RendererConfig
+    def on_config_change(
+        self, new_maze_to_render: Maze,
+        new_theme_config: ThemeConfig,
+        new_render_config: RendererConfig,
     ) -> None:
         self._theme_config = new_theme_config
         self._render_config = new_render_config
-        # revisar que hacer despues, ya que el maze y menu renderer tendran que ser notificados del cambio tambien(creo).
-        """self._menu_renderer.on_config_changed(
-            self._theme_config, self._render_config
+        self._maze_to_render = new_maze_to_render
+        self._update_maze_theme()
+        self._maze_renderer.on_config_change(
+            self._maze_to_render, self._maze_theme.get_palette(
+                self._render_config.app_renderer
+            )
         )
-        self._maze_renderer.on_config_changed(
-            self._theme_config, self._render_config
-        )
-        self._logs_renderer.on_config_changed(
-            self._theme_config, self._render_config
-        )"""
 
     def exec_menu_choice(self, user_choice: int) -> None:
         """Execute the action associated with a menu selection."""
