@@ -174,8 +174,8 @@ class _AppConfigParser:
         perfect = self._parse_bool("PERFECT", config_values["PERFECT"])
         # REVISAR SI LA SEED PUEDE SER OTRA DISTINTA A 42 Y SI HACER OTRA DISTINTA(O CUALQIER SEED DE 2 DIFRAS) PUEDE CONSIDERARSE COMO BONUS
         maze_seed = self._parse_int(
-            "MAZE_SEED", config_values["MAZE_SEED"]
-            if "MAZE_SEED" in config_values else "42"
+            "SEED", config_values["SEED"]
+            if "SEED" in config_values else "42"
         )
         algorithm_gen = self._parse_choice(
             "ALGORITHM_GEN",
@@ -260,10 +260,6 @@ class AppConfig(BaseModel):
     )
     maze_seed: int = Field(
         default=42, description="Seed for maze rendering."
-    )
-    alg_seed: int = Field(
-        default=random.randint(1, 99),
-        description="Seed for maze generation."
     )
     maze_algorithm_gen: MazeAlgorithmGen = Field(
         default=DEFAULT_ALGORITHM_GEN,

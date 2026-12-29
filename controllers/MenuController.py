@@ -134,7 +134,7 @@ class MenuController:
         self._menu_actions = menu_actions
         self._menu_action_handlers: dict[_MenuAction, Callable[[], None]] = {
             _MenuAction.SELELCT_THEME_COLOR_MENU_OPTION:
-                self.select_theme_colour,
+                self._menu_actions.select_theme_colour,
             _MenuAction.SELECT_APP_THEME_MENU_OPTION:
                 self._menu_actions.select_app_theme,
             _MenuAction.SELECT_APP_RENDERER_MENU_OPTION:

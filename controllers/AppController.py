@@ -44,7 +44,7 @@ class AppController:
         self._notify_app_renderer_config_change()
 
     def _notify_app_maze_config_change(self) -> None:
-        self._maze_controller.on_config_changed(
+        self._maze_controller.on_config_change(
             self._app_config.get_maze_config()
         )
 
@@ -52,11 +52,10 @@ class AppController:
         self._app_renderer.on_config_change(
             self._maze_controller.maze_model,
             self._app_config.get_theme_config(),
-            self._app_config.get_renderer_config()
         )
 
-    def exec_menu_choice_handler(self, user_choice: int) -> None:
-        self._menu_controller.handle_choice(MENU_OPTIONS[user_choice])
+    def exec_menu_choice_handler(self, choice: int) -> None:
+        self._menu_controller.handle_choice(MENU_OPTIONS[choice])
 
     def run_app(self) -> None:
         """Run the aplication."""
@@ -72,7 +71,7 @@ class AppController:
             self, message: str, options: list[str], prompt: str
         ) -> str:
             """"""
-            user_choice: str = ""
+            choice: str = ""
             selected_valid_option: bool = False
             while not selected_valid_option:
                 self._app_renderer.render_message(message)
@@ -81,9 +80,9 @@ class AppController:
                 # debido posiblemente a si se hace clic en enter sin haber escrito nada creo ¿?
                 if not self._check_option(choice, options):
                     continue
-                user_choice = choice
+                choice = choice
                 selected_valid_option = True
-            return user_choice
+            return choice
 
     def _enumerate_options(self, items: list[str]) -> None:
         """Enumerate and render the available items/options."""
@@ -109,11 +108,11 @@ class AppController:
         available_colour_types: list[ColorType] = list(
             COLOR_TYPE_MENU_MESSAGES.keys()
         )
-        user_choice: str = self._get_user_choice(
+        choice: str = self._get_user_choice(
             "Available Colours Types: ",
             available_colour_types, "Select a type: "
         )
-        return available_colour_types[int(user_choice)]
+        return available_colour_types[int(choice)]
 
     def select_theme_colour(self) -> None:
         """OK-VALIDAR"""
@@ -131,11 +130,11 @@ class AppController:
         available_colours: list[int | str] = list(
             AUX_COLOR_OPTIONS.get(color_type).get_option_values(renderer)
         )
-        user_choice: str = self._get_user_choice(
+        choice: str = self._get_user_choice(
             f"Available {color_type.capitalize()} Colours:",
             available_colours, "Select a colour: "
         )
-        new_selected_colour = available_colours[int(user_choice)]
+        new_selected_colour = available_colours[int(choice)]
         self._app_renderer.render_message(
             f"Selected colour: {new_selected_colour}"
         )
@@ -152,19 +151,17 @@ class AppController:
             f"Selected theme: {selected_theme}"
         )
         maze_themes: list[MazeThemeEnum] = MAZE_THEMES.keys()
-        user_choice: str = self._get_user_choice(
+        choice: str = self._get_user_choice(
             "Available Maze Themes:", maze_themes, "Select a theme: "
         )
-        self._app_config.maze_theme = maze_themes[int(user_choice)]
-        new_selected_theme: MazeThemeEnum = self._app_config.maze_theme
+        new_selected_theme: MazeThemeEnum = maze_themes[int(choice)]
         self._app_renderer.render_message(
             f"Selected theme: {new_selected_theme}"
         )
         if new_selected_theme is not selected_theme:
-            raise NotImplementedError
-            # self._notify_app_renderer_config_change()
-            # SE UTILIZARA CUANDO SE CAMBIE UN THEME POR EJEMPLO Y HAYA QUE MOSTRAR EL MAZE CON EL NUEVO THEME
-            # self.generate_maze()
+            self._app_config.maze_theme = new_selected_theme
+            self._notify_app_renderer_config_change()
+            #OK Renderizamos de nuevo el maze, cuidado con esto, no se pueden perder los estados de los componentes.
 
     def select_app_renderer(self) -> None:
         """"""
@@ -174,17 +171,16 @@ class AppController:
             f"Selected renderer: {selected_renderer}"
         )
         app_renderers: list[AppRendererEnum] = list(APP_RENDERERS)
-        user_choice: str = self._get_user_choice(
+        choice: str = self._get_user_choice(
             "Available Maze Renderers:", app_renderers, "Select a renderer: "
         )
-        self._app_config.app_renderer = app_renderers[int(user_choice)]
-        new_selected_renderer: AppRendererEnum = self._app_config.app_renderer
+        new_selected_renderer: AppRendererEnum = app_renderers[int(choice)]
         self._app_renderer.render_message(
             f"Selected renderer: {new_selected_renderer}"
         )
         if new_selected_renderer is not selected_renderer:
-            # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP
-            self._notify_app_renderer_config_change()
+            self._app_config.app_renderer = new_selected_renderer
+            # CAMBIO DE OBJETOS EN APP-CONTROLLER.
 
     def select_maze_gen_algorithm(self) -> None:
         """"""
@@ -196,17 +192,18 @@ class AppController:
             f"Selected algorithm: {selected_gen_alg}"
         )
         gen_algorithms: list[MazeAlgorithmGen] = list(GEN_ALGORITHMS)
-        user_choice: str = self._get_user_choice(
+        choice: str = self._get_user_choice(
             "Available Maze Generation Algorithms:",
             gen_algorithms, "Select a generation algorithm: "
         )
-        self._app_config.maze_algorithm_gen = gen_algorithms[int(user_choice)]
-        new_selected_gen_alg: MazeAlgorithmGen = self._app_config.maze_algorithm_gen
+        new_selected_alg: MazeAlgorithmGen = gen_algorithms[int(choice)]
         self._app_renderer.render_message(
-            f"Selected algorithm: {new_selected_gen_alg}"
+            f"Selected algorithm: {new_selected_alg}"
         )
-        if new_selected_gen_alg is not selected_gen_alg:
-            self._notify_app_maze_config_change()
+        # HAY QUE RENDERIZAR DESPUES EL NUEVO MAZE GENERADO. SINO, SE PUEDE EJECUTAR LA FUNCION DISPLAY MAZE DEL MENU
+        if new_selected_alg is not selected_gen_alg:
+            self._app_config.maze_algorithm_gen = new_selected_alg
+            self._notify_app_config_change()
 
     def select_maze_solv_algorithm(self) -> None:
         """"""
@@ -218,17 +215,18 @@ class AppController:
             f"Selected algorithm: {selected_solv_alg}"
         )
         solv_algorithms: list[MazeAlgorithmSolv] = list(SOLV_ALGORITHMS)
-        user_choice: str = self._get_user_choice(
+        choice: str = self._get_user_choice(
             "Available Maze Solving Algorithms:",
             solv_algorithms, "Select a solving algorithm: "
         )
-        self._app_config.maze_algorithm_solv = solv_algorithms[int(user_choice)]
-        new_selected_solv_alg: MazeAlgorithmSolv = self._app_config.maze_algorithm_solv
+        new_selected_alg: MazeAlgorithmSolv = solv_algorithms[int(choice)]
         self._app_renderer.render_message(
-            f"Selected algorithm: {new_selected_solv_alg}"
+            f"Selected algorithm: {new_selected_alg}"
         )
-        if new_selected_solv_alg is not selected_solv_alg:
-            self._notify_app_maze_config_change()
+        # HAY QUE RENDERIZAR DESPUES EL NUEVO MAZE GENERADO. SINO, SE PUEDE EJECUTAR LA FUNCION DISPLAY MAZE DEL MENU
+        if new_selected_alg is not selected_solv_alg:
+            self._app_config.maze_algorithm_solv = new_selected_alg
+            self._notify_app_config_change()
 
     def select_entry_point(self) -> None:
         """ OK-VALIDAR
@@ -253,14 +251,13 @@ class AppController:
             x, y = self._app_renderer.prompt_user(
                 "Set the coordinates for the entry point (x,y): "
             ).split(",", 2)
-        self._app_config.maze_entry = (int(x), int(y))
-        new_selected_point: tuple[int, int] = self._app_config.maze_entry
+        new_selected_point: tuple[int, int] = (int(x), int(y))
         self._app_renderer.render_message(
             f"Selected point: {new_selected_point}"
         )
-        # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
-        if new_selected_point is not selected_point:
-            raise NotImplementedError
+        if new_selected_point != selected_point:
+            self._app_config.maze_entry = new_selected_point
+            self._notify_app_config_change()
 
     def select_exit_point(self) -> None:
         """"""
@@ -286,14 +283,13 @@ class AppController:
             x, y = self._app_renderer.prompt_user(
                 "Set the coordinates for the exit point (x,y): "
             ).split(",", 2)
-        self._app_config.maze_exit = (int(x), int(y))
-        new_selected_point: tuple[int, int] = self._app_config.maze_exit
+        new_selected_point: tuple[int, int] = (int(x), int(y))
         self._app_renderer.render_message(
             f"Selected point: {new_selected_point}"
         )
-        # REVISAR SI ES NECESARIO DAR LA ORDEN DE RECOMPOSICION DE LA APP -> self._notify_app_maze_config_change()
-        if new_selected_point is not selected_point:
-            raise NotImplementedError
+        if new_selected_point != selected_point:
+            self._app_config.maze_exit = new_selected_point
+            self._notify_app_config_change()
 
     def show_shortest_path(self) -> None:
         self._app_renderer.render_message(
@@ -315,11 +311,9 @@ class AppController:
 
     def regenerate_maze(self) -> None:
         self._app_renderer.render_message("Regenerating a new maze ...")
-        self._maze_controller.generate_maze()
-        self._notify_app_renderer_config_change()
+        self._maze_controller.generate_maze()#EN ESTE CASO SOLO DEBERIA GENERARSE UN NUEVO MAZE CON UNA NUEVA SEED Y RENDERIZARSE
+        #self._notify_app_renderer_config_change()
 
     def exit_program(self) -> None:
         self._app_renderer.render_message("Exiting program ...")
         self._app_renderer.set_app_running(False)
-
-    # FUNCIONES RELATIVAS A MAZE-CONTROLLER

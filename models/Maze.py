@@ -167,12 +167,28 @@ class Maze:
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()
         for position in self._seed_pattern_cells:
-            self.get_cell(*position).walls = ALL_WALLS
+            self._get_cell(*position).walls = ALL_WALLS
 
     @property
-    def maze_pattern(self) -> set[tuple[int, int]]:#REVISAR SI ES UTIL.
-        """Alias for :attr:`pattern42_cells`."""
-        return self._seed_pattern_cells
+    def width(self) -> int:
+        return self._width
+
+    @property
+    def height(self) -> int:
+        return self._height
+
+    @property
+    def entry_point(self) -> tuple[int, int]:
+        return self._entry_point
+
+    @property
+    def exit_point(self) -> tuple[int, int]:
+        return self._exit_point
+
+    @property
+    def seed_pattern_cells(self) -> frozenset[tuple[int, int]]:#REVISAR SU USO, CREO QUE SE USA EN EL GENERATOR QUIZAS
+        """Alias for :attr:`_seed_pattern_cells`."""
+        return frozenset(self._seed_pattern_cells)
 
     def _validate_layout(self) -> None:
         for name, position in (
@@ -204,7 +220,7 @@ class Maze:
         """Return whether the coordinates are inside the maze."""
         return 0 <= x < self._width and 0 <= y < self._height
 
-    def get_cell(self, x: int, y: int) -> MazeCell:
+    def _get_cell(self, x: int, y: int) -> MazeCell:
         """Return the cell at ``(x, y)``.
 
         Raises:
@@ -259,9 +275,9 @@ class Maze:
         neighbor = self.get_neighbor(x, y, direction)
         if neighbor is None or neighbor in self._seed_pattern_cells:
             return False
-        self.get_cell(x, y).remove_wall(direction)
+        self._get_cell(x, y).remove_wall(direction)
         neighbor_x, neighbor_y = neighbor
-        neighbor_cell = self.get_cell(neighbor_x, neighbor_y)
+        neighbor_cell = self._get_cell(neighbor_x, neighbor_y)
         neighbor_cell.remove_wall(direction.opposite)
         return True
 
@@ -280,19 +296,19 @@ class Maze:
         if neighbor is None:
             return False
         neighbor_x, neighbor_y = neighbor
-        self.get_cell(x, y).add_wall(direction)
-        self.get_cell(neighbor_x, neighbor_y).add_wall(
+        self._get_cell(x, y).add_wall(direction)
+        self._get_cell(neighbor_x, neighbor_y).add_wall(
             direction.opposite
         )
         return True
 
     def has_wall(self, x: int, y: int, direction: Direction) -> bool:
         """Return whether the cell at ``(x, y)`` has that wall closed."""
-        return self.get_cell(x, y).has_wall(direction)
+        return self._get_cell(x, y).has_wall(direction)
 
     def mark_visited(self, x: int, y: int) -> None:
         """Mark the cell at ``(x, y)`` as visited."""
-        self.get_cell(x, y).visited = True
+        self._get_cell(x, y).visited = True
 
     def reset_visited(self) -> None:
         """Clear the visited flag of every cell."""

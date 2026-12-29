@@ -16,8 +16,7 @@ class LogsRenderer(ABC):
 
     @abstractmethod
     def add_log_message(
-        self, log_message: str,
-        render_message: bool = False,
+        self, log_message: str, render_message: bool = False,
         message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL,
     ) -> None:
         """Add log message to the log_messages deque.
@@ -50,8 +49,7 @@ class LogsTerminalRenderer:
         self._log_messages: deque = deque(maxlen=100)
 
     def add_log_message(
-        self, log_message: str,
-        render_message: bool = False,
+        self, log_message: str, render_message: bool = False,
         message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL
     ) -> None:
         timestamp = datetime.now().strftime("%H:%M:%S")

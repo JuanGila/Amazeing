@@ -1,5 +1,5 @@
 import curses
-from typing import Protocol
+from typing import Final, Protocol
 from abc import ABC, abstractmethod
 
 from models import Maze
@@ -38,13 +38,6 @@ class AppRenderer(ABC):
         pass
 
     @abstractmethod
-    def set_app_running(
-        self, app_running_state: bool
-    ) -> None:
-        """Setter that sets the new value."""
-        ...
-
-    @abstractmethod
     def _create_windows(self) -> None:
         """Create the related renderer windows.
         Windows to be created:
@@ -65,9 +58,21 @@ class AppRenderer(ABC):
         pass
 
     @abstractmethod
-    def on_config_changed(
-        self, new_theme_config: ThemeConfig,
-        new_render_config: RendererConfig
+    def set_app_running(
+        self, app_running_state: bool
+    ) -> None:
+        """Setter that sets the new value."""
+        ...
+
+    @abstractmethod
+    def _update_maze_theme(self) -> None:
+        """Update the related MazeTheme with the config."""
+        ...
+
+    @abstractmethod
+    def on_config_change(
+        self, new_maze_to_render: Maze,
+        new_theme_config: ThemeConfig,
     ) -> None:
         """Apply updated configuration to the renderer.
         This method is called whenever the application's theme or
@@ -75,8 +80,8 @@ class AppRenderer(ABC):
 
         Args:
             new_theme_config (ThemeConfig): Updated visual theme.
-            new_render_config (RendererConfig): Updated rendering
-                behavior settings.
+            new_maze_to_render (Maze): Updated maze for
+                rendering
         Note:
             Implementations must update their internal state and ensure
             subsequent rendering operations use the new configuration.
@@ -184,15 +189,6 @@ class AppTerminalRenderer(AppRenderer):
         self._maze_to_render: Maze = maze_to_render
         self._update_maze_theme()
 
-    def set_app_running(self, app_running_state: bool) -> None:
-        """Sets the new app-running-state."""
-        self._app_running = app_running_state
-
-    def _update_maze_theme(self) -> None:
-        self._maze_theme: MazeTheme = MAZE_THEMES.get(
-            self._theme_config.maze_theme
-        )
-
     def _initialize_rendering_data(self) -> None:
         self._screen_height, self._screen_width = self._std_scr.getmaxyx()
         self._maze_scr_height: int = int(self._screen_height * 0.65)
@@ -232,13 +228,20 @@ class AppTerminalRenderer(AppRenderer):
             self._maze_theme.get_palette(self._render_config.app_renderer)
         )
 
+    def set_app_running(self, app_running_state: bool) -> None:
+        """Sets the new app-running-state."""
+        self._app_running = app_running_state
+
+    def _update_maze_theme(self) -> None:
+        self._maze_theme: MazeTheme = MAZE_THEMES.get(
+            self._theme_config.maze_theme
+        )
+
     def on_config_change(
         self, new_maze_to_render: Maze,
         new_theme_config: ThemeConfig,
-        new_render_config: RendererConfig,
     ) -> None:
         self._theme_config = new_theme_config
-        self._render_config = new_render_config
         self._maze_to_render = new_maze_to_render
         self._update_maze_theme()
         self._maze_renderer.on_config_change(
@@ -276,8 +279,7 @@ class AppTerminalRenderer(AppRenderer):
         self._maze_renderer.render_colour_type(colour_type, new_colour)
 
     def render_message(
-        self, message_to_render: str,
-        render_message: bool = True,
+        self, message_to_render: str, render_message: bool = True,
         message_level: LogMessageLevelEnum = DEFAULT_LOG_MSG_LEVEL,
     ) -> None:
         """Render a message in the interface."""

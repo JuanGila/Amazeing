@@ -103,26 +103,30 @@ class MazeTerminalRenderer(MazeRenderer):
     # -- Construcción del lienzo ---------------------------------------------
     def _paint_path(self, canvas: list[list[ColorType]], path: str) -> None:
         """Pinta el camino más corto sobre el lienzo."""
-        x, y = self._maze_to_render.entry
+        x, y = self._maze_to_render.get_entry_point()
         for letter in path:
             dx, dy = STEP[letter]
             canvas[2 * y + 1 + dy][2 * x + 1 + dx] = ColorType.PATH
             x, y = x + dx, y + dy
-            if (x, y) not in (self._maze_to_render.entry, self._maze_to_render.exit):
+            if (x, y) not in (
+                self._maze_to_render.get_entry_point(),
+                self._maze_to_render.get_exit_point()
+            ):
                 canvas[2 * y + 1][2 * x + 1] = ColorType.PATH
 
     def _build_canvas(self, path: str | None) -> list[list[ColorType]]:
         """Convierte el laberinto en una matriz de colores."""
         maze = self._maze_to_render
-        cols = 2 * maze.width + 1
-        rows = 2 * maze.height + 1
+        cols = 2 * maze.get_width() + 1
+        rows = 2 * maze.get_height() + 1
+        pattern42_cells = maze.get_maze_seed_pattern()
         canvas = [[ColorType.WALL] * cols for _ in range(rows)]
-        for y in range(maze.height):
-            for x in range(maze.width):
+        for y in range(maze.get_height()):
+            for x in range(maze.get_width()):
                 cr, cc = 2 * y + 1, 2 * x + 1  # fila y columna en el lienzo
-                if (x, y) in maze.pattern42_cells:
+                if (x, y) in pattern42_cells:
                     canvas[cr][cc] = ColorType.SEED
-                elif (x, y) == maze.entry:
+                elif (x, y) == maze.get_entry_point():
                     canvas[cr][cc] = ColorType.START
                 elif (x, y) == maze.exit:
                     canvas[cr][cc] = ColorType.END
