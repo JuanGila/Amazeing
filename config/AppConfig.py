@@ -2,19 +2,18 @@
 from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
-import random
 from typing import Any, Final
 from pydantic import (
     BaseModel, Field, ConfigDict,
     model_validator, ValidationError
 )
 from errors import ConfigError
-from . import (
+from config import (
     ThemeConfig, MazeThemeEnum,
     RendererConfig, AppRendererEnum,
     APP_RENDERERS, DEFAULT_APP_RENDERER,
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
-    DEFAULT_ALGORITHM_GEN, DEFAULT_ALGORITHM_SOLV,
+    DEFAULT_GEN_ALGORITHM, DEFAULT_SOLV_ALGORITHM,
     MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
     MAZE_THEMES, DEFAULT_MAZE_THEME
 )
@@ -179,12 +178,12 @@ class _AppConfigParser:
         )
         algorithm_gen = self._parse_choice(
             "ALGORITHM_GEN",
-            config_values.get("ALGORITHM_GEN", DEFAULT_ALGORITHM_GEN),
+            config_values.get("ALGORITHM_GEN", DEFAULT_GEN_ALGORITHM),
             MAZE_GEN_ALGORITHMS,
         )
         algorithm_solv = self._parse_choice(
             "ALGORITHM_SOLV",
-            config_values.get("ALGORITHM_SOLV", DEFAULT_ALGORITHM_SOLV),
+            config_values.get("ALGORITHM_SOLV", DEFAULT_SOLV_ALGORITHM),
             MAZE_SOLV_ALGORITHMS
         )
         theme = self._parse_choice(
@@ -211,7 +210,7 @@ class _AppConfigParser:
 class AppConfig(BaseModel):
     """ Config class for maze generation and rendering.
     This class uses Pydantic for data validation and type checking.
-    
+
     Attributes:
         maze_width (int): Width of the maze.
         maze_height (int): Height of the maze.
@@ -262,11 +261,11 @@ class AppConfig(BaseModel):
         default=42, description="Seed for maze rendering."
     )
     maze_algorithm_gen: MazeAlgorithmGen = Field(
-        default=DEFAULT_ALGORITHM_GEN,
+        default=DEFAULT_GEN_ALGORITHM,
         description="Algorithm used for maze generation."
     )
     maze_algorithm_solv: MazeAlgorithmSolv = Field(
-        default=DEFAULT_ALGORITHM_SOLV,
+        default=DEFAULT_SOLV_ALGORITHM,
         description="Algorithm used for maze solving."
     )
     maze_theme: MazeThemeEnum = Field(
@@ -341,17 +340,17 @@ class AppConfig(BaseModel):
 
     def get_maze_config(self) -> MazeConfig:
         return MazeConfig(
-            **self.model_dump(include=set(MazeConfig.model_fields))
+            **self.model_dump(include=set(MazeConfig.model_fields_set))
         )
 
     def get_renderer_config(self) -> RendererConfig:
         return RendererConfig(
-            **self.model_dump(include=set(RendererConfig.model_fields))
+            **self.model_dump(include=set(RendererConfig.model_fields_set))
         )
 
     def get_theme_config(self) -> ThemeConfig:
         return ThemeConfig(
-            **self.model_dump(include=set(ThemeConfig.model_fields))
+            **self.model_dump(include=set(ThemeConfig.model_fields_set))
         )
 
     def __str__(self):

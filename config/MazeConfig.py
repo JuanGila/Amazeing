@@ -23,7 +23,6 @@ class MazeConfig(BaseModel):
     perfect: bool
     output_file: str
     maze_seed: int
-    alg_seed: int
     maze_algorithm_gen: MazeAlgorithmGen
     maze_algorithm_solv: MazeAlgorithmSolv
 

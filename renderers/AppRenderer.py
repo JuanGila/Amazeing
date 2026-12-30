@@ -1,5 +1,5 @@
 import curses
-from typing import Final, Protocol
+from typing import Protocol
 from abc import ABC, abstractmethod
 
 from models import Maze
@@ -62,12 +62,12 @@ class AppRenderer(ABC):
         self, app_running_state: bool
     ) -> None:
         """Setter that sets the new value."""
-        ...
+        pass
 
     @abstractmethod
     def _update_maze_theme(self) -> None:
         """Update the related MazeTheme with the config."""
-        ...
+        pass
 
     @abstractmethod
     def on_config_change(
@@ -79,9 +79,9 @@ class AppRenderer(ABC):
         rendering configuration changes.
 
         Args:
-            new_theme_config (ThemeConfig): Updated visual theme.
             new_maze_to_render (Maze): Updated maze for
                 rendering
+            new_theme_config (ThemeConfig): Updated visual theme.
         Note:
             Implementations must update their internal state and ensure
             subsequent rendering operations use the new configuration.
@@ -173,16 +173,15 @@ class AppRenderer(ABC):
 class AppTerminalRenderer(AppRenderer):
     """Renderer of the Applicacion."""
     def __init__(
-        self, theme_config: ThemeConfig,
-        render_config: RendererConfig,
-        app_render_actions: _AppRendererActions,
-        maze_to_render: Maze,
+        self, theme_config: ThemeConfig, render_config: RendererConfig,
+        app_render_actions: _AppRendererActions, maze_to_render: Maze,
     ) -> None:
         if render_config.app_renderer is not AppRendererEnum.TERMINAL:
             raise Exception(
-                "You have to create the renderer related to the renderer-type on app-config"
+                "You have to create the renderer related "
+                "to the renderer-type on app-config"
             )
-        self._app_running: bool = False
+        self._is_app_running: bool = False
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
@@ -230,7 +229,7 @@ class AppTerminalRenderer(AppRenderer):
 
     def set_app_running(self, app_running_state: bool) -> None:
         """Sets the new app-running-state."""
-        self._app_running = app_running_state
+        self._is_app_running = app_running_state
 
     def _update_maze_theme(self) -> None:
         self._maze_theme: MazeTheme = MAZE_THEMES.get(
@@ -287,13 +286,13 @@ class AppTerminalRenderer(AppRenderer):
             message_to_render, render_message, message_level
         )
 
-    def prompt_user(self, prompt_message: str) -> str | None:
+    def prompt_user(self, prompt_message: str) -> str:
         """Request input from the user."""
         return self._logs_renderer.prompt_user(prompt_message)
 
     def render_app(self, stdscr: curses.window) -> None:
         """Render the aplication on terminal."""
-        self._app_running = True
+        self._is_app_running = True
         self._std_scr: curses.window = stdscr
         self._initialize_rendering_data()
         curses.curs_set(0)
@@ -301,14 +300,14 @@ class AppTerminalRenderer(AppRenderer):
         self._logs_renderer.add_log_message("Aplicacion iniciada ...")
         self._logs_renderer.add_log_message("Laberinto cargado ...")
         self._logs_renderer.add_log_message("Waiting instructions ...", True)
-        while self._app_running:
+        while self._is_app_running:
             self._maze_renderer.render_maze()
             self._menu_renderer.render_menu()
             curses.doupdate()
             self.is_path_being_rendered = True
             key = self._std_scr.getch()
             if key == ord("q"):
-                self._app_running = False
+                self._is_app_running = False
                 continue
             self._menu_renderer.handle_key(key)
 
@@ -321,7 +320,10 @@ class AppMinilibxRenderer:
         app_render_actions: _AppRendererActions
     ) -> None:
         if render_config.app_renderer is not AppRendererEnum.MINILIBX:
-            raise Exception("LOCO !! CREA EL RENDRER QUE CORRESPONDE EN BASE A LA CONFIG")
+            raise Exception(
+                "You have to create the renderer related "
+                "to the renderer-type on app-config"
+            )
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions

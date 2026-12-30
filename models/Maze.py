@@ -186,7 +186,7 @@ class Maze:
         return self._exit_point
 
     @property
-    def seed_pattern_cells(self) -> frozenset[tuple[int, int]]:#REVISAR SU USO, CREO QUE SE USA EN EL GENERATOR QUIZAS
+    def seed_pattern_cells(self) -> frozenset[tuple[int, int]]:
         """Alias for :attr:`_seed_pattern_cells`."""
         return frozenset(self._seed_pattern_cells)
 

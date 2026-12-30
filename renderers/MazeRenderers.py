@@ -33,6 +33,14 @@ class MazeRenderer(ABC):
     """
 
     @abstractmethod
+    def on_config_change(
+        self, new_maze_to_render: Maze,
+        new_theme_palette: MazeThemePalette
+    ) -> None:
+        """"""
+        pass
+
+    @abstractmethod
     def render_maze(
         self, path: str | None = None,
         player: tuple[int, int] | None = None,
@@ -51,10 +59,8 @@ class MazeTerminalRenderer(MazeRenderer):
     """Render the maze on terminal with curses."""
 
     def __init__(
-        self,
-        maze_window: curses.window,
-        maze_to_render: Maze,
-        theme_palette: MazeThemePalette
+        self, maze_window: curses.window,
+        maze_to_render: Maze, theme_palette: MazeThemePalette
     ) -> None:
         self._maze_window: curses.window = maze_window
         self._maze_to_render: Maze = maze_to_render
@@ -116,17 +122,19 @@ class MazeTerminalRenderer(MazeRenderer):
 
     def _build_canvas(self, path: str | None) -> list[list[ColorType]]:
         """Convierte el laberinto en una matriz de colores."""
-        maze = self._maze_to_render
-        cols = 2 * maze.get_width() + 1
-        rows = 2 * maze.get_height() + 1
-        pattern42_cells = maze.get_maze_seed_pattern()
-        canvas = [[ColorType.WALL] * cols for _ in range(rows)]
-        for y in range(maze.get_height()):
-            for x in range(maze.get_width()):
+        maze: Maze = self._maze_to_render
+        cols: int = 2 * maze.width + 1
+        rows: int = 2 * maze.height + 1
+        pattern42_cells: frozenset[tuple[int, int]] = maze.seed_pattern_cells
+        canvas: list[list[ColorType]] = [
+            [ColorType.WALL] * cols for _ in range(rows)
+        ]
+        for y in range(maze.height):
+            for x in range(maze.width):
                 cr, cc = 2 * y + 1, 2 * x + 1  # fila y columna en el lienzo
                 if (x, y) in pattern42_cells:
                     canvas[cr][cc] = ColorType.SEED
-                elif (x, y) == maze.get_entry_point():
+                elif (x, y) == maze.entry_point:
                     canvas[cr][cc] = ColorType.START
                 elif (x, y) == maze.exit:
                     canvas[cr][cc] = ColorType.END
@@ -167,15 +175,14 @@ class MazeTerminalRenderer(MazeRenderer):
         if row < max_y and col + 2 < max_x:
             self._maze_window.addstr(row, col, "@@", curses.A_REVERSE)
 
+    # MODIFICACION URGENTE.
     def render_colour_type(
-        self, colour_type: ColorType, new_colour: str | int
+        self, colour_type: ColorType, new_colour: int
     ) -> None:
         """Render the desired colour theme type.
         Returns:
             - None when nothing is being rendered on the window.
         """
-        if not self._is_maze_renderer_ready:
-            return None
         for cell in (ColorType.WALL, ColorType.OUTER):
             original = self._theme_palette.get(cell)
             if original in self._color_pairs:
@@ -183,7 +190,9 @@ class MazeTerminalRenderer(MazeRenderer):
                     fg=new_colour, bg=new_colour,
                     pair_number=self._color_pairs[original]
                 )
+        # alomejor aqui es necesario refresh directo, revisar ciclo de ejecucion.
         self._maze_window.noutrefresh()
+    # FIN MODIFICACION URGENTE.
 
     def render_maze(
         self, path: str | None = None,

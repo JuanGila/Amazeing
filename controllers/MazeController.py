@@ -21,6 +21,7 @@ class MazeController:
         self._maze_generator: MazeGenerator = self._build_maze_generator()
         self._maze_model: MazeModel = self._maze_generator.generate()
         self._shortest_path: str = self._maze_generator.solve()
+
     def _build_maze_generator(self) -> MazeGenerator:
         return MazeGenerator(
             width=self._maze_config.maze_width,
@@ -31,6 +32,7 @@ class MazeController:
             seed=self._next_seed(),
             algorithm=self._maze_config.maze_algorithm_gen,
         )
+
     def _build_maze_solver(self) -> MazeSolver:
         raise NotImplementedError
         config = self._maze_config
@@ -105,9 +107,9 @@ class MazeController:
         except (MazeError, ValueError):
             raise
 
-
     def get_warnings(self) -> str | None:
-            return self._maze_generator.last_warning
+        return self._maze_generator.last_warning
+
     @property
     def shortest_path(self) -> str:
         return self._shortest_path

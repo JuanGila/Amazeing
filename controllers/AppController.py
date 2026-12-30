@@ -1,6 +1,4 @@
-#from __future__ import annotations
 import curses
-from errors import ConfigError
 from config import (
     APP_RENDERERS, AUX_COLOR_OPTIONS,
     MAZE_GEN_ALGORITHMS as GEN_ALGORITHMS,
@@ -68,21 +66,20 @@ class AppController:
         # 2 -> ¿ Se cierran aqui los recursos ?
 
     def _get_user_choice(
-            self, message: str, options: list[str], prompt: str
-        ) -> str:
-            """"""
-            choice: str = ""
-            selected_valid_option: bool = False
-            while not selected_valid_option:
-                self._app_renderer.render_message(message)
-                self._enumerate_options(options)
-                choice: str | None = self._app_renderer.prompt_user(prompt)
-                # debido posiblemente a si se hace clic en enter sin haber escrito nada creo ¿?
-                if not self._check_option(choice, options):
-                    continue
-                choice = choice
-                selected_valid_option = True
-            return choice
+        self, message: str, options: list[str], prompt: str
+    ) -> str:
+        """"""
+        choice: str = ""
+        selected_valid_option: bool = False
+        while not selected_valid_option:
+            self._app_renderer.render_message(message)
+            self._enumerate_options(options)
+            user_choice: str = self._app_renderer.prompt_user(prompt)
+            if not self._check_option(user_choice, options):
+                continue
+            choice = user_choice
+            selected_valid_option = True
+        return choice
 
     def _enumerate_options(self, items: list[str]) -> None:
         """Enumerate and render the available items/options."""
@@ -90,12 +87,10 @@ class AppController:
             self._app_renderer.render_message(f"{index}: {item}")
 
     def _check_option(
-        self, choice: str | None, options: list[str]
+        self, choice: str, options: list[str]
     ) -> bool:
         """Check if the user's choice is a valid option."""
-        if choice is None or not (
-            choice.isdigit() and 0 <= int(choice) < len(options)
-        ):
+        if not choice.isdigit() and 0 <= int(choice) < len(options):
             self._app_renderer.render_message(
                 "Invalid choice. Please try again."
             )
@@ -161,7 +156,6 @@ class AppController:
         if new_selected_theme is not selected_theme:
             self._app_config.maze_theme = new_selected_theme
             self._notify_app_renderer_config_change()
-            #OK Renderizamos de nuevo el maze, cuidado con esto, no se pueden perder los estados de los componentes.
 
     def select_app_renderer(self) -> None:
         """"""
@@ -179,8 +173,9 @@ class AppController:
             f"Selected renderer: {new_selected_renderer}"
         )
         if new_selected_renderer is not selected_renderer:
+            raise NotImplementedError
+            #CAMBIO DE OBJETOS EN APP-CONTROLLER.
             self._app_config.app_renderer = new_selected_renderer
-            # CAMBIO DE OBJETOS EN APP-CONTROLLER.
 
     def select_maze_gen_algorithm(self) -> None:
         """"""
@@ -200,7 +195,6 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {new_selected_alg}"
         )
-        # HAY QUE RENDERIZAR DESPUES EL NUEVO MAZE GENERADO. SINO, SE PUEDE EJECUTAR LA FUNCION DISPLAY MAZE DEL MENU
         if new_selected_alg is not selected_gen_alg:
             self._app_config.maze_algorithm_gen = new_selected_alg
             self._notify_app_config_change()
@@ -223,7 +217,6 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected algorithm: {new_selected_alg}"
         )
-        # HAY QUE RENDERIZAR DESPUES EL NUEVO MAZE GENERADO. SINO, SE PUEDE EJECUTAR LA FUNCION DISPLAY MAZE DEL MENU
         if new_selected_alg is not selected_solv_alg:
             self._app_config.maze_algorithm_solv = new_selected_alg
             self._notify_app_config_change()
@@ -242,8 +235,9 @@ class AppController:
             "Set the coordinates for the entry point (x,y): "
         ).split(",", 2)
         while not (
-            0 <= int(x) < self._app_config.maze_width
-            and 0 <= int(y) < self._app_config.maze_height
+            0 <= int(x) < self._app_config.maze_width and (
+                0 <= int(y) < self._app_config.maze_height
+            )
         ):
             self._app_renderer.render_message(
                 "Invalid coordinates. Please try again."
@@ -274,8 +268,9 @@ class AppController:
             "Set the coordinates for the exit point (x,y): "
         ).split(",", 2)
         while not (
-            0 <= int(x) < self._app_config.maze_width
-            and 0 <= int(y) < self._app_config.maze_height
+            0 <= int(x) < self._app_config.maze_width and (
+                0 <= int(y) < self._app_config.maze_height
+            )
         ):
             self._app_renderer.render_message(
                 "Invalid coordinates. Please try again."
@@ -303,16 +298,10 @@ class AppController:
         )
         self._app_renderer.hide_shortest_path()
 
-    def display_maze(self) -> None:
-        # MazeRenderer -> INCORRECTO CREO. EL MAZE SIEMPRE SE RENDERIZA.
-        self._app_renderer.render_message("Displaying the maze...")
-        # self._maze_renderer.render_maze(self.maze)
-        raise NotImplementedError
-
     def regenerate_maze(self) -> None:
         self._app_renderer.render_message("Regenerating a new maze ...")
-        self._maze_controller.generate_maze()#EN ESTE CASO SOLO DEBERIA GENERARSE UN NUEVO MAZE CON UNA NUEVA SEED Y RENDERIZARSE
-        #self._notify_app_renderer_config_change()
+        self._maze_controller.generate_maze()
+        self._notify_app_renderer_config_change()
 
     def exit_program(self) -> None:
         self._app_renderer.render_message("Exiting program ...")

@@ -18,7 +18,6 @@ class _MenuAction(Enum):
     SET_EXIT_POINT_MENU_OPTION = auto()
     SHOW_SHORTEST_PATH_MENU_OPTION = auto()
     HIDE_SHORTEST_PATH_MENU_OPTION = auto()
-    DISPLAY_MAZE_MENU_OPTION = auto()
     REGENERATE_MAZE_MENU_OPTION = auto()
     EXIT_PROGRAM_MENU_OPTION = auto()
 
@@ -49,9 +48,6 @@ class _MenuActions(Protocol):
         ...
 
     def hide_shortest_path(self) -> None:
-        ...
-
-    def display_maze(self) -> None:
         ...
 
     def regenerate_maze(self) -> None:
@@ -111,16 +107,12 @@ HIDE_SHORTEST_PATH_MENU_OPTION: _MenuOption = _MenuOption.build_option(
     key=9, label="Hide Shortest Path",
     action=_MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION
 )
-DISPLAY_MAZE_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=10, label="Display Maze",
-    action=_MenuAction.DISPLAY_MAZE_MENU_OPTION
-)
 REGENERATE_MAZE_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=11, label="Re-generate a new maze",
+    key=10, label="Re-generate a new maze",
     action=_MenuAction.REGENERATE_MAZE_MENU_OPTION
 )
 EXIT_PROGRAM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=12, label="Exit Program",
+    key=11, label="Exit Program",
     action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
 )
 MENU_OPTIONS: Final[Mapping[int, _MenuOption]] = MappingProxyType({
@@ -151,8 +143,6 @@ class MenuController:
                 self._menu_actions.show_shortest_path,
             _MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION:
                 self._menu_actions.hide_shortest_path,
-            _MenuAction.DISPLAY_MAZE_MENU_OPTION:
-                self._menu_actions.display_maze,
             _MenuAction.REGENERATE_MAZE_MENU_OPTION:
                 self._menu_actions.regenerate_maze,
             _MenuAction.EXIT_PROGRAM_MENU_OPTION:

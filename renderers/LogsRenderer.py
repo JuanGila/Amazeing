@@ -69,9 +69,10 @@ class LogsTerminalRenderer:
             self._logs_window.addnstr(
                 y=i + 1, x=2, str=message, n=width - 4
             )
-        self._logs_window.noutrefresh()# es posbile que haya que ejecutar curses.doupdate() en su lugar(revisar ciclo de ejecucion).
+        # es posbile que haya que ejecutar curses.doupdate() en su lugar(revisar ciclo de ejecucion).
+        self._logs_window.noutrefresh()
 
-    def prompt_user(self, prompt_message: str) -> str | None:
+    def prompt_user(self, prompt_message: str) -> str:
         """Display a prompt and request user input."""
         self._logs_window.erase()
         self._logs_window.box()
@@ -97,7 +98,6 @@ class LogsTerminalRenderer:
             )
         finally:
             curses.curs_set(0)
-        # .strip() siempre devuelve un str, revisar en que casos esta funcion devuelve None(quizas cuando se da enter sin escribir nada).
         return raw_input.decode("utf-8").strip()
 
 

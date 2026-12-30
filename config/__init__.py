@@ -1,5 +1,5 @@
 from .AppConfig import AppConfig
-from .RendererConfig import (
+from .RenderConfig import (
     AppRendererEnum, RendererConfig,
     APP_RENDERERS, DEFAULT_APP_RENDERER
 )
