@@ -13,7 +13,7 @@ class RendererConfig(BaseModel):
     app_renderer: AppRendererEnum
 
 
-APP_RENDERERS: tuple[AppRendererEnum, ...] = tuple(
+APP_RENDERERS: tuple[str, ...] = tuple(
     renderer.value for renderer in AppRendererEnum
 )
 DEFAULT_APP_RENDERER: Final[AppRendererEnum] = AppRendererEnum.TERMINAL

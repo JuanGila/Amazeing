@@ -4,15 +4,15 @@ from pydantic import BaseModel
 
 
 class MazeAlgorithmGen(StrEnum):
-    DFS_ALGORITHM = "dfs"
-    HUNT_AND_KILL_ALGORITHM = "hunt_and_kill"
-    # RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+    DFS = "dfs"
+    HUNT_AND_KILL = "hunt_and_kill"
+    # RECURSIVE_BACKTRACKER = "recursive_backtracker"
 
 
 class MazeAlgorithmSolv(StrEnum):
-    BFS_ALGORITHM = "bfs"
-    A_STAR_ALGORITHM = "a_star"
-    # RECURSIVE_BACKTRACKER_ALGORITHM = "recursive_backtracker"
+    BFS = "bfs"
+    A_STAR = "a_star"
+    # RECURSIVE_BACKTRACKER = "recursive_backtracker"
 
 
 class MazeConfig(BaseModel):
@@ -27,15 +27,15 @@ class MazeConfig(BaseModel):
     maze_algorithm_solv: MazeAlgorithmSolv
 
 
-DEFAULT_GEN_ALGORITHM: Final[
+DEFAULT_GEN: Final[
     MazeAlgorithmGen
-] = MazeAlgorithmGen.DFS_ALGORITHM
-MAZE_GEN_ALGORITHMS: Final[tuple[str, ...]] = tuple(
+] = MazeAlgorithmGen.DFS
+MAZE_GENS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmGen
 )
-DEFAULT_SOLV_ALGORITHM: Final[
+DEFAULT_SOLV: Final[
     MazeAlgorithmSolv
-] = MazeAlgorithmSolv.A_STAR_ALGORITHM
-MAZE_SOLV_ALGORITHMS: Final[tuple[str, ...]] = tuple(
+] = MazeAlgorithmSolv.A_STAR
+MAZE_SOLVS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmSolv
 )

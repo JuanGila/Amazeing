@@ -1,4 +1,4 @@
-import random
+from random import Random
 from collections import deque
 from errors import MazeError
 from models import (
@@ -7,7 +7,10 @@ from models import (
     CARDINAL_DIRECTIONS,
     DIRECTION_LETTER as LETTERS,
 )
-from config import MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
+from config import (
+    MazeAlgorithmGen, MazeAlgorithmSolv,
+    MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS
+)
 WallCandidate = tuple[int, int, Direction]
 Neighbor = tuple[Direction, tuple[int, int]]
 Parent = tuple[tuple[int, int], str] | None
@@ -24,7 +27,7 @@ class BaseAlgorithm:
     def __init__(
         self,
         maze: Maze,
-        rng: random.Random,
+        rng: Random,
         start: tuple[int, int] | None = None,
         finish: tuple[int, int] | None = None,
     ) -> None:
@@ -246,8 +249,8 @@ class BaseAlgorithm:
 
         A bridge is an edge (open passage) whose removal disconnects the
         graph. Two numbers are stored per cell during an iterative DFS:
-          - disc: discovery order (fixed once assigned).
-          - low: lowest `disc` reachable from the cell or its subtree
+            - disc: discovery order (fixed once assigned).
+            - low: lowest `disc` reachable from the cell or its subtree
             using at most one back edge (a loop). It is updated while
             exploring.
         The edge parent -> child is a bridge if low[child] > disc[parent].
@@ -486,16 +489,20 @@ class AlgorithmFactory:
         cls,
         maze: Maze,
         algorithm: str,
-        rng: random.Random,
+        rng: Random,
         start: tuple[int, int] | None,
         finish: tuple[int, int] | None = None,
     ) -> BaseAlgorithm:
         """Factory that builds the algorithm requested by name."""
-        if algorithm == "dfs":
+        if algorithm == MazeAlgorithmGen.DFS:
             return DFS(maze, rng, start, finish)
-        if algorithm == "hunt_and_kill":
+        if algorithm == MazeAlgorithmGen.HUNT_AND_KILL:
             return HuntAndKill(maze, rng, start, finish)
+        if algorithm == MazeAlgorithmSolv.BFS:pass
+        if algorithm == MazeAlgorithmSolv.A_STAR:pass
         raise MazeError(
             f"Unknown algorithm: {algorithm!r}. "
-            f"Try with: {', '.join(SUPPORTED_ALGORITHMS)}."
+            f"Try with: {', '.join(
+                MAZE_GEN_ALGORITHMS + MAZE_SOLV_ALGORITHMS
+            )}."
         )

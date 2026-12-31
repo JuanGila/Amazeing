@@ -4,18 +4,22 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, Final
 from pydantic import (
-    BaseModel, Field, ConfigDict,
-    model_validator, ValidationError
+    BaseModel, ConfigDict,
+    Field, model_validator
 )
 from errors import ConfigError
-from config import (
+from .ThemeConfig import (
     ThemeConfig, MazeThemeEnum,
+    MAZE_THEMES, DEFAULT_MAZE_THEME,
+)
+from .RenderConfig import (
     RendererConfig, AppRendererEnum,
     APP_RENDERERS, DEFAULT_APP_RENDERER,
+)
+from .MazeConfig import (
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
     DEFAULT_GEN_ALGORITHM, DEFAULT_SOLV_ALGORITHM,
     MazeConfig, MazeAlgorithmGen, MazeAlgorithmSolv,
-    MAZE_THEMES, DEFAULT_MAZE_THEME
 )
 
 
@@ -189,7 +193,7 @@ class _AppConfigParser:
         theme = self._parse_choice(
             "THEME",
             config_values.get("THEME", DEFAULT_MAZE_THEME),
-            MAZE_THEMES.keys(),
+            tuple(MAZE_THEMES.keys()),
         )
         renderer = self._parse_choice(
             "RENDERER",
@@ -229,13 +233,13 @@ class AppConfig(BaseModel):
         app_renderer (MazeRendeerEnum]):
             Renderer used for maze rendering.
     Raises:
-        ValidationError: If the maze entry or exit points
+        Exception: If the maze entry or exit points
             are out of bounds or if they are the same.
-        ValidationError: If the maze width or height arent positive integers.
-        ValidationError: If the maze seed is not an integer.
-        ValidationError: If the maze algorithm is not a valid algorithm.
-        ValidationError: If the maze theme is not a valid theme name.
-        ValidationError: If the maze renderer is not a valid renderer type.
+        Exception: If the maze width or height arent positive integers.
+        Exception: If the maze seed is not an integer.
+        Exception: If the maze algorithm is not a valid algorithm.
+        Exception: If the maze theme is not a valid theme name.
+        Exception: If the maze renderer is not a valid renderer type.
     """
     model_config = ConfigDict(
         extra="forbid",
@@ -281,26 +285,28 @@ class AppConfig(BaseModel):
     def validate_coordinates(self) -> AppConfig:
         x, y = self.maze_entry
         if not (0 <= x < self.maze_width and 0 <= y < self.maze_height):
-            raise ValidationError(
+            raise Exception(
                 "Invalid configuration: Maze entry is out of bounds."
             )
         x, y = self.maze_exit
         if not (0 <= x < self.maze_width and 0 <= y < self.maze_height):
-            raise ValidationError(
+            raise Exception(
                 "Invalid configuration: Maze exit is out of bounds."
             )
         if self.maze_entry == self.maze_exit:
-            raise ValidationError(
+            raise Exception(
                 "Invalid configuration: Maze exit can't be the same as entry."
             )
         # Comprobar que tampoco pertenecen a las celdas del patron 42(seed/logo)
+        # ESTA VALIDACION SE DEBERA HACER CUANDO SE TENGA SEED_PATTERN PERO ES UN PROBLEMA CUANDO SE CAMBIAN LOS VALORES DE LA CONFIG EN EL MENU
         return self
 
     @classmethod
     def from_file(cls, path: str | Path) -> AppConfig:
         """Carga y valida un fichero de configuración.
         Function that reads configuration and
-        return a dictionary of valid configuration config_values for pydantic model.
+        return a dictionary of valid configuration config_values
+        for pydantic model.
 
         Args:
             path: Ruta del fichero ``KEY=VALUE``.
@@ -340,20 +346,20 @@ class AppConfig(BaseModel):
 
     def get_maze_config(self) -> MazeConfig:
         return MazeConfig(
-            **self.model_dump(include=set(MazeConfig.model_fields_set))
+            **self.model_dump(include=set(MazeConfig.model_fields))
         )
 
     def get_renderer_config(self) -> RendererConfig:
         return RendererConfig(
-            **self.model_dump(include=set(RendererConfig.model_fields_set))
+            **self.model_dump(include=set(RendererConfig.model_fields))
         )
 
     def get_theme_config(self) -> ThemeConfig:
         return ThemeConfig(
-            **self.model_dump(include=set(ThemeConfig.model_fields_set))
+            **self.model_dump(include=set(ThemeConfig.model_fields))
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f"Maze Width: {self.maze_width}\n"
             f"Maze Height: {self.maze_height}\n"

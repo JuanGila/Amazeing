@@ -1,7 +1,8 @@
 """Public maze generator façade."""
 from __future__ import annotations
-from random import Random
+from random import Random, SystemRandom
 from models import Maze
+from errors import MazeError
 from .pattern42 import Pattern42Placer
 from algorithms import AlgorithmFactory, SUPPORTED_ALGORITHMS, BFS
 
@@ -39,9 +40,8 @@ class MazeGenerator:
         self.last_warning: str | None = None
         self._pattern42_enabled: bool = pattern42
         self._seed: int = (
-            random.SystemRandom().randint(0, 2**32 - 1)
-            if seed is None
-            else seed
+            SystemRandom().randint(0, 2**32 - 1)
+            if seed is None else seed
         )
         self._maze: Maze | None = None
 
@@ -123,8 +123,7 @@ class MazeGenerator:
             self.exit,
             self._pattern42_enabled,
         )
-        #No le veo mucho uso warings solo tendra algo si se omite 
-        #el patron por falta de espacio pero no se usa mas
+        #No le veo mucho uso warings solo tendra algo si se omite el patron por falta de espacio pero no se usa mas
         warnings: list[str] = []
         if placement.warning is not None:
             warnings.append(placement.warning)
@@ -144,15 +143,16 @@ class MazeGenerator:
             self.exit,
             placement.cells,
         )
-        #ns si hay q iniciarla o simplemente pasar self._seed
-        rng = random.Random(self._seed)
-        algo = AlgorithmFactory.get_algorithm(maze, self.algorithm, rng, self.entry)
+        algo = AlgorithmFactory.get_algorithm(
+            maze, self.algorithm,
+            Random(self._seed).randint(1, 99), self.entry
+        )
         algo.generate()
         if not self.perfect:
             if not algo.braid():
                 warnings.append(
-                    "No se pudieron crear dos rutas independientes entre "
-                    "la entrada y la salida."
+                    "No se pudieron crear dos rutas independientes "
+                    "entre la entrada y la salida."
                 )
         #ns si se usa siquiera
         maze.reset_visited()
@@ -170,9 +170,7 @@ class MazeGenerator:
     def get_maze(self) -> Maze:
         """Return the generated maze."""
         if self._maze is None:
-            raise MazeError(
-                "No maze created yet."
-            )
+            raise MazeError("No maze created yet.")
         return self._maze
 
     def solve(self) -> str:
@@ -183,12 +181,15 @@ class MazeGenerator:
             )
         #probar si se podria hacer base algorithm y usar el .solve y ya
         # aunq si metemos el A* siq rentaria tener una clase de resolutores.
-        solver = BFS(self._maze, random.Random(self._seed), start=self.entry, finish=self.exit)
+        solver = BFS(
+            self._maze, Random(self._seed),
+            start=self.entry, finish=self.exit
+        )
         return (solver.solve())
 
 
 """
-    #esta entera creo q se puede ir
+    #esta entera creo q se puede ir(NOTA JGILABER: ESTO PODRIA SERVIR PARA ALGO SEGURO, NO ELIMINAR HASTA EL FINAL)
     def _validate_maze(self, maze: Maze) -> None:
         #imposibe que salte
         if not maze.is_fully_connected():

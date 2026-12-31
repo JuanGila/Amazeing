@@ -98,7 +98,8 @@ class AppController:
         return True
 
     def _select_theme_colour_type(self) -> ColorType:
-        """Funcion que solicita el color del tipo de celda que desea cambiar para su posterior renderizado."""
+        """Funcion que solicita el color del tipo de celda
+        que se desea cambiar para su posterior renderizado."""
         self._app_renderer.render_message("Selecting the colour type ...")
         available_colour_types: list[ColorType] = list(
             COLOR_TYPE_MENU_MESSAGES.keys()
@@ -283,7 +284,7 @@ class AppController:
             f"Selected point: {new_selected_point}"
         )
         if new_selected_point != selected_point:
-            self._app_config.maze_exit = new_selected_point
+            self._app_config.maze_exit = new_selected_point#problema gordo, solo puedes hacerlo si no son cell invalidas
             self._notify_app_config_change()
 
     def show_shortest_path(self) -> None:

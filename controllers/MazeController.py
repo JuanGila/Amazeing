@@ -104,8 +104,8 @@ class MazeController:
         try:
             self._create_maze_generation_data()
             self._write_maze()
-        except (MazeError, ValueError):
-            raise
+        except (MazeError, ValueError) as error:
+            raise MazeError(f"Error during maze generation: {error}")
 
     def get_warnings(self) -> str | None:
         return self._maze_generator.last_warning

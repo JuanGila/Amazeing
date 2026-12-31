@@ -3,8 +3,10 @@ from enum import StrEnum
 from pydantic import BaseModel
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, Literal, Mapping, TypedDict, overload
-from . import AppRendererEnum# esto es muy posiible que genere una dependencia circular
+from typing import (
+    Final, Mapping, TypedDict, cast
+)
+from .RenderConfig import AppRendererEnum
 
 
 class MazeThemeEnum(StrEnum):
@@ -53,7 +55,7 @@ class MazeThemePalette:
 
     def get(self, color_type: ColorType) -> str | int:
         """Return the color for a given color type."""
-        return getattr(self, color_type.value)
+        return cast(str | int, getattr(self, color_type.value))
 
 
 class _TerminalPaletteData(TypedDict):
@@ -116,16 +118,6 @@ class MazeThemeColourType:
     type: ColorType
     options: Mapping[AppRendererEnum, tuple[int, ...] | tuple[str, ...]]
 
-    @overload
-    def get_option_values(
-        self, renderer: Literal[AppRendererEnum.TERMINAL]
-    ) -> tuple[int, ...]: ...
-
-    @overload
-    def get_option_values(
-        self, renderer: Literal[AppRendererEnum.MINILIBX],
-    ) -> tuple[str, ...]: ...
-
     def get_option_values(
         self, renderer: AppRendererEnum
     ) -> tuple[int, ...] | tuple[str, ...]:
@@ -145,7 +137,7 @@ class MazeThemeColourType:
         )
 
 
-COLOR_TYPE_MENU_MESSAGES = Final[Mapping[ColorType, str]] = MappingProxyType({
+COLOR_TYPE_MENU_MESSAGES: Final[Mapping[ColorType, str]] = MappingProxyType({
     ColorType.EXIT: "Select Maze Exit Color",
     ColorType.ENTRY: "Select Maze Entry Color",
     ColorType.PATH: "Select Maze Path Color",
