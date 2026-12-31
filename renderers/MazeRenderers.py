@@ -1,14 +1,14 @@
+from __future__ import annotations
+import curses
+from abc import ABC, abstractmethod
+from models import Maze, Direction, STEP
+from config import ColorType, MazeThemePalette
 """Renderers del laberinto: solo dibujan, no leen teclas ni deciden nada.
 
 AppRenderer crea un renderer nuevo cada vez que cambia el laberinto, el tema
 o la configuración, y llama a ``run`` tantas veces como haga falta. Cada
 ``run`` prepara la paleta (solo la primera vez) y dibuja un fotograma.
 """
-from __future__ import annotations
-import curses
-from abc import ABC, abstractmethod
-from models import Maze, Direction, STEP
-from config import ColorType, MazeThemePalette
 
 
 class MazeRenderer(ABC):
@@ -109,14 +109,14 @@ class MazeTerminalRenderer(MazeRenderer):
     # -- Construcción del lienzo ---------------------------------------------
     def _paint_path(self, canvas: list[list[ColorType]], path: str) -> None:
         """Pinta el camino más corto sobre el lienzo."""
-        x, y = self._maze_to_render.get_entry_point()
+        x, y = self._maze_to_render.entry_point
         for letter in path:
             dx, dy = STEP[letter]
             canvas[2 * y + 1 + dy][2 * x + 1 + dx] = ColorType.PATH
             x, y = x + dx, y + dy
             if (x, y) not in (
-                self._maze_to_render.get_entry_point(),
-                self._maze_to_render.get_exit_point()
+                self._maze_to_render.entry_point,
+                self._maze_to_render.exit_point
             ):
                 canvas[2 * y + 1][2 * x + 1] = ColorType.PATH
 
@@ -125,14 +125,14 @@ class MazeTerminalRenderer(MazeRenderer):
         maze: Maze = self._maze_to_render
         cols: int = 2 * maze.width + 1
         rows: int = 2 * maze.height + 1
-        pattern42_cells: frozenset[tuple[int, int]] = maze.seed_pattern_cells
+        pattern_cells: frozenset[tuple[int, int]] = maze.seed_pattern_cells
         canvas: list[list[ColorType]] = [
             [ColorType.WALL] * cols for _ in range(rows)
         ]
         for y in range(maze.height):
             for x in range(maze.width):
                 cr, cc = 2 * y + 1, 2 * x + 1  # fila y columna en el lienzo
-                if (x, y) in pattern42_cells:
+                if (x, y) in pattern_cells:
                     canvas[cr][cc] = ColorType.SEED
                 elif (x, y) == maze.entry_point:
                     canvas[cr][cc] = ColorType.START

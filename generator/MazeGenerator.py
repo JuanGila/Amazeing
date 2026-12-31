@@ -204,7 +204,7 @@ class MazeGenerator:
                 "La generación produjo una zona abierta de 3x3."
             )
         #imposible tambien
-        for position in maze.pattern42_cells:
+        for position in maze.seed_pattern_cells:
             if not maze.get_cell(*position).is_fully_closed():
                 raise MazeError(
                     "El patrón 42 contiene una celda que no está "

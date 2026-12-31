@@ -1,7 +1,7 @@
 import curses
 from typing import Protocol
 from abc import ABC, abstractmethod
-from controllers import MENU_OPTIONS
+from config import MENU_OPTIONS
 
 
 class _MenuRendererActions(Protocol):

@@ -1,24 +1,15 @@
-from .LogsRenderer import (
-    LogsRenderer,
-    LogsTerminalRenderer,
-    LogsMinilibxRenderer,
-)
-from .MazeRenderers import (
-    MazeRenderer,
-    MazeMinilibxRenderer,
-    MazeTerminalRenderer,
+from .AppRenderer import (
+    AppRenderer, AppTerminalRenderer, AppMinilibxRenderer
 )
 from .MenuRenderers import (
-    MenuRenderer,
-    MenuMinilibxRenderer,
-    MenuTerminalRenderer,
+    MenuRenderer, MenuMinilibxRenderer, MenuTerminalRenderer
 )
-from .AppRenderer import (
-    AppRenderer,
-    AppTerminalRenderer,
-    AppMinilibxRenderer,
+from .MazeRenderers import (
+    MazeRenderer, MazeMinilibxRenderer, MazeTerminalRenderer
 )
-
+from .LogsRenderer import (
+    LogsRenderer, LogsTerminalRenderer, LogsMinilibxRenderer
+)
 __all__ = [
     "LogsRenderer",
     "LogsTerminalRenderer",

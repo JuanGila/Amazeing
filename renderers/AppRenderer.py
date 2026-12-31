@@ -1,11 +1,14 @@
 import curses
 from typing import Protocol
-from abc import ABC, abstractmethod
-
+from abc import ABC, abstractmethod 
 from models import Maze
-from . import (
+from .LogsRenderer import (
     LogsRenderer, LogsTerminalRenderer, LogsMinilibxRenderer,
+)
+from .MazeRenderers import (
     MazeRenderer, MazeTerminalRenderer, MazeMinilibxRenderer,
+)
+from .MenuRenderers import (
     MenuRenderer, MenuTerminalRenderer, MenuMinilibxRenderer,
 )
 from config import (

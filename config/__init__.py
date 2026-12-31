@@ -3,6 +3,10 @@ from .RenderConfig import (
     AppRendererEnum, RendererConfig,
     APP_RENDERERS, DEFAULT_APP_RENDERER
 )
+from .MenuConfig import (
+    MenuAction, MenuActions,
+    MenuOption, MENU_OPTIONS
+)
 from .MazeConfig import (
     MAZE_GEN_ALGORITHMS, MAZE_SOLV_ALGORITHMS,
     DEFAULT_GEN_ALGORITHM, DEFAULT_SOLV_ALGORITHM,
@@ -22,6 +26,10 @@ __all__ = [
     "RendererConfig",
     "APP_RENDERERS",
     "DEFAULT_APP_RENDERER",
+    "MenuAction",
+    "MenuActions",
+    "MenuOption",
+    "MENU_OPTIONS",
     "MAZE_GEN_ALGORITHMS",
     "MAZE_SOLV_ALGORITHMS",
     "DEFAULT_GEN_ALGORITHM",

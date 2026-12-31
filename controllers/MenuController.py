@@ -1,156 +1,40 @@
-from __future__ import annotations
-from enum import Enum, auto
-from dataclasses import dataclass
-from types import MappingProxyType
-from typing import (
-    Final, Mapping, Callable, Protocol
+from typing import Callable
+from config import (
+    MenuAction, MenuActions,
+    MenuOption, MENU_OPTIONS
 )
-
-
-class _MenuAction(Enum):
-    """Enum representing the possible actions in a menu."""
-    SELELCT_THEME_COLOR_MENU_OPTION = auto()
-    SELECT_MAZE_THEME_MENU_OPTION = auto()
-    SELECT_APP_RENDERER_MENU_OPTION = auto()
-    SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION = auto()
-    SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION = auto()
-    SET_ENTRY_POINT_MENU_OPTION = auto()
-    SET_EXIT_POINT_MENU_OPTION = auto()
-    SHOW_SHORTEST_PATH_MENU_OPTION = auto()
-    HIDE_SHORTEST_PATH_MENU_OPTION = auto()
-    REGENERATE_MAZE_MENU_OPTION = auto()
-    EXIT_PROGRAM_MENU_OPTION = auto()
-
-
-class _MenuActions(Protocol):
-    def select_theme_colour(self) -> None:
-        ...
-
-    def select_app_theme(self) -> None:
-        ...
-
-    def select_app_renderer(self) -> None:
-        ...
-
-    def select_maze_gen_algorithm(self) -> None:
-        ...
-
-    def select_maze_solv_algorithm(self) -> None:
-        ...
-
-    def select_entry_point(self) -> None:
-        ...
-
-    def select_exit_point(self) -> None:
-        ...
-
-    def show_shortest_path(self) -> None:
-        ...
-
-    def hide_shortest_path(self) -> None:
-        ...
-
-    def regenerate_maze(self) -> None:
-        ...
-
-    def exit_program(self) -> None:
-        ...
-
-
-@dataclass(frozen=True)
-class _MenuOption:
-    """Represents an option on the menu."""
-    key: int
-    label: str
-    action: _MenuAction
-
-    @classmethod
-    def build_option(
-        cls, key: int, label: str, action: _MenuAction
-    ) -> _MenuOption:
-        return cls(key, label, action)
-
-
-SELELCT_THEME_COLOR_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=1, label="Select Maze Cell Color",
-    action=_MenuAction.SELELCT_THEME_COLOR_MENU_OPTION
-)
-SELECT_APP_THEME_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=2, label="Select Maze Theme",
-    action=_MenuAction.SELECT_MAZE_THEME_MENU_OPTION
-)
-SELECT_APP_RENDERER_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=3, label="Select Maze Renderer",
-    action=_MenuAction.SELECT_APP_RENDERER_MENU_OPTION
-)
-SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=4, label="Select Maze Generation Algorithm",
-    action=_MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION
-)
-SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=5, label="Select Maze Solution Algorithm",
-    action=_MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION
-)
-SET_ENTRY_POINT_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=6, label="Set Entry Point",
-    action=_MenuAction.SET_ENTRY_POINT_MENU_OPTION
-)
-SET_EXIT_POINT_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=7, label="Set Exit Point",
-    action=_MenuAction.SET_EXIT_POINT_MENU_OPTION
-)
-SHOW_SHORTEST_PATH_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=8, label="Show Shortest Path",
-    action=_MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION
-)
-HIDE_SHORTEST_PATH_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=9, label="Hide Shortest Path",
-    action=_MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION
-)
-REGENERATE_MAZE_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=10, label="Re-generate a new maze",
-    action=_MenuAction.REGENERATE_MAZE_MENU_OPTION
-)
-EXIT_PROGRAM_MENU_OPTION: _MenuOption = _MenuOption.build_option(
-    key=11, label="Exit Program",
-    action=_MenuAction.EXIT_PROGRAM_MENU_OPTION
-)
-MENU_OPTIONS: Final[Mapping[int, _MenuOption]] = MappingProxyType({
-    item.key: item for item_name, item in globals().items()
-    if item_name.endswith("_MENU_OPTION") and isinstance(item, _MenuOption)
-})
 
 
 class MenuController:
-    def __init__(self, menu_actions: _MenuActions):
+    def __init__(self, menu_actions: MenuActions):
         self._menu_actions = menu_actions
-        self._menu_action_handlers: dict[_MenuAction, Callable[[], None]] = {
-            _MenuAction.SELELCT_THEME_COLOR_MENU_OPTION:
+        self._menu_action_handlers: dict[MenuAction, Callable[[], None]] = {
+            MenuAction.SELELCT_THEME_COLOR_MENU_OPTION:
                 self._menu_actions.select_theme_colour,
-            _MenuAction.SELECT_APP_THEME_MENU_OPTION:
+            MenuAction.SELECT_MAZE_THEME_MENU_OPTION:
                 self._menu_actions.select_app_theme,
-            _MenuAction.SELECT_APP_RENDERER_MENU_OPTION:
+            MenuAction.SELECT_APP_RENDERER_MENU_OPTION:
                 self._menu_actions.select_app_renderer,
-            _MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION:
+            MenuAction.SELECT_MAZE_GEN_ALGORITHM_MENU_OPTION:
                 self._menu_actions.select_maze_gen_algorithm,
-            _MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION:
+            MenuAction.SELECT_MAZE_SOLV_ALGORITHM_MENU_OPTION:
                 self._menu_actions.select_maze_solv_algorithm,
-            _MenuAction.SET_ENTRY_POINT_MENU_OPTION:
-                self._menu_actions.set_entry_point,
-            _MenuAction.SET_EXIT_POINT_MENU_OPTION:
-                self._menu_actions.set_exit_point,
-            _MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION:
+            MenuAction.SET_ENTRY_POINT_MENU_OPTION:
+                self._menu_actions.select_entry_point,
+            MenuAction.SET_EXIT_POINT_MENU_OPTION:
+                self._menu_actions.select_exit_point,
+            MenuAction.SHOW_SHORTEST_PATH_MENU_OPTION:
                 self._menu_actions.show_shortest_path,
-            _MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION:
+            MenuAction.HIDE_SHORTEST_PATH_MENU_OPTION:
                 self._menu_actions.hide_shortest_path,
-            _MenuAction.REGENERATE_MAZE_MENU_OPTION:
+            MenuAction.REGENERATE_MAZE_MENU_OPTION:
                 self._menu_actions.regenerate_maze,
-            _MenuAction.EXIT_PROGRAM_MENU_OPTION:
+            MenuAction.EXIT_PROGRAM_MENU_OPTION:
                 self._menu_actions.exit_program
         }
 
     def handle_choice(self, user_choice: int) -> None:
-        option: _MenuOption = MENU_OPTIONS.get(user_choice)
+        option: MenuOption = MENU_OPTIONS.get(user_choice)
         if option is None:
             raise ValueError(f"Invalid choice: {user_choice}\n")
         handler: Callable[[], None] = self._menu_action_handlers.get(

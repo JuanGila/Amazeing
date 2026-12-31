@@ -104,7 +104,7 @@ class BaseAlgorithm:
         """
         for cy in range(self.maze.height):
             for cx in range(self.maze.width):
-                if (cx, cy) in self.maze.pattern42_cells:
+                if (cx, cy) in self.maze.seed_pattern_cells:
                     continue
 
                 if self.rng.random() < p_break:
@@ -112,7 +112,7 @@ class BaseAlgorithm:
                     direction = self.rng.choice(directions)
                     neighbor = self.maze.get_neighbor(cx, cy, direction)
 
-                    if neighbor is None or neighbor in self.maze.pattern42_cells:
+                    if neighbor is None or neighbor in self.maze.seed_pattern_cells:
                         continue
 
                     if self.maze.has_wall(cx, cy, direction) and not self._makes_3_square(cx, cy, direction):
@@ -145,7 +145,7 @@ class BaseAlgorithm:
         dead = []
         for y in range(self.maze.height):
             for x in range(self.maze.width):
-                if (x, y) not in self.maze.pattern42_cells and self._degree(x, y) == 1:
+                if (x, y) not in self.maze.seed_pattern_cells and self._degree(x, y) == 1:
                     dead.append((x, y))
         self.rng.shuffle(dead)
         for x, y in dead:
@@ -154,7 +154,7 @@ class BaseAlgorithm:
             options = []
             for d in CARDINAL_DIRECTIONS:
                 n = self.maze.get_neighbor(x, y, d)
-                if n is None or n in self.maze.pattern42_cells:
+                if n is None or n in self.maze.seed_pattern_cells:
                     continue
                 if not self.maze.has_wall(x, y, d):
                     continue
@@ -202,7 +202,7 @@ class BaseAlgorithm:
                     direction
                 )
                 if neighbor is None: continue
-                if neighbor in self.maze.pattern42_cells: continue
+                if neighbor in self.maze.seed_pattern_cells: continue
                 if neighbor in parents: continue
                 if self.maze.has_wall(current[0], current[1], direction): continue
                 if blocked and frozenset((current, neighbor)) in blocked: continue
@@ -237,7 +237,7 @@ class BaseAlgorithm:
             n = self.maze.get_neighbor(x, y, d)
             if (
                 n is not None
-                and n not in self.maze.pattern42_cells
+                and n not in self.maze.seed_pattern_cells
                 and not self.maze.has_wall(x, y, d)
             ):
                 result.append(n)
@@ -328,13 +328,13 @@ class BaseAlgorithm:
         candidates: list[WallCandidate] = []
         for cy in range(self.maze.height):
             for cx in range(self.maze.width):
-                if (cx, cy) in self.maze.pattern42_cells:
+                if (cx, cy) in self.maze.seed_pattern_cells:
                     continue
                 for direction in (Direction.EAST, Direction.SOUTH):
                     neighbor = self.maze.get_neighbor(cx, cy, direction)
                     if (
                         neighbor is not None
-                        and neighbor not in self.maze.pattern42_cells
+                        and neighbor not in self.maze.seed_pattern_cells
                         and self.maze.has_wall(cx, cy, direction)
                     ):
                         candidates.append((cx, cy, direction))
@@ -362,7 +362,7 @@ class BaseAlgorithm:
         candidate = self.maze.entry if self.start is None else self.start
         if (
             self.maze.is_inside(*candidate)
-            and candidate not in self.maze.pattern42_cells
+            and candidate not in self.maze.seed_pattern_cells
         ):
             return candidate
         cells = self.maze.non_pattern_cells()
@@ -387,7 +387,7 @@ class DFS(BaseAlgorithm):
             for direction in directions:
                 neighbor = self.maze.get_neighbor(x, y, direction)
 
-                if neighbor is None or neighbor in self.maze.pattern42_cells:
+                if neighbor is None or neighbor in self.maze.seed_pattern_cells:
                     continue
 
                 if neighbor in self.visited:
@@ -415,7 +415,7 @@ class HuntAndKill(BaseAlgorithm):
             neighbor = self.maze.get_neighbor(x, y, direction)
             if neighbor is None:
                 continue
-            if neighbor in self.maze.pattern42_cells:
+            if neighbor in self.maze.seed_pattern_cells:
                 continue
             if neighbor in self.visited:
                 continue
@@ -431,7 +431,7 @@ class HuntAndKill(BaseAlgorithm):
             neighbor = self.maze.get_neighbor(x, y, direction)
             if neighbor is None:
                 continue
-            if neighbor in self.maze.pattern42_cells:
+            if neighbor in self.maze.seed_pattern_cells:
                 continue
             if neighbor in self.visited:
                 result.append((direction, neighbor))
@@ -447,7 +447,7 @@ class HuntAndKill(BaseAlgorithm):
                 position = (x, y)
                 if position in self.visited:
                     continue
-                if position in self.maze.pattern42_cells:
+                if position in self.maze.seed_pattern_cells:
                     continue
                 candidates = self._visited_neighbors(position)
                 if not candidates:
