@@ -27,15 +27,15 @@ class MazeConfig(BaseModel):
     maze_algorithm_solv: MazeAlgorithmSolv
 
 
-DEFAULT_GEN: Final[
+DEFAULT_GEN_ALGORITHM: Final[
     MazeAlgorithmGen
 ] = MazeAlgorithmGen.DFS
-MAZE_GENS: Final[tuple[str, ...]] = tuple(
+MAZE_GEN_ALGORITHMS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmGen
 )
-DEFAULT_SOLV: Final[
+DEFAULT_SOLV_ALGORITHM: Final[
     MazeAlgorithmSolv
 ] = MazeAlgorithmSolv.A_STAR
-MAZE_SOLVS: Final[tuple[str, ...]] = tuple(
+MAZE_SOLV_ALGORITHMS: Final[tuple[str, ...]] = tuple(
     algorithm.value for algorithm in MazeAlgorithmSolv
 )

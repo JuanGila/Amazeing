@@ -482,6 +482,8 @@ class BFS(BaseAlgorithm):
     def _carve(self) -> None:
         ...
 
+class A_STAR(BaseAlgorithm):
+    pass
 
 class AlgorithmFactory:
     @classmethod

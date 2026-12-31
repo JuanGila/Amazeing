@@ -1,6 +1,13 @@
-from .Algorithms import AlgorithmFactory
+from .Algorithms import (
+    DFS, BFS, HuntAndKill,
+    A_STAR, AlgorithmFactory
+)
 
 __all__ = [
+    "DFS",
+    "BFS",
+    "HuntAndKill",
+    "A_STAR",
     "AlgorithmFactory",
 ]
 __version__ = "1.0.0"

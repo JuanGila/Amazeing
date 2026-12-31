@@ -3,8 +3,9 @@ from __future__ import annotations
 from random import Random, SystemRandom
 from models import Maze
 from errors import MazeError
+from config import MAZE_GEN_ALGORITHMS
 from .pattern42 import Pattern42Placer
-from algorithms import AlgorithmFactory, SUPPORTED_ALGORITHMS, BFS
+from algorithms import AlgorithmFactory, BFS
 
 
 class MazeGenerator:
@@ -16,8 +17,8 @@ class MazeGenerator:
         height: int,
         entry: tuple[int, int],
         exit: tuple[int, int],
+        seed: int,
         perfect: bool = False,
-        seed: int = Random.randint(1, 99),
         algorithm: str = "dfs",
         pattern42: bool = True,
     ) -> None:
@@ -87,8 +88,8 @@ class MazeGenerator:
             not isinstance(seed, int) or isinstance(seed, bool)
         ):
             raise MazeError("La seed debe ser un número entero o None.")
-        if algorithm not in SUPPORTED_ALGORITHMS:
-            supported = ", ".join(SUPPORTED_ALGORITHMS)
+        if algorithm not in MAZE_GEN_ALGORITHMS:
+            supported = ", ".join(MAZE_GEN_ALGORITHMS)
             raise MazeError(
                 f"Algoritmo desconocido: {algorithm!r}. "
                 f"Use uno de: {supported}."

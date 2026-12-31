@@ -6,7 +6,8 @@ from config import (
     MazeAlgorithmGen, MazeAlgorithmSolv, ColorType, MAZE_THEMES,
     AppConfig, AppRendererEnum, MazeThemeEnum, COLOR_TYPE_MENU_MESSAGES
 )
-from . import MenuController, MazeController, MENU_OPTIONS
+from .MazeController import MazeController
+from .MenuController import MenuController, MENU_OPTIONS
 from renderers import AppRenderer, AppTerminalRenderer, AppMinilibxRenderer
 
 
