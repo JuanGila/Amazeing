@@ -136,7 +136,7 @@ class MazeTerminalRenderer(MazeRenderer):
                     canvas[cr][cc] = ColorType.SEED
                 elif (x, y) == maze.entry_point:
                     canvas[cr][cc] = ColorType.START
-                elif (x, y) == maze.exit:
+                elif (x, y) == maze.exit_point:
                     canvas[cr][cc] = ColorType.END
                 else:
                     canvas[cr][cc] = ColorType.FLOOR

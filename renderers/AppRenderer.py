@@ -202,25 +202,24 @@ class AppTerminalRenderer(AppRenderer):
 
     def _create_windows(self) -> None:
         self._maze_window: curses.window = curses.newwin(
-            nlines=self._maze_scr_height,
-            ncols=self._screen_width
+            self._maze_scr_height,
+            self._screen_width,
+            0, 0
         )
         self._menu_window: curses.window = curses.newwin(
-            nlines=self._menu_scr_height,
-            ncols=self._screen_width,
-            begin_y=self._maze_scr_height,
-            begin_x=0
+            self._menu_scr_height,
+            self._screen_width,
+            self._maze_scr_height, 0
         )
         self._logs_window: curses.window = curses.newwin(
-            nlines=self._logs_scr_height,
-            ncols=self._screen_width,
-            begin_y=self._maze_scr_height + self._menu_scr_height,
-            begin_x=0
+            self._logs_scr_height,
+            self._screen_width,
+            self._maze_scr_height + self._menu_scr_height, 0
         )
 
     def _create_renderers(self) -> None:
         self._logs_renderer: LogsRenderer = LogsTerminalRenderer(
-            logs_window=self._logs_window
+            self._logs_window
         )
         self._menu_renderer: MenuRenderer = MenuTerminalRenderer(
             self._menu_window, menu_render_actions=self
@@ -308,6 +307,7 @@ class AppTerminalRenderer(AppRenderer):
             self._menu_renderer.render_menu()
             curses.doupdate()
             self.is_path_being_rendered = True
+            self._maze_renderer.is_path_being_rendered = True
             key = self._std_scr.getch()
             if key == ord("q"):
                 self._is_app_running = False

@@ -23,8 +23,8 @@ class AppController:
     def _create_app_renderers(self) -> None:
         if self._app_config.app_renderer is AppRendererEnum.TERMINAL:
             self._app_renderer: AppRenderer = AppTerminalRenderer(
-                self._app_config.get_renderer_config(),
                 self._app_config.get_theme_config(),
+                self._app_config.get_renderer_config(),
                 self, self._maze_controller.maze_model,
             )
         elif self._app_config.app_renderer is AppRendererEnum.MINILIBX:
@@ -166,7 +166,7 @@ class AppController:
         self._app_renderer.render_message(
             f"Selected renderer: {selected_renderer}"
         )
-        app_renderers: list[AppRendererEnum] = list(APP_RENDERERS)
+        app_renderers: list[str] = list(APP_RENDERERS)
         choice: str = self._get_user_choice(
             "Available Maze Renderers:", app_renderers, "Select a renderer: "
         )
