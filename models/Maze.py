@@ -167,7 +167,7 @@ class Maze:
         # Valida entrada/salida/patrón y cierra por completo el logo 42.
         self._validate_layout()
         for position in self._seed_pattern_cells:
-            self._get_cell(*position).walls = ALL_WALLS
+            self.get_cell(*position).walls = ALL_WALLS
 
     @property
     def width(self) -> int:
@@ -220,7 +220,7 @@ class Maze:
         """Return whether the coordinates are inside the maze."""
         return 0 <= x < self._width and 0 <= y < self._height
 
-    def _get_cell(self, x: int, y: int) -> MazeCell:
+    def get_cell(self, x: int, y: int) -> MazeCell:
         """Return the cell at ``(x, y)``.
 
         Raises:
@@ -275,9 +275,9 @@ class Maze:
         neighbor = self.get_neighbor(x, y, direction)
         if neighbor is None or neighbor in self._seed_pattern_cells:
             return False
-        self._get_cell(x, y).remove_wall(direction)
+        self.get_cell(x, y).remove_wall(direction)
         neighbor_x, neighbor_y = neighbor
-        neighbor_cell = self._get_cell(neighbor_x, neighbor_y)
+        neighbor_cell = self.get_cell(neighbor_x, neighbor_y)
         neighbor_cell.remove_wall(direction.opposite)
         return True
 
@@ -296,19 +296,19 @@ class Maze:
         if neighbor is None:
             return False
         neighbor_x, neighbor_y = neighbor
-        self._get_cell(x, y).add_wall(direction)
-        self._get_cell(neighbor_x, neighbor_y).add_wall(
+        self.get_cell(x, y).add_wall(direction)
+        self.get_cell(neighbor_x, neighbor_y).add_wall(
             direction.opposite
         )
         return True
 
     def has_wall(self, x: int, y: int, direction: Direction) -> bool:
         """Return whether the cell at ``(x, y)`` has that wall closed."""
-        return self._get_cell(x, y).has_wall(direction)
+        return self.get_cell(x, y).has_wall(direction)
 
     def mark_visited(self, x: int, y: int) -> None:
         """Mark the cell at ``(x, y)`` as visited."""
-        self._get_cell(x, y).visited = True
+        self.get_cell(x, y).visited = True
 
     def reset_visited(self) -> None:
         """Clear the visited flag of every cell."""

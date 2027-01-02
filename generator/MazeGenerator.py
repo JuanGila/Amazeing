@@ -3,40 +3,38 @@ from __future__ import annotations
 from random import Random, SystemRandom
 from models import Maze
 from errors import MazeError
-from config import MAZE_GEN_ALGORITHMS
 from .pattern42 import Pattern42Placer
 from algorithms import AlgorithmFactory, BFS
+from config import (
+    MazeAlgorithmGen,
+    MAZE_GEN_ALGORITHMS, DEFAULT_GEN_ALGORITHM
+)
 
 
 class MazeGenerator:
     """Generate perfect mazes and playable Pac-Man style boards."""
 
     def __init__(
-        self,
-        width: int,
-        height: int,
+        self, seed: int,
+        width: int, height: int,
         entry: tuple[int, int],
         exit: tuple[int, int],
-        seed: int,
         perfect: bool = False,
-        algorithm: str = "dfs",
         pattern42: bool = True,
+        algorithm: MazeAlgorithmGen = DEFAULT_GEN_ALGORITHM,
     ) -> None:
         #No creo que haga falta un pydantic y a chuparla
         self._validate_arguments(
-            width,
-            height,
-            entry,
-            exit,
-            seed,
-            algorithm,
+            width, height,
+            entry, exit,
+            seed, algorithm,
         )
         self.width: int = width
         self.height: int = height
         self.entry: tuple[int, int] = entry
         self.exit: tuple[int, int] = exit
         self.perfect: bool = perfect
-        self.algorithm: str = algorithm
+        self.algorithm: MazeAlgorithmGen = algorithm
         self.pattern42_present: bool = False
         self.last_warning: str | None = None
         self._pattern42_enabled: bool = pattern42
@@ -144,13 +142,13 @@ class MazeGenerator:
             self.exit,
             placement.cells,
         )
-        algo = AlgorithmFactory.get_algorithm(
+        algorithm = AlgorithmFactory.create_algorithm(
             maze, self.algorithm,
-            Random(self._seed).randint(1, 99), self.entry
+            Random(self._seed), self.entry, self.exit
         )
-        algo.generate()
+        algorithm.generate()
         if not self.perfect:
-            if not algo.braid():
+            if not algorithm.braid():
                 warnings.append(
                     "No se pudieron crear dos rutas independientes "
                     "entre la entrada y la salida."

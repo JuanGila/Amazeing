@@ -18,7 +18,6 @@ Position = tuple[int, int]
 Edge = frozenset  # frozenset({celda_a, celda_b}): arista sin dirección
 
 
-
 class BaseAlgorithm:
     """Base class: shared tools (braid, BFS solver, bridge detection).
     Subclasses only need to implement `_carve`, which generates the
@@ -371,38 +370,6 @@ class BaseAlgorithm:
         return cells[0]
 
 
-class DFS(BaseAlgorithm):
-    def _carve(self) -> None:
-        """Maze generation with iterative randomized depth-first search."""
-        current = self._resolve_start()
-        self.visited = {current}
-        stack: list[tuple[int, int]] = [current]
-
-        while stack:
-            x, y = stack[-1]
-            directions = list(CARDINAL_DIRECTIONS)
-            self.rng.shuffle(directions)
-
-            moved = False
-            for direction in directions:
-                neighbor = self.maze.get_neighbor(x, y, direction)
-
-                if neighbor is None or neighbor in self.maze.seed_pattern_cells:
-                    continue
-
-                if neighbor in self.visited:
-                    continue
-
-                self.maze.open_wall(x, y, direction)
-                self.visited.add(neighbor)
-                stack.append(neighbor)
-                moved = True
-                break
-
-            if not moved:
-                stack.pop()
-
-
 class HuntAndKill(BaseAlgorithm):
     """Maze generation with the hunt-and-kill algorithm."""
 
@@ -476,22 +443,48 @@ class HuntAndKill(BaseAlgorithm):
             current = hunted
 
 
+class DFS(BaseAlgorithm):
+    def _carve(self) -> None:
+        """Maze generation with iterative randomized depth-first search."""
+        current = self._resolve_start()
+        self.visited = {current}
+        stack: list[tuple[int, int]] = [current]
+        while stack:
+            x, y = stack[-1]
+            directions = list(CARDINAL_DIRECTIONS)
+            self.rng.shuffle(directions)
+            moved = False
+            for direction in directions:
+                neighbor = self.maze.get_neighbor(x, y, direction)
+                if neighbor is None or neighbor in self.maze.seed_pattern_cells:
+                    continue
+                if neighbor in self.visited:
+                    continue
+                self.maze.open_wall(x, y, direction)
+                self.visited.add(neighbor)
+                stack.append(neighbor)
+                moved = True
+                break
+            if not moved:
+                stack.pop()
+
+
 class BFS(BaseAlgorithm):
     """Used only as a solver: `solve()` is inherited from BaseAlgorithm."""
- 
     def _carve(self) -> None:
         ...
 
+
 class A_STAR(BaseAlgorithm):
-    pass
+    """Used only as a solver: `solve()` is inherited from BaseAlgorithm."""
+    def _carve(self) -> None:
+        ...
 
 class AlgorithmFactory:
     @classmethod
-    def get_algorithm(
-        cls,
-        maze: Maze,
-        algorithm: str,
-        rng: Random,
+    def create_algorithm(
+        cls, maze: Maze,
+        algorithm: str, rng: Random,
         start: tuple[int, int] | None,
         finish: tuple[int, int] | None = None,
     ) -> BaseAlgorithm:
@@ -500,8 +493,10 @@ class AlgorithmFactory:
             return DFS(maze, rng, start, finish)
         if algorithm == MazeAlgorithmGen.HUNT_AND_KILL:
             return HuntAndKill(maze, rng, start, finish)
-        if algorithm == MazeAlgorithmSolv.BFS:pass
-        if algorithm == MazeAlgorithmSolv.A_STAR:pass
+        if algorithm == MazeAlgorithmSolv.BFS:
+            return BFS(maze, rng, start, finish)
+        if algorithm == MazeAlgorithmSolv.A_STAR:
+            return A_STAR(maze, rng, start, finish)
         raise MazeError(
             f"Unknown algorithm: {algorithm!r}. "
             f"Try with: {', '.join(

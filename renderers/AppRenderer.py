@@ -220,7 +220,7 @@ class AppTerminalRenderer(AppRenderer):
 
     def _create_renderers(self) -> None:
         self._logs_renderer: LogsRenderer = LogsTerminalRenderer(
-            self._logs_window
+            logs_window=self._logs_window
         )
         self._menu_renderer: MenuRenderer = MenuTerminalRenderer(
             self._menu_window, menu_render_actions=self
@@ -330,17 +330,3 @@ class AppMinilibxRenderer:
         self._theme_config: ThemeConfig = theme_config
         self._render_config: RendererConfig = render_config
         self._renderer_actions: _AppRendererActions = app_render_actions
-
-    def _create_renderers(self) -> None:
-        self._menu_renderer: MenuRenderer = MenuMinilibxRenderer(
-            self._menu_window, menu_render_actions=self
-        )
-        self._maze_renderer: MazeRenderer = MazeMinilibxRenderer(
-            self._maze_window, maze_render_actions=self
-        )
-        self._logs_renderer: LogsRenderer = LogsMinilibxRenderer(
-            self._logs_window, logs_render_actions=self
-        )
-        self._maze_theme: MazeTheme = MAZE_THEMES.get(
-            self._theme_config.maze_theme
-        )
